@@ -8,6 +8,7 @@ import {
   onRequestGet as ksGet,
   onRequestPost as ksPost,
 } from "../functions/api/v1/killswitch/state.js";
+import { onRequestPost as licenseClaim } from "../functions/api/v1/license/claim.js";
 import {
   onRequestGet as witnessGet,
   onRequestPost as witnessPost,
@@ -40,10 +41,15 @@ function makeEnv() {
   };
 }
 
-async function issueActiveLicense(env, orderId = "ord_001") {
+async function issueActiveLicense(env, orderId = "ord_001", email = "CTO@Example.com", extraObj = {}) {
   const rawBody = JSON.stringify({
     eventType: "checkout.completed",
-    object: { order_id: orderId, product_id: "prod_team_49", customer: { email: "cto@example.com" } },
+    object: {
+      order_id: orderId,
+      product_id: "prod_team_49",
+      customer: { email },
+      ...extraObj,
+    },
   });
   const sig = await hmacSha256Hex(rawBody, env.CREEM_WEBHOOK_SECRET);
   const req = new Request("https://example.pages.dev/api/creem-webhook", {
@@ -54,16 +60,17 @@ async function issueActiveLicense(env, orderId = "ord_001") {
   const res = await creemWebhook({ request: req, env });
   assert.equal(res.status, 200);
   const stored = await env.LICENSES_KV.get(`lic:${orderId}`, { type: "json" });
-  assert.ok(stored && stored.license_key.startsWith("IH-"));
+  assert.ok(stored && stored.license_key);
   return stored.license_key;
 }
 
-test("GET /api/v1/health reports active bindings and endpoints", async () => {
+test("GET /api/v1/health reports active bindings and endpoints including license claim", async () => {
   const env = makeEnv();
   const res = await healthGet({ request: new Request("https://example.pages.dev/api/v1/health"), env });
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.ok, true);
+  assert.ok(data.endpoints.includes("POST /api/v1/license/claim"));
   assert.equal(data.bindings.waitlist_kv, true);
   assert.equal(data.bindings.licenses_kv, true);
   assert.equal(data.bindings.witness_kv, true);
@@ -91,6 +98,91 @@ test("POST /api/waitlist persists valid lead and traps honeypot bots", async () 
   const botRes = await waitlistPost({ request: botReq, env });
   assert.equal(botRes.status, 200);
   assert.equal(env.WAITLIST_KV.map.size, 1);
+});
+
+test("POST /api/creem-webhook prefers native license key, normalizes email, and is idempotent on retry", async () => {
+  const env = makeEnv();
+
+  // Native Creem license key preferred when provided
+  const nativeKey = await issueActiveLicense(env, "ord_native", "  User@Corp.IO ", {
+    license: { key: "CREEM-NATIVE-9999" },
+  });
+  assert.equal(nativeKey, "CREEM-NATIVE-9999");
+  const storedNative = await env.LICENSES_KV.get("lic:ord_native", { type: "json" });
+  assert.equal(storedNative.email, "user@corp.io");
+  assert.equal(storedNative.status, "active");
+
+  // Generated IH-... key preserved across duplicate checkout.completed webhook retry
+  const firstKey = await issueActiveLicense(env, "ord_idem", "Dev@Corp.IO");
+  assert.ok(firstKey.startsWith("IH-"));
+  const retryKey = await issueActiveLicense(env, "ord_idem", "dev@corp.io");
+  assert.equal(retryKey, firstKey);
+});
+
+test("POST /api/v1/license/claim verifies order + normalized email and fails closed on mismatch or revoke", async () => {
+  const env = makeEnv();
+  const key = await issueActiveLicense(env, "ord_claim_1", "Buyer@Acme.DEV");
+
+  // Missing order -> 403
+  const missingRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_nope", email: "buyer@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(missingRes.status, 403);
+
+  // Wrong email -> 403
+  const mismatchRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_claim_1", email: "other@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(mismatchRes.status, 403);
+
+  // Valid claim (case-insensitive email) -> 200 with exact license key
+  const okRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_claim_1", email: "buyer@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(okRes.status, 200);
+  const okData = await okRes.json();
+  assert.equal(okData.ok, true);
+  assert.equal(okData.license_key, key);
+  assert.equal(okData.status, "active");
+  assert.equal(okData.order_id, "ord_claim_1");
+  assert.equal(okData.product_id, "prod_team_49");
+
+  // After refund revocation -> 403
+  const refBody = JSON.stringify({ eventType: "refund.created", object: { order_id: "ord_claim_1" } });
+  const refSig = await hmacSha256Hex(refBody, env.CREEM_WEBHOOK_SECRET);
+  await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": refSig },
+      body: refBody,
+    }),
+    env,
+  });
+
+  const revokedClaim = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_claim_1", email: "buyer@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(revokedClaim.status, 403);
 });
 
 test("POST /api/creem-webhook rejects invalid signature and revokes on refund", async () => {

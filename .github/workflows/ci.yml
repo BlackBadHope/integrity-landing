@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Control Plane unit & integration tests
-        run: node --test tests/test_control_plane.mjs
+      - name: Run Control Plane unit & cross-language E2E tests
+        run: node --test tests/*.mjs
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5

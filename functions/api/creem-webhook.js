@@ -11,36 +11,19 @@
  *   - TELEGRAM_CHAT_ID      (Encrypted secret — owner's Telegram chat id)
  */
 
-function toHex(buffer) {
-  return [...new Uint8Array(buffer)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function timingSafeEqualHex(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) {
-    return false;
-  }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
+import {
+  hmacSha256Hex,
+  jsonResponse,
+  sha256Hex,
+  timingSafeEqualStr,
+  toHex,
+} from "../_lib/control_plane.js";
 
 async function verifyCreemSignature(rawBody, headerSig, secret) {
   if (!headerSig || !secret) return false;
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(rawBody));
-  const computed = toHex(sigBuf);
-  return timingSafeEqualHex(computed, headerSig.trim().toLowerCase());
+  const computed = await hmacSha256Hex(rawBody, secret);
+  if (!computed) return false;
+  return timingSafeEqualStr(computed, headerSig.trim().toLowerCase());
 }
 
 function generateLicenseKey() {
@@ -59,53 +42,61 @@ export async function onRequestPost(context) {
   const valid = await verifyCreemSignature(
     rawBody,
     headerSig,
-    env.CREEM_WEBHOOK_SECRET
+    env?.CREEM_WEBHOOK_SECRET
   );
   if (!valid) {
-    return new Response(JSON.stringify({ ok: false, error: "Invalid signature" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResponse({ ok: false, error: "Invalid signature" }, 401);
   }
 
   let event;
   try {
     event = JSON.parse(rawBody);
   } catch {
-    return new Response(JSON.stringify({ ok: false, error: "Malformed JSON" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return jsonResponse({ ok: false, error: "Malformed JSON" }, 400);
   }
 
-  const eventType = String(event?.eventType || "unknown");
+  const eventType = String(event?.eventType || "unknown").trim();
   const obj = event?.object || {};
-  const orderId = String(obj.order_id || obj.id || "unknown");
-  const productId = String(obj.product_id || "unknown");
-  const customerEmail = String(obj?.customer?.email || obj.customer_email || "unknown");
+  const orderId = String(obj.order_id || obj.order?.id || obj.id || "unknown").trim();
+  const productId = String(obj.product_id || obj.product?.id || "unknown").trim();
+  const plan = String(obj.plan || obj.product?.name || productId).trim();
+  const rawEmail = obj?.customer?.email || obj.customer_email || obj?.order?.customer?.email || "";
+  const customerEmail = String(rawEmail).trim().toLowerCase() || "unknown";
 
   let licenseKey = null;
 
   if (eventType === "checkout.completed" || eventType === "subscription.active") {
-    licenseKey = generateLicenseKey();
-    if (env.LICENSES_KV) {
+    const nativeKey = String(obj.license_key || obj.license?.key || "").trim();
+    const existing = env?.LICENSES_KV
+      ? await env.LICENSES_KV.get(`lic:${orderId}`, { type: "json" })
+      : null;
+
+    if (nativeKey) {
+      licenseKey = nativeKey;
+    } else if (existing?.license_key && existing.status === "active") {
+      licenseKey = String(existing.license_key).trim();
+    } else {
+      licenseKey = generateLicenseKey();
+    }
+
+    if (env?.LICENSES_KV) {
+      const keyHash = await sha256Hex(licenseKey);
       const record = {
         license_key: licenseKey,
+        key_hash: keyHash,
         status: "active",
         event_type: eventType,
         order_id: orderId,
         product_id: productId,
+        plan,
         email: customerEmail,
         updated_utc: new Date().toISOString(),
       };
-      const keyHashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(licenseKey));
-      const keyHash = toHex(keyHashBuf);
-      record.key_hash = keyHash;
       await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(record));
       await env.LICENSES_KV.put(`key:${keyHash}`, JSON.stringify(record));
     }
   } else if (eventType === "subscription.canceled" || eventType === "refund.created") {
-    if (env.LICENSES_KV) {
+    if (env?.LICENSES_KV) {
       const existing = await env.LICENSES_KV.get(`lic:${orderId}`, { type: "json" });
       if (existing) {
         existing.status = "revoked";
@@ -120,7 +111,7 @@ export async function onRequestPost(context) {
   }
 
   // Notify owner in Telegram
-  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+  if (env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID) {
     const lines = [
       `CREEM PAYMENT EVENT: ${eventType}`,
       `Order: ${orderId}`,
@@ -146,8 +137,5 @@ export async function onRequestPost(context) {
     }
   }
 
-  return new Response(JSON.stringify({ ok: true, received: eventType }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return jsonResponse({ ok: true, received: eventType }, 200);
 }

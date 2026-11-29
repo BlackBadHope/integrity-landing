@@ -16,6 +16,7 @@ export async function onRequestGet(context) {
       "GET /api/v1/health",
       "POST /api/waitlist",
       "POST /api/creem-webhook",
+      "POST /api/v1/license/claim",
       "GET|POST /api/v1/witness/notarize",
       "GET|POST /api/v1/killswitch/state",
     ],

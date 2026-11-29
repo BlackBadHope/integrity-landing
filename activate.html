@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate Your License Key — Integrity Harness Cloud Control Plane</title>
+  <meta name="description" content="Claim your Integrity Harness Cloud Control Plane Bearer license key using your Creem.io Order ID and checkout email." />
+  <style>
+    :root {
+      --bg: #090b0f;
+      --bg-elev: #10141c;
+      --bg-card: #131822;
+      --bg-code: #0b0e14;
+      --border: #222a38;
+      --border-strong: #323e52;
+      --text: #e6edf5;
+      --text-muted: #8b97a8;
+      --text-dim: #5c6778;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.1);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --radius: 8px;
+      --maxw: 840px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    main {
+      flex: 1;
+      padding: 52px 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .eyebrow strong { color: var(--green); font-weight: 600; }
+
+    h1 {
+      font-size: clamp(26px, 3.8vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin-bottom: 12px;
+    }
+    .lead {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card-highlight {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-card) 100%);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--mono);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus {
+      border-color: var(--green);
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+      font-family: var(--sans);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green {
+      background: var(--green);
+      color: #04130d;
+    }
+    .btn-green:hover:not(:disabled) { background: #14cf91; }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #181e2a;
+      border-color: #46556e;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .alert {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .alert.show { display: block; }
+    .alert-err {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: #fca5a5;
+    }
+    .alert-ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: #6ee7b7;
+    }
+
+    #result-panel { display: none; }
+    #result-panel.show { display: block; }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .key-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-code);
+      border: 1px solid var(--green-border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    .key-value {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+    .meta-row strong { color: var(--text); }
+
+    .quickstart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .quickstart-head h2 {
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-elev);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    pre.code-block {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #cfe0f5;
+      margin-bottom: 14px;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .help-item h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .help-item p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .help-item a, .footer-links a, .alert a {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid, .help-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Integrity Harness</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#pricing">Pricing</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/clients/integrity_cloud_cli.py" download>Download CLI</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="eyebrow">
+        <strong>SELF-SERVE DELIVERY</strong>
+        <span>POST /api/v1/license/claim</span>
+      </div>
+      <h1>Activate Your License Key</h1>
+      <p class="lead">
+        Paid via Creem.io? Enter the Order ID from your payment receipt and your checkout email to retrieve your
+        <code>IH-…</code> Bearer license key for the Cloud Witness &amp; Central Killswitch API.
+      </p>
+
+      <section class="card" aria-labelledby="claim-heading">
+        <h2 id="claim-heading" style="font-size:17px; margin-bottom:14px;">Claim Active License</h2>
+        <form id="claim-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="order-id">Creem Order ID</label>
+              <input
+                id="order-id"
+                name="order_id"
+                type="text"
+                placeholder="ord_01J..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <div class="field-hint">Shown on your Creem.io receipt and confirmation email.</div>
+            </div>
+            <div class="field">
+              <label for="checkout-email">Checkout Email</label>
+              <input
+                id="checkout-email"
+                name="email"
+                type="email"
+                placeholder="you@company.com"
+                autocomplete="email"
+                required
+              />
+              <div class="field-hint">Must match the email used during checkout (case-insensitive).</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="claim-submit" type="submit" class="btn btn-green">Retrieve License Key</button>
+            <a class="btn btn-secondary" href="/clients/integrity_cloud_cli.py" download>Download 1-File Python CLI</a>
+          </div>
+
+          <div id="claim-alert" class="alert" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="result-panel" class="card card-highlight" aria-live="polite">
+        <div class="result-head">
+          <h2 style="font-size:18px;">Your Tenant Bearer License Key</h2>
+          <span id="license-status-badge" class="badge">STATUS: ACTIVE</span>
+        </div>
+
+        <div class="key-box">
+          <span id="license-key-text" class="key-value"></span>
+          <button id="copy-key-btn" type="button" class="btn btn-green btn-sm">Copy Key</button>
+        </div>
+
+        <div class="meta-row">
+          <span>Order: <strong id="meta-order">-</strong></span>
+          <span>Plan / Product: <strong id="meta-product">-</strong></span>
+          <span>Scope: <strong>Local Data Plane &rarr; Hash-Only Cloud Control Plane</strong></span>
+        </div>
+
+        <div class="quickstart-head">
+          <h2>30-Second CLI Quick Start</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="tabs" role="tablist" aria-label="Shell selector">
+              <button type="button" class="tab-btn active" data-shell="bash" role="tab" aria-selected="true">Linux / macOS</button>
+              <button type="button" class="tab-btn" data-shell="pwsh" role="tab" aria-selected="false">Windows pwsh 7</button>
+            </div>
+            <button id="copy-cmd-btn" type="button" class="btn btn-secondary btn-sm">Copy Commands</button>
+          </div>
+        </div>
+
+        <pre id="quickstart-code" class="code-block"></pre>
+        <p style="font-size:12.5px; color:var(--text-muted);">
+          Zero external Python dependencies (Python 3.10+ stdlib only). Files passed to <code>--file</code> are hashed
+          locally with SHA-256 — source code and secrets never leave your machine.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="help-grid">
+          <div class="help-item">
+            <h3>Need your key or hit an error?</h3>
+            <p>
+              Webhooks typically provision keys within 2 seconds of payment. If your order is not found after 60 seconds
+              or you need a refund/receipt update, email
+              <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Order ID.
+            </p>
+          </div>
+          <div class="help-item">
+            <h3>Billing, Refunds &amp; Security</h3>
+            <p>
+              All subscriptions include a 14-day money-back guarantee and 1-click cancellation via Creem.io.
+              See <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Integrity Harness &middot; Local-First AI Agent Control Plane</span>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/terms">Terms &amp; Refunds</a>
+        <a href="/privacy">Privacy</a>
+        <a href="mailto:dirl2030@gmail.com">Support: dirl2030@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById("claim-form");
+      const orderInput = document.getElementById("order-id");
+      const emailInput = document.getElementById("checkout-email");
+      const submitBtn = document.getElementById("claim-submit");
+      const alertBox = document.getElementById("claim-alert");
+      const resultPanel = document.getElementById("result-panel");
+      const keyText = document.getElementById("license-key-text");
+      const statusBadge = document.getElementById("license-status-badge");
+      const metaOrder = document.getElementById("meta-order");
+      const metaProduct = document.getElementById("meta-product");
+      const copyKeyBtn = document.getElementById("copy-key-btn");
+      const copyCmdBtn = document.getElementById("copy-cmd-btn");
+      const quickstartCode = document.getElementById("quickstart-code");
+      const tabBtns = document.querySelectorAll(".tab-btn");
+
+      let claimedKey = "";
+      let activeShell = "bash";
+
+      const baseUrl =
+        window.location.protocol === "http:" || window.location.protocol === "https:"
+          ? window.location.origin
+          : "https://integrity-harness.pages.dev";
+
+      // Support optional Creem redirect query params (?order_id=...&email=...)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("order_id")) orderInput.value = params.get("order_id").trim();
+      if (params.get("email")) emailInput.value = params.get("email").trim();
+
+      function showAlert(kind, htmlMessage) {
+        alertBox.className = "alert show " + (kind === "ok" ? "alert-ok" : "alert-err");
+        alertBox.innerHTML = htmlMessage;
+      }
+
+      function clearAlert() {
+        alertBox.className = "alert";
+        alertBox.textContent = "";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildQuickStart(key, shell) {
+        const safeKey = key || "IH-YOUR-LICENSE-KEY";
+        if (shell === "pwsh") {
+          return [
+            "# 1. Download 1-file stdlib CLI (Python 3.10+)",
+            `Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
+            "",
+            "# 2. Set your Bearer license key for this session",
+            `$env:INTEGRITY_BASE_URL = "${baseUrl}"`,
+            `$env:INTEGRITY_LICENSE_KEY = "${safeKey}"`,
+            "",
+            "# 3. Verify API health, notarize a local file hash, and read fleet killswitch",
+            "python integrity_cloud_cli.py health",
+            "python integrity_cloud_cli.py witness-notarize --file .\\README.md --agent-id codex-cli",
+            "python integrity_cloud_cli.py witness-list",
+            "python integrity_cloud_cli.py killswitch-get",
+          ].join("\n");
+        }
+        return [
+          "# 1. Download 1-file stdlib CLI (Python 3.10+)",
+          `curl -fsSL "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
+          "",
+          "# 2. Export your Bearer license key",
+          `export INTEGRITY_BASE_URL="${baseUrl}"`,
+          `export INTEGRITY_LICENSE_KEY="${safeKey}"`,
+          "",
+          "# 3. Verify API health, notarize a local file hash, and read fleet killswitch",
+          "python3 integrity_cloud_cli.py health",
+          "python3 integrity_cloud_cli.py witness-notarize --file ./README.md --agent-id claude-code",
+          "python3 integrity_cloud_cli.py witness-list",
+          "python3 integrity_cloud_cli.py killswitch-get",
+        ].join("\n");
+      }
+
+      function renderQuickStart() {
+        quickstartCode.textContent = buildQuickStart(claimedKey, activeShell);
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeShell = btn.dataset.shell || "bash";
+          tabBtns.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-selected", String(isActive));
+          });
+          renderQuickStart();
+        });
+      });
+
+      async function copyText(text, btn, defaultLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied!";
+          setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 1800);
+        } catch {
+          btn.textContent = "Select & Copy";
+        }
+      }
+
+      copyKeyBtn.addEventListener("click", () => copyText(claimedKey, copyKeyBtn, "Copy Key"));
+      copyCmdBtn.addEventListener("click", () =>
+        copyText(quickstartCode.textContent || "", copyCmdBtn, "Copy Commands")
+      );
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAlert();
+        resultPanel.classList.remove("show");
+
+        const orderId = orderInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!orderId || !email) {
+          showAlert("err", "Please enter both your Creem Order ID and checkout email.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying receipt...";
+
+        try {
+          const res = await fetch("/api/v1/license/claim", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({ order_id: orderId, email }),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok && data.ok && data.license_key) {
+            claimedKey = String(data.license_key);
+            keyText.textContent = claimedKey;
+            statusBadge.textContent = "STATUS: " + String(data.status || "active").toUpperCase();
+            metaOrder.textContent = String(data.order_id || orderId);
+            metaProduct.textContent = String(data.plan || data.product_id || "Cloud Control Plane");
+            renderQuickStart();
+            resultPanel.classList.add("show");
+            showAlert("ok", "License verified and ready. Store your Bearer key securely — treat it like an API token.");
+          } else {
+            const msg = escapeHtml(data.error || "Unable to verify order and email.");
+            showAlert(
+              "err",
+              msg +
+                ' Check your Creem receipt or contact <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Order ID.'
+            );
+          }
+        } catch {
+          showAlert(
+            "err",
+            'Network error contacting /api/v1/license/claim. Please retry or email <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a>.'
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Retrieve License Key";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

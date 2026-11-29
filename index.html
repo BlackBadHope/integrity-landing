@@ -29,6 +29,7 @@
       --amber-bg: rgba(245, 158, 11, 0.1);
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.1);
+      --accent: #60a5fa;
       --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
       --radius: 8px;
@@ -572,11 +573,187 @@
       gap: 16px;
       align-items: center;
     }
-    .foot-links { display: flex; gap: 18px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
     .foot-links a:hover { color: var(--text-muted); }
 
+    /* Benchmarks Slot */
+    .bench-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .bench-kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .bench-kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .bench-kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .bench-kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* After You Pay 3-Step Strip */
+    .after-pay {
+      margin-top: 28px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .after-pay-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .after-pay-head h3 {
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .steps-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+    }
+    .step-card h4 {
+      font-size: 15px;
+      color: var(--text);
+    }
+    .step-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .step-card a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .step-card a:hover { color: #93c5fd; }
+    .step-cmd {
+      margin-top: 4px;
+      padding: 8px 10px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* FAQ Accordion (Zero-JS Native <details>) */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s;
+    }
+    .faq-item[open] {
+      border-color: var(--border-strong);
+    }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--green);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+    .faq-item summary:hover { color: #ffffff; }
+    .faq-body {
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .faq-body p { margin-bottom: 10px; }
+    .faq-body p:last-child { margin-bottom: 0; }
+    .faq-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .faq-body a:hover { color: #93c5fd; }
+    .faq-code {
+      display: block;
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
     @media (max-width: 920px) {
-      .hero-grid, .arch-grid, .cards-3, .roi-wrap, .pricing-grid, .split-2 {
+      .hero-grid, .arch-grid, .cards-3, .roi-wrap, .pricing-grid, .split-2, .bench-kpis, .steps-3 {
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
@@ -596,7 +773,9 @@
       <a href="#architecture">Architecture</a>
       <a href="#roi">Quota ROI</a>
       <a href="#threat-model">Threat Model</a>
+      <a href="#benchmarks">Benchmarks</a>
       <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
       <a class="btn btn-secondary btn-sm" href="#install">Free CLI</a>
@@ -822,6 +1001,98 @@
     </div>
   </section>
 
+  <!-- REAL BENCHMARKS -->
+  <section id="benchmarks">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Verified Clean-Room Linux Benchmarks</div>
+        <h2>Deterministic overhead, measured on real workloads.</h2>
+        <p class="section-desc">
+          Pure Python 3.10+ stdlib across all 6 governance tools. Measured in a zero-state Linux sandbox with cold startup, real file hashing, and multi-process lock contention.
+        </p>
+      </div>
+
+      <!-- BENCHMARK_TABLE_START -->
+      <div class="bench-kpis">
+        <div class="bench-kpi">
+          <div class="bench-kpi-label">Killswitch Check</div>
+          <div class="bench-kpi-val">67.2 ms</div>
+          <div class="bench-kpi-sub">p50 (p95 73.7 ms) · 17.3 MB RSS</div>
+        </div>
+        <div class="bench-kpi">
+          <div class="bench-kpi-label">Evidence Cache Hit</div>
+          <div class="bench-kpi-val">5.48&times;</div>
+          <div class="bench-kpi-sub">384.3 ms cold &rarr; 70.1 ms SHA-256 hit</div>
+        </div>
+        <div class="bench-kpi">
+          <div class="bench-kpi-label">Token Forensics</div>
+          <div class="bench-kpi-val">54,198/s</div>
+          <div class="bench-kpi-sub">10,000 turns (8.86 MB) in 184.5 ms</div>
+        </div>
+        <div class="bench-kpi">
+          <div class="bench-kpi-label">GO Policy Engine</div>
+          <div class="bench-kpi-val">31.9 &mu;s</div>
+          <div class="bench-kpi-sub">31,347 policy evals/sec (stdlib)</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool / Workload</th>
+              <th>Sample Size</th>
+              <th>Measured Latency / Throughput</th>
+              <th>Peak Memory / Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>agent-killswitch check</code></td>
+              <td>100 consecutive invocations</td>
+              <td><code>p50 67.2 ms · p95 73.7 ms</code> (max 80.6 ms)</td>
+              <td>17.3 MB RSS · OS process-tree walk</td>
+            </tr>
+            <tr>
+              <td><code>agent-token-forensics analyze</code></td>
+              <td>10,000-turn JSONL (8.86 MB)</td>
+              <td><code>207.5 ms</code> CLI / <code>184.5 ms</code> standalone (54k turns/s)</td>
+              <td>21.1 MB RSS · strictly read-only</td>
+            </tr>
+            <tr>
+              <td><code>evidence-gate run</code></td>
+              <td>Cold 300ms suite vs SHA-256 cache</td>
+              <td><code>384.3 ms &rarr; 70.1 ms</code> (<strong>5.48&times;</strong> speedup)</td>
+              <td>0 re-runs · 1-byte edit invalidates</td>
+            </tr>
+            <tr>
+              <td><code>swarm-consensus-kit</code></td>
+              <td>500 workers (50 swarms &times; 10)</td>
+              <td><code>19.3 ms</code> in-proc (25,896 w/s) · <code>91.7 ms</code> CLI</td>
+              <td>21.3 MB RSS · <code>model_calls = 0</code></td>
+            </tr>
+            <tr>
+              <td><code>uroboros-audit-kit</code> (4-gate)</td>
+              <td>50 synthetic DevOps routes</td>
+              <td><code>66.7 ms</code> total (<strong>1.33 ms/route</strong> · 749/s)</td>
+              <td>19.6 MB RSS · AST + pedigree + T0 + redact</td>
+            </tr>
+            <tr>
+              <td><code>agent-governance-suite</code></td>
+              <td>1,000 <code>decide()</code> + compile/verify + 5-way lock</td>
+              <td><code>31.9 ms</code> (31,347/s) · compile <code>0.81 ms</code> · verify <code>0.25 ms</code></td>
+              <td>5-way lock race: strictly 1 win / 4 deny · <code>pwsh 7</code> AST OK</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 12.5px; color: var(--text-dim); margin-top: 10px;">
+        Measured in an isolated zero-state Ubuntu 26.04 LTS sandbox (4 vCPU, Python 3.14.4, PowerShell 7.6.6, Node 22.22.1; 135/135 unit tests + 13/13 standalone scripts verified; full reset-to-zero confirmed).
+      </p>
+      <!-- BENCHMARK_TABLE_END -->
+    </div>
+  </section>
+
   <!-- PRICING -->
   <section id="pricing">
     <div class="container">
@@ -904,6 +1175,35 @@
           <button class="btn btn-secondary" data-checkout="org">Start Enterprise ($149/mo)</button>
         </div>
       </div>
+
+      <!-- AFTER YOU PAY (30-SECOND ACTIVATION) -->
+      <div class="after-pay" id="after-payment">
+        <div class="after-pay-head">
+          <div>
+            <div class="section-tag" style="margin-bottom: 4px;">Zero Waiting · Self-Serve Delivery</div>
+            <h3>What Happens After You Pay (30-Second Activation)</h3>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/activate.html">Open Key Activation Portal &rarr;</a>
+        </div>
+        <div class="steps-3">
+          <div class="step-card">
+            <div class="step-num">Step 01 // Checkout</div>
+            <h4>Pay via Creem.io (Merchant of Record)</h4>
+            <p>Select Pro, Team, or Enterprise above. Card billing, VAT/sales tax, and instant PDF invoice receipt are handled automatically by Creem.io.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 02 // Instant Claim</div>
+            <h4>Claim Your <code>IH-&hellip;</code> License Key</h4>
+            <p>Open <a href="/activate.html">/activate.html</a> and enter your Creem Order ID + checkout email to retrieve your tenant Bearer key immediately.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">Step 03 // Run in 10s</div>
+            <h4>Connect the 1-File Stdlib CLI</h4>
+            <p>Download <a href="/clients/integrity_cloud_cli.py">/clients/integrity_cloud_cli.py</a> (Python 3.10+ stdlib, zero pip installs) and run your first notarization or fleet check:</p>
+            <div class="step-cmd">python3 integrity_cloud_cli.py witness-notarize --agent-id claude-code --turn-id init-1 --file README.md</div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -925,7 +1225,7 @@
           Have an <code>IH-…</code> license key? Download our 1-file Python stdlib client (<a href="/clients/integrity_cloud_cli.py" style="color: var(--accent);">clients/integrity_cloud_cli.py</a>) — hashes stay local, source code is never uploaded:
         </p>
         <div class="code-box">
-          <code>curl -sSLO https://integrity-harness.pages.dev/clients/integrity_cloud_cli.py &amp;&amp; python integrity_cloud_cli.py health</code>
+          <code>curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity-harness.pages.dev/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
           Also available as <strong>6 Live 1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
@@ -984,7 +1284,118 @@
             Request Early Access Slot
           </button>
           <div class="form-msg" id="wl-msg" role="status" aria-live="polite"></div>
+          <p style="font-size: 12.5px; color: var(--text-dim); margin-top: 10px;">
+            Already paid on Creem.io? <a href="/activate.html" style="color: var(--accent); text-decoration: underline;">Claim your IH-&hellip; license key at /activate.html</a>.
+          </p>
         </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ & TROUBLESHOOTING -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">FAQ &amp; Troubleshooting</div>
+        <h2>Answers before you install, pay, or deploy to your team.</h2>
+        <p class="section-desc">
+          No hidden caveats. Exact architecture boundaries, Linux/Windows install fixes, offline behavior, and clean uninstall steps.
+        </p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>1. Does my source code, .env, or terminal output ever leave my machine?</summary>
+          <div class="faq-body">
+            <p><strong>No.</strong> Integrity Harness enforces a strict split between the <strong>Local Data Plane</strong> and the <strong>Cloud Control Plane</strong>. Source code, <code>.env</code> secrets, SSH keys, and raw terminal transcripts never leave your host.</p>
+            <p>When you opt into the paid Cloud Control Plane, the CLI computes SHA-256 digests locally and uploads only compact metadata + hashes (hard-capped at <strong>16 KB</strong> per request). Free local OSS tools make zero network calls.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>2. How do I get my license key after paying on Creem?</summary>
+          <div class="faq-body">
+            <p>As soon as Creem.io completes your checkout, our signed webhook provisions your unique <code>IH-&hellip;</code> Bearer license key automatically. Grab your Order ID from the Creem confirmation screen or email receipt and claim your key instantly at <a href="/activate.html">/activate.html</a> using your Order ID + checkout email.</p>
+            <p>Then export <code>INTEGRITY_LICENSE_KEY</code> and run <a href="/clients/integrity_cloud_cli.py">/clients/integrity_cloud_cli.py</a> (<code>killswitch-get</code> or <code>witness-notarize</code>).</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>3. What is the difference between Agensi 1-click MCP Skill Packs (one-time $19–$79) and Cloud Control Plane ($19–$149/mo)?</summary>
+          <div class="faq-body">
+            <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python scripts and skill bundles (Evidence Gate, Swarm Consensus, Uroboros 4-Gate Audit, Cross-Host Governance Suite) that run 100% offline inside your own agent workspace with no recurring subscription.</p>
+            <p><strong>Cloud Control Plane ($19–$149/mo)</strong> adds hosted, tamper-evident <strong>SHA-256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch API</strong>, team license management, and compliance retention across machines.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>4. Ubuntu / Debian 24.04 gives error: externally-managed-environment (PEP 668) on pip install — how do I install cleanly?</summary>
+          <div class="faq-body">
+            <p>Modern Ubuntu 24.04 and Debian 12+ enforce PEP 668 to protect system Python. You have two clean options — never use <code>--break-system-packages</code>:</p>
+            <code class="faq-code"># Option A: Zero-install direct run (pure Python 3.10+ stdlib)
+python3 killswitch.py status
+
+# Option B: Isolated virtual environment (no network deps required)
+python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
+.venv/bin/agent-killswitch status</code>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>5. Does it work on Windows PowerShell 7 (pwsh 7), Linux, and macOS?</summary>
+          <div class="faq-body">
+            <p><strong>Yes.</strong> Every OSS repository and governance module runs automated 3-OS CI across <code>ubuntu-latest</code>, <code>windows-latest</code>, and <code>macos-latest</code> using Python 3.10+ stdlib only.</p>
+            <p>On Windows, cross-host governance hooks and session checks explicitly require <strong>PowerShell 7 (<code>pwsh 7</code>)</strong> and reject legacy Windows PowerShell 5.1 to prevent encoding, UTF-8 BOM, and shell-quoting drift.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>6. Can a rogue LLM bypass the local killswitch?</summary>
+          <div class="faq-body">
+            <p>Here is the honest threat model: any shell command, SSH session, or orphaned subshell spawned by an LLM is caught by our OS process-tree walk (Win32 <code>CreateToolhelp32Snapshot</code> + MSYS bridge, Linux <code>/proc</code> with PID-reuse validation, macOS <code>ps</code>) and refused with <code>exit 3</code> on <code>resume</code> / <code>on</code>. Remote headless operators should restore access via the localhost Web UI or the Cloud Control Plane <code>--admin-token</code>.</p>
+            <p>However, if <code>~/.agent-killswitch/state.json</code> is writable by the exact same OS user running the LLM, a rogue process could overwrite the file directly. For hard tamper resistance, place <code>AGENT_KILLSWITCH_STATE</code> in a root/Administrator-owned read-only directory on single hosts, and pair with <strong>Cloud Witness</strong> + <strong>Central Killswitch</strong> so tampering is detected and blocked off-host.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>7. What happens if Cloudflare or the internet goes down?</summary>
+          <div class="faq-body">
+            <p>Your <strong>Local Data Plane keeps working 100% offline</strong>. <code>agent-killswitch</code>, <code>evidence-gate</code>, <code>agent-token-forensics</code>, <code>swarm-consensus-kit</code>, <code>uroboros-audit-kit</code>, and <code>agent-governance-suite</code> have zero hard dependency on Cloudflare or external network connectivity.</p>
+            <p>Only optional remote notarization (<code>witness-notarize</code>) and central fleet sync wait for connectivity to return.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>8. Why does curl or Python urllib get HTTP 403 on *.pages.dev?</summary>
+          <div class="faq-body">
+            <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.0</code> automatically:</p>
+            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity-harness.pages.dev/clients/integrity_cloud_cli.py
+python3 integrity_cloud_cli.py health</code>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>9. How do I completely uninstall and reset to zero?</summary>
+          <div class="faq-body">
+            <p>Nothing installs background daemons or kernel drivers. Remove the package (or <code>.venv</code>) and local state folder in two lines:</p>
+            <code class="faq-code"># Linux / macOS
+python3 -m pip uninstall -y agent-killswitch agent-token-forensics 2&gt;/dev/null || true
+rm -rf ~/.agent-killswitch ~/.evidence-gate ./integrity_cloud_cli.py
+
+# Windows (PowerShell 7)
+python -m pip uninstall -y agent-killswitch agent-token-forensics
+Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", ".\integrity_cloud_cli.py" -ErrorAction SilentlyContinue</code>
+            <p>If you added a Claude Code <code>PreToolUse</code> hook or OpenSSH <code>Match exec</code> entry, remove that snippet from your config file to return to stock behavior.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>10. What is the cancellation and refund policy?</summary>
+          <div class="faq-body">
+            <p>You can cancel any Cloud Control Plane subscription in <strong>one click</strong> inside the Creem.io customer portal at any time — access stays active through the end of your paid billing period.</p>
+            <p>All initial subscriptions are backed by a straightforward <strong>14-day money-back guarantee</strong>. Email <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Creem Order ID for a prompt refund. See <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a> for full details.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -994,6 +1405,8 @@
   <div class="container foot-row">
     <div>© 2026 Integrity Harness · Built by BlackBadHope · Support: <a href="mailto:dirl2030@gmail.com" style="color: var(--accent);">dirl2030@gmail.com</a></div>
     <div class="foot-links">
+      <a href="/activate.html">Activate License</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
       <a href="/privacy.html">Privacy Policy</a>
