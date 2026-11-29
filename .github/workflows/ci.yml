@@ -24,3 +24,11 @@ jobs:
 
       - name: Run Control Plane unit & integration tests
         run: node --test tests/test_control_plane.mjs
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Cloud Control Plane CLI tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
