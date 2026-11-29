@@ -179,6 +179,7 @@ test("Full cross-language E2E: real Python CLI vs live Cloudflare Pages Function
   const healthRes = await runCli(pythonBin, ["--base-url", baseUrl, "health"]);
   assert.equal(healthRes.status, 0, healthRes.stderr || healthRes.stdout);
   assert.equal(healthRes.json?.ok, true);
+  assert.equal(healthRes.json?.version, "1.3.0");
   assert.ok(
     healthRes.json?.endpoints?.includes("POST /api/v1/license/claim"),
     "health endpoints must advertise POST /api/v1/license/claim"

@@ -752,6 +752,71 @@
       white-space: pre;
     }
 
+    /* Modals (Early-Access Waitlist & Enterprise Security Pilot) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 10, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 26px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--text-muted); }
+    .modal-card h3 { font-size: 19px; margin-bottom: 8px; padding-right: 36px; }
+    .modal-note {
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 12px 0 16px;
+    }
+    .modal-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .modal-divider::before, .modal-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
     @media (max-width: 920px) {
       .hero-grid, .arch-grid, .cards-3, .roi-wrap, .pricing-grid, .split-2, .bench-kpis, .steps-3 {
         grid-template-columns: 1fr;
@@ -842,13 +907,13 @@
 
       <div class="arch-grid">
         <div class="arch-box">
-          <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER</span>
+          <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER (MIT OSS)</span>
           <h3>Developer Machine / Private Server</h3>
-          <p>Runs locally as a thin stdlib Python harness wrapped around your coding agents.</p>
+          <p>Runs locally as three public, zero-dependency stdlib Python tools wrapped around your coding agents.</p>
           <ul class="check-list">
-            <li><span class="mark">+</span><span><strong>OS Process-Ancestry Killswitch:</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check — LLMs can tighten access, never restore it.</span></li>
-            <li><span class="mark">+</span><span><strong>Cryptographic GO-Tokens (JIT Sudo-Gate):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for every write or shell call.</span></li>
-            <li><span class="mark">+</span><span><strong>Deterministic Evidence Cache:</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
+            <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
+            <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
+            <li><span class="mark">+</span><span><strong><code>agent-token-forensics</code> (Local Quota Forensics):</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, and compaction inflection turns — 100% offline.</span></li>
             <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
           </ul>
         </div>
@@ -859,14 +924,14 @@
         </div>
 
         <div class="arch-box cloud">
-          <span class="arch-badge">CLOUD CONTROL PLANE · HTTPS API + DASHBOARD</span>
+          <span class="arch-badge">CLOUD CONTROL PLANE · PRO / TEAM / PLATFORM 2.0</span>
           <h3>Integrity Control Plane</h3>
-          <p>Central fleet killswitch, tamper-evident HMAC-SHA256 witness, and scoped team access.</p>
+          <p>Central fleet killswitch, tamper-evident HMAC-SHA256 witness, scoped team access, and Platform 2.0 JIT GO-Tokens.</p>
           <ul class="check-list">
             <li><span class="mark">+</span><span><strong>Cloud Witness (HMAC-SHA256 Pin-Chain):</strong> External cryptographic notary at <code>integrity.subnet.zp.ua</code> — a compromised local agent cannot rewrite history.</span></li>
             <li><span class="mark">+</span><span><strong>Cloud Fleet Web Dashboard &amp; Big Red PANIC:</strong> Halt your entire fleet in 1 click, toggle individual vendors/scopes, and monitor Connected Hosts heartbeats.</span></li>
-            <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys (<code>IHA-</code>):</strong> Issue host-bound agent keys that can tighten or notarize, never resume — revoke in 1 click.</span></li>
-            <li><span class="mark">+</span><span><strong>Telegram/Slack Alerts &amp; Audit Export:</strong> Real-time Panic, Resume, and Block notifications plus JSON/CSV audit &amp; witness export.</span></li>
+            <li><span class="mark">+</span><span><strong>Cryptographic JIT GO-Tokens (Pro / Team / Platform 2.0):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for privileged writes (paid Governance Pack &amp; Platform 2.0).</span></li>
+            <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys (<code>IHA-</code>) &amp; Alerts:</strong> Issue host-bound agent keys that can tighten or notarize, never resume — plus Telegram/Slack alerts &amp; JSON/CSV audit export.</span></li>
           </ul>
         </div>
       </div>
@@ -1095,18 +1160,18 @@
 
       <div class="pricing-grid">
         <div class="plan">
-          <div class="plan-tag">Open Client</div>
+          <div class="plan-tag">Open Source · MIT</div>
           <h3>Local Solo</h3>
           <div class="price-row">
             <span class="price">$0</span>
             <span class="price-per">/ forever</span>
           </div>
-          <p class="plan-desc">Full local protection on one developer machine.</p>
+          <p class="plan-desc">Full local protection with our 3 public open-source CLI tools.</p>
           <ul>
-            <li>OS Process-Tree Killswitch CLI + local Web UI</li>
-            <li>Evidence-Budget Gate (SHA-256 cache)</li>
-            <li>Local Token Burn Forensics</li>
-            <li>Zero telemetry, stdlib Python</li>
+            <li><code>agent-killswitch</code> (OS Process-Tree Killswitch, <code>install-hooks --all</code>, <code>net-cut</code>, <code>harden</code>)</li>
+            <li><code>evidence-gate</code> (Public Open-Source SHA-256 Test Cache)</li>
+            <li><code>agent-token-forensics</code> (Local JSONL Quota Forensics)</li>
+            <li>Zero telemetry, 100% offline stdlib Python</li>
           </ul>
           <a class="btn btn-secondary" href="#install">Get Free CLI</a>
         </div>
@@ -1123,6 +1188,7 @@
             <li>Up to 3 hosts (Win / Linux / Mac) + 5 scoped sub-keys</li>
             <li>Cloud Fleet Web Dashboard &amp; Big Red PANIC button</li>
             <li>Cloud Witness (tamper-evident HMAC SHA-256 chain)</li>
+            <li>Cryptographic JIT GO-Tokens (Platform 2.0 &amp; Governance Pack)</li>
             <li>Telegram &amp; Slack/Discord instant Panic/Block alerts</li>
           </ul>
           <button class="btn btn-secondary" data-checkout="pro">Start Pro ($19/mo)</button>
@@ -1138,7 +1204,7 @@
           </div>
           <p class="plan-desc">Up to 15 hosts &amp; 30 scoped agent sub-keys. Predictable flat billing, zero overage traps.</p>
           <ul>
-            <li>Everything in Pro Solo</li>
+            <li>Everything in Pro Solo + Cryptographic JIT GO-Tokens</li>
             <li>Up to 15 connected hosts + 1-click sub-key revocation</li>
             <li>Central Killswitch, per-vendor &amp; per-scope browser toggles</li>
             <li>Connected Hosts heartbeat &amp; Block/Audit timeline</li>
@@ -1148,20 +1214,20 @@
         </div>
 
         <div class="plan">
-          <div class="plan-tag">Unlimited Hosts</div>
-          <h3>Enterprise Control Plane</h3>
+          <div class="plan-tag">Custom / Design Partner</div>
+          <h3>Enterprise</h3>
           <div class="price-row">
-            <span class="price">$149</span>
-            <span class="price-per">/ month</span>
+            <span class="price">Custom</span>
+            <span class="price-per">/ Design Partner</span>
           </div>
-          <p class="plan-desc">Unlimited hosts &amp; scoped agent sub-keys for larger engineering teams with priority support.</p>
+          <p class="plan-desc">Dedicated security pilot, unlimited hosts, and tailored Platform 2.0 governance rollout.</p>
           <ul>
-            <li>Everything in Team Control Plane</li>
-            <li>Unlimited Windows (pwsh 7), Linux &amp; macOS hosts</li>
-            <li>Unlimited scoped <code>IHA-</code> agent sub-keys &amp; 1-click revocation</li>
+            <li>Everything in Team Control Plane + Platform 2.0 JIT GO-Tokens</li>
+            <li>Unlimited Windows (<code>pwsh 7</code>), Linux &amp; macOS hosts + scoped <code>IHA-</code> sub-keys</li>
             <li>JSON &amp; CSV Audit Timeline + HMAC-SHA256 Witness export</li>
+            <li>Direct architecture onboarding, custom SLA &amp; invoice billing</li>
           </ul>
-          <button class="btn btn-secondary" data-checkout="org">Start Enterprise ($149/mo)</button>
+          <a class="btn btn-secondary" href="mailto:dirl2030@gmail.com?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot" data-enterprise-pilot="1">Book 15-min Security Pilot</a>
         </div>
       </div>
 
@@ -1178,7 +1244,7 @@
           <div class="step-card">
             <div class="step-num">Step 01 // Checkout</div>
             <h4>Pay via Creem.io (Merchant of Record)</h4>
-            <p>Select Pro, Team, or Enterprise above. Card billing, VAT/sales tax, and instant PDF invoice receipt are handled automatically by Creem.io.</p>
+            <p>Select Pro or Team above (or book a custom Enterprise pilot). Card billing, VAT/sales tax, and instant PDF invoice receipt are handled automatically by Creem.io.</p>
           </div>
           <div class="step-card">
             <div class="step-num">Step 02 // Instant Claim</div>
@@ -1186,10 +1252,10 @@
             <p>Open <a href="/activate.html">/activate.html</a> and enter your Creem Order ID + checkout email to retrieve your tenant Bearer key immediately.</p>
           </div>
           <div class="step-card">
-            <div class="step-num">Step 03 // Run in 10s</div>
-            <h4>Connect the 1-File Stdlib CLI</h4>
-            <p>Download <a href="/clients/integrity_cloud_cli.py">/clients/integrity_cloud_cli.py</a> (Python 3.10+ stdlib, zero pip installs) and run your first notarization or fleet check:</p>
-            <div class="step-cmd">python3 integrity_cloud_cli.py witness-notarize --agent-id claude-code --turn-id init-1 --file README.md</div>
+            <div class="step-num">Step 03 // Wire PANIC in 2 Lines</div>
+            <h4>Connect <code>agent-killswitch</code> to Big Red PANIC</h4>
+            <p>Hook all local agents and sync to the Cloud Dashboard in 2 lines (optional <a href="/clients/integrity_cloud_cli.py">integrity_cloud_cli.py</a> for Witness notarization):</p>
+            <div class="step-cmd">agent-killswitch install-hooks --all &amp;&amp; agent-killswitch cloud-sync --json</div>
           </div>
         </div>
       </div>
@@ -1214,21 +1280,23 @@
           Have an <code>IH-…</code> license key? Download our 1-file Python stdlib client (<a href="/clients/integrity_cloud_cli.py" style="color: var(--accent);">clients/integrity_cloud_cli.py</a>) — hashes stay local, source code is never uploaded:
         </p>
         <div class="code-box">
-          <code>curl -fsSL -A "integrity-harness-cli/1.2" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
+          <code>curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
-          Also available as <strong>1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
+          Also available as <strong>1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BlackBadHope)</a>:
           <a href="https://www.agensi.io/bundles/production-agent-reliability-suite" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Reliability Suite ($35, Save 19%)</a> ·
           <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master Governance Bundle ($79)</a> ·
-          Free OSS companion: <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a>.
+          Free OSS companions:
+          <a href="https://github.com/BlackBadHope/evidence-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">evidence-gate</a> ·
+          <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a>.
         </p>
       </div>
 
       <div class="form-card" id="waitlist">
-        <div class="section-tag">Cloud Control Plane · Updates &amp; Enterprise</div>
-        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Get Release Notes or Enterprise Onboarding</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
-          Pro, Team, and Enterprise checkouts are live right now via Creem.io above. Drop your email here for release updates or custom Enterprise invoicing — no spam, no sales calls.
+        <div class="section-tag">Cloud Control Plane · Launch List &amp; Security Pilot</div>
+        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Join the Pro/Team Launch List or Request a Pilot</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;" id="waitlist-desc">
+          Monthly billing launching shortly — grab instant lifetime packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;">Agensi</a> or join the Pro/Team launch list below.
         </p>
 
         <form id="waitlist-form">
@@ -1244,7 +1312,7 @@
             <select id="wl-plan" name="plan">
               <option value="team-49">Team Control Plane ($49/mo flat — up to 15 hosts)</option>
               <option value="pro-19">Pro Solo ($19/mo — up to 3 hosts)</option>
-              <option value="org-149">Enterprise Control Plane ($149/mo — unlimited hosts)</option>
+              <option value="enterprise-pilot">Enterprise — Custom / Design Partner (15-min Security Pilot)</option>
             </select>
           </div>
 
@@ -1309,10 +1377,11 @@
         </details>
 
         <details class="faq-item">
-          <summary>3. What is the difference between Agensi 1-click MCP Skill Packs (one-time $19–$79) and Cloud Control Plane ($19–$149/mo)?</summary>
+          <summary>3. What is the difference between Agensi 1-click MCP Skill Packs (one-time $19–$79) and Cloud Control Plane ($19–$49/mo + Custom Enterprise)?</summary>
           <div class="faq-body">
-            <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python scripts and skill bundles (Evidence Gate, GO-Token Policy Gate, Quota Burn Brake, Cross-Host Governance Compiler) that run 100% offline inside your own agent workspace with no recurring subscription.</p>
-            <p><strong>Cloud Control Plane ($19–$149/mo)</strong> adds hosted, tamper-evident <strong>HMAC-SHA256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch Web Dashboard</strong>, Connected Hosts heartbeats, scoped <code>IHA-</code> team sub-keys, Telegram/Slack alerts, and JSON/CSV audit export.</p>
+            <p><strong>Free MIT Open Source ($0):</strong> <code>agent-killswitch</code>, <code>evidence-gate</code>, and <code>agent-token-forensics</code> run 100% offline locally.</p>
+            <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python governance packs (Cryptographic JIT GO-Token Policy Gate, Quota Burn Brake, Cross-Host Governance Compiler, and Ops-Route Audit kits) with zero recurring subscription.</p>
+            <p><strong>Cloud Control Plane ($19–$49/mo + Custom Enterprise)</strong> adds hosted, tamper-evident <strong>HMAC-SHA256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch Web Dashboard</strong>, Connected Hosts heartbeats, scoped <code>IHA-</code> team sub-keys, Platform 2.0 JIT GO-Tokens, Telegram/Slack alerts, and JSON/CSV audit export.</p>
           </div>
         </details>
 
@@ -1356,8 +1425,8 @@ python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
         <details class="faq-item">
           <summary>8. Why does curl or Python urllib get HTTP 403 on *.pages.dev?</summary>
           <div class="faq-body">
-            <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.2</code> automatically:</p>
-            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.2" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
+            <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.3</code> automatically:</p>
+            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
 python3 integrity_cloud_cli.py health</code>
           </div>
         </details>
@@ -1404,16 +1473,82 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
   </div>
 </footer>
 
+<!-- EARLY-ACCESS / WAITLIST MODAL (shown while CREEM_LIVE_ENABLED === false) -->
+<div id="early-access-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ea-modal-title">
+  <div class="modal-card">
+    <button type="button" class="modal-close" data-close-modal="early-access-modal" aria-label="Close">&times;</button>
+    <div class="section-tag" style="margin-bottom: 6px;">Pro / Team Early Access</div>
+    <h3 id="ea-modal-title">Cloud Control Plane Launch List</h3>
+    <div class="modal-note">
+      Monthly billing launching shortly — grab instant lifetime packs on Agensi or join the Pro/Team launch list.
+    </div>
+    <a class="btn btn-green" style="width: 100%; margin-bottom: 4px;" href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">
+      Grab Instant Lifetime Packs on Agensi &rarr;
+    </a>
+    <div class="modal-divider">or get notified the moment monthly billing opens</div>
+    <form id="ea-modal-form">
+      <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+      <input type="hidden" id="ea-plan" name="plan" value="team-49" />
+      <div class="field">
+        <label for="ea-email">Work or GitHub Email *</label>
+        <input id="ea-email" name="email" type="email" required placeholder="you@company.dev" />
+      </div>
+      <button type="submit" class="btn btn-secondary" style="width: 100%;" id="ea-submit">
+        Join Pro/Team Launch List
+      </button>
+      <div class="form-msg" id="ea-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ENTERPRISE 15-MIN SECURITY PILOT MODAL -->
+<div id="pilot-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pilot-modal-title">
+  <div class="modal-card">
+    <button type="button" class="modal-close" data-close-modal="pilot-modal" aria-label="Close">&times;</button>
+    <div class="section-tag" style="margin-bottom: 6px;">Enterprise · Custom / Design Partner</div>
+    <h3 id="pilot-modal-title">Book a 15-min Security Pilot</h3>
+    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
+      Rolling out Claude Code, Codex CLI, Cursor, or Antigravity across 15+ engineers or mixed Windows (<code>pwsh 7</code>) + Linux fleets? Talk directly with the core architect — zero sales fluff.
+    </p>
+    <a class="btn btn-green" style="width: 100%; margin-bottom: 4px;" href="mailto:dirl2030@gmail.com?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot">
+      Email Architect Directly (dirl2030@gmail.com) &rarr;
+    </a>
+    <div class="modal-divider">or leave your work email for a pilot slot</div>
+    <form id="pilot-modal-form">
+      <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+      <input type="hidden" name="plan" value="enterprise-pilot" />
+      <div class="field">
+        <label for="pilot-email">Work Email *</label>
+        <input id="pilot-email" name="email" type="email" required placeholder="security@company.com" />
+      </div>
+      <button type="submit" class="btn btn-secondary" style="width: 100%;" id="pilot-submit">
+        Request 15-min Security Pilot
+      </button>
+      <div class="form-msg" id="pilot-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
 <script>
   // =========================================================================
-  // OWNER LAUNCH CONFIG — paste live Creem.io checkout links when ready.
-  // While empty, pricing buttons smoothly pre-select the plan in Waitlist.
+  // OWNER LAUNCH CONFIG — flip CREEM_LIVE_ENABLED = true once Creem review clears.
+  // While false, Pro/Team buttons open the Early-Access / Waitlist modal with
+  // instant Agensi lifetime pack links instead of hitting a pending checkout.
   // =========================================================================
+  const CREEM_LIVE_ENABLED = false;
   const CONFIG = {
     CREEM_PRO_URL: "https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3",
     CREEM_TEAM_URL: "https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe",
     CREEM_ORG_URL: "https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5",
+    AGENSI_URL: "https://www.agensi.io/r/BLACKHOPE",
   };
+
+  if (CREEM_LIVE_ENABLED) {
+    const wlDesc = document.getElementById("waitlist-desc");
+    if (wlDesc) {
+      wlDesc.textContent = "Pro and Team checkouts are live right now via Creem.io above. Drop your email here for release updates or a custom Enterprise Design Partner pilot.";
+    }
+  }
 
   // 1. Interactive Terminal Demos
   const DEMOS = {
@@ -1481,30 +1616,64 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     const spend = Number(inSpend.value);
     const total = devs * spend;
     const saved = Math.round(total * 0.30);
-    const planCost = devs <= 1 ? 19 : (devs <= 15 ? 49 : 149);
-    const planLabel = devs <= 1 ? "Pro Solo ($19/mo)" : (devs <= 15 ? "Team ($49/mo flat)" : "Enterprise ($149/mo flat)");
-    const net = saved - planCost;
 
     document.getElementById("val-devs").textContent = `${devs} ${devs === 1 ? "dev" : "devs"}`;
     document.getElementById("val-spend").textContent = `$${spend} / mo`;
     document.getElementById("out-current").textContent = `$${total.toLocaleString()}/mo`;
     document.getElementById("out-saved").textContent = `$${saved.toLocaleString()}/mo`;
-    document.getElementById("out-net-label").textContent = `Net monthly savings after Integrity ${planLabel}`;
+
     const netEl = document.getElementById("out-net");
+    if (devs > 15) {
+      document.getElementById("out-net-label").textContent = "Estimated monthly quota waste recovered (Enterprise Pilot)";
+      netEl.textContent = `+$${saved.toLocaleString()} / mo`;
+      netEl.style.color = "var(--green)";
+      document.getElementById("out-note").textContent =
+        "16+ engineers? Book a 15-min Security Pilot for Custom / Design Partner Enterprise pricing (unlimited hosts).";
+      return;
+    }
+
+    const planCost = devs <= 1 ? 19 : 49;
+    const planLabel = devs <= 1 ? "Pro Solo ($19/mo)" : "Team ($49/mo flat)";
+    const net = saved - planCost;
+    document.getElementById("out-net-label").textContent = `Net monthly savings after Integrity ${planLabel}`;
     netEl.textContent = `${net >= 0 ? "+" : "-"}$${Math.abs(net).toLocaleString()} / mo`;
     netEl.style.color = net >= 0 ? "var(--green)" : "var(--amber)";
     document.getElementById("out-note").textContent =
       devs <= 1
         ? "Compared against Pro Solo ($19/mo — up to 3 hosts, zero overage traps)."
-        : devs <= 15
-          ? "Compared against Team ($49/mo flat — up to 15 hosts, zero per-seat overage traps)."
-          : "Compared against Enterprise ($149/mo flat — unlimited hosts, zero per-seat overage traps).";
+        : "Compared against Team ($49/mo flat — up to 15 hosts, zero per-seat overage traps).";
   }
   inDevs.addEventListener("input", updateROI);
   inSpend.addEventListener("input", updateROI);
   updateROI();
 
-  // 3. Pricing Checkout / Waitlist Routing
+  // Modal helpers
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add("open");
+    const firstInput = el.querySelector('input[type="email"]');
+    if (firstInput) firstInput.focus();
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("open");
+  }
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.remove("open");
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+    }
+  });
+
+  // 3. Pricing Checkout / Early-Access Modal / Enterprise Pilot Routing
   document.querySelectorAll("[data-checkout]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tier = btn.dataset.checkout;
@@ -1513,16 +1682,30 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
         team: CONFIG.CREEM_TEAM_URL,
         org: CONFIG.CREEM_ORG_URL,
       };
-      if (urlMap[tier]) {
+      if (CREEM_LIVE_ENABLED && urlMap[tier]) {
         window.open(urlMap[tier], "_blank", "noopener,noreferrer");
         return;
       }
+      const planCode = tier === "pro" ? "pro-19" : "team-49";
+      const planTitle = tier === "pro" ? "Pro Solo ($19/mo) — Early Access" : "Team Control Plane ($49/mo flat) — Early Access";
+      document.getElementById("ea-plan").value = planCode;
+      document.getElementById("ea-modal-title").textContent = planTitle;
+      document.getElementById("ea-msg").textContent = "";
+      document.getElementById("ea-msg").className = "form-msg";
       const planSelect = document.getElementById("wl-plan");
-      if (tier === "pro") planSelect.value = "pro-19";
-      if (tier === "team") planSelect.value = "team-49";
-      if (tier === "org") planSelect.value = "org-149";
-      document.getElementById("waitlist").scrollIntoView({ behavior: "smooth" });
-      document.getElementById("wl-email").focus();
+      if (planSelect) planSelect.value = planCode;
+      openModal("early-access-modal");
+    });
+  });
+
+  document.querySelectorAll("[data-enterprise-pilot]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("pilot-msg").textContent = "";
+      document.getElementById("pilot-msg").className = "form-msg";
+      const planSelect = document.getElementById("wl-plan");
+      if (planSelect) planSelect.value = "enterprise-pilot";
+      openModal("pilot-modal");
     });
   });
 
@@ -1539,29 +1722,16 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     }
   });
 
-  // 5. Waitlist Submission (Cloudflare Pages Function /api/waitlist)
-  const form = document.getElementById("waitlist-form");
-  const msg = document.getElementById("wl-msg");
-  const submitBtn = document.getElementById("wl-submit");
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    msg.className = "form-msg";
-    msg.textContent = "Submitting...";
-    submitBtn.disabled = true;
-
-    const fd = new FormData(form);
-    const payload = {
-      email: String(fd.get("email") || "").trim(),
-      plan: String(fd.get("plan") || ""),
-      pain: String(fd.get("pain") || ""),
-      agents: fd.getAll("agents").map(String),
-      website_hp: String(fd.get("website_hp") || ""),
-    };
+  // 5. Shared Waitlist / Pilot Submission Helper (POST /api/waitlist)
+  async function submitWaitlistPayload(payload, msgEl, btnEl, okMessage, resetForm) {
+    msgEl.className = "form-msg";
+    msgEl.textContent = "Submitting...";
+    btnEl.disabled = true;
 
     if (window.location.protocol === "file:") {
-      msg.className = "form-msg ok";
-      msg.textContent = "[LOCAL PREVIEW] Validated payload for " + payload.email + " (" + payload.plan + "). Deploy to Cloudflare Pages to activate /api/waitlist.";
-      submitBtn.disabled = false;
+      msgEl.className = "form-msg ok";
+      msgEl.textContent = "[LOCAL PREVIEW] Validated payload for " + payload.email + " (" + payload.plan + "). Deploy to Cloudflare Pages to activate /api/waitlist.";
+      btnEl.disabled = false;
       return;
     }
 
@@ -1573,22 +1743,79 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        msg.className = "form-msg ok";
-        msg.textContent = "Subscribed! We'll reach out with release updates or Enterprise onboarding details.";
-        form.reset();
+        msgEl.className = "form-msg ok";
+        msgEl.textContent = okMessage;
+        if (resetForm) resetForm.reset();
       } else if (res.status === 404 || res.status === 405) {
-        msg.className = "form-msg ok";
-        msg.textContent = "Static preview mode active — grab instant 1-click Skill Packs on Agensi (link above) or open a GitHub issue on BlackBadHope/agent-killswitch for Team Early Access.";
+        msgEl.className = "form-msg ok";
+        msgEl.textContent = "Static preview mode active — grab instant lifetime packs on Agensi (link above) or email dirl2030@gmail.com.";
       } else {
-        msg.className = "form-msg err";
-        msg.textContent = data.error || "Submission failed. Please check your email and retry.";
+        msgEl.className = "form-msg err";
+        msgEl.textContent = data.error || "Submission failed. Please check your email and retry.";
       }
     } catch {
-      msg.className = "form-msg err";
-      msg.textContent = "Network error. Please retry in a moment.";
+      msgEl.className = "form-msg err";
+      msgEl.textContent = "Network error. Please retry in a moment.";
     } finally {
-      submitBtn.disabled = false;
+      btnEl.disabled = false;
     }
+  }
+
+  const form = document.getElementById("waitlist-form");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    await submitWaitlistPayload(
+      {
+        email: String(fd.get("email") || "").trim(),
+        plan: String(fd.get("plan") || ""),
+        pain: String(fd.get("pain") || ""),
+        agents: fd.getAll("agents").map(String),
+        website_hp: String(fd.get("website_hp") || ""),
+      },
+      document.getElementById("wl-msg"),
+      document.getElementById("wl-submit"),
+      "You're on the list! We'll notify you as soon as monthly billing opens or follow up on your Security Pilot.",
+      form
+    );
+  });
+
+  const eaForm = document.getElementById("ea-modal-form");
+  eaForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(eaForm);
+    await submitWaitlistPayload(
+      {
+        email: String(fd.get("email") || "").trim(),
+        plan: String(fd.get("plan") || "team-49"),
+        pain: "monthly-billing-launch",
+        agents: [],
+        website_hp: String(fd.get("website_hp") || ""),
+      },
+      document.getElementById("ea-msg"),
+      document.getElementById("ea-submit"),
+      "You're on the Pro/Team launch list! We'll email you the moment monthly billing goes live.",
+      eaForm
+    );
+  });
+
+  const pilotForm = document.getElementById("pilot-modal-form");
+  pilotForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(pilotForm);
+    await submitWaitlistPayload(
+      {
+        email: String(fd.get("email") || "").trim(),
+        plan: "enterprise-pilot",
+        pain: "security-pilot-15min",
+        agents: [],
+        website_hp: String(fd.get("website_hp") || ""),
+      },
+      document.getElementById("pilot-msg"),
+      document.getElementById("pilot-submit"),
+      "Pilot request received! We'll send 15-min slot options directly from dirl2030@gmail.com.",
+      pilotForm
+    );
   });
 </script>
 

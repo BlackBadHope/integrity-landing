@@ -399,7 +399,7 @@
 
         <div class="card">
           <h2>What Team Leads Control Here</h2>
-          <p class="muted" style="margin-bottom: 14px;">Everything included in Pro ($19/mo), Team ($49/mo), and Enterprise ($149/mo):</p>
+          <p class="muted" style="margin-bottom: 14px;">Everything included in Pro ($19/mo), Team ($49/mo), and Enterprise (Custom / Design Partner):</p>
           <ul style="list-style: none; display: grid; gap: 10px; font-size: 13.5px; color: var(--text-muted);">
             <li><strong style="color: var(--text);">Big Red Fleet PANIC Button:</strong> Halt every connected machine &amp; CI runner across your org in 1 click, with per-vendor &amp; per-scope toggles.</li>
             <li><strong style="color: var(--text);">Connected Hosts &amp; Heartbeats:</strong> Live online/stale status, OS, active agents, Witness chain height, seat usage, and 1-click host removal.</li>
@@ -549,7 +549,7 @@
           </div>
           <div style="margin-top: 16px;">
             <div class="row" style="margin-bottom: 8px;">
-              <h3 style="margin-bottom: 0;">Connect a New Machine in 10 Seconds</h3>
+              <h3 style="margin-bottom: 0;">Connect a New Machine to Big Red PANIC (2-Line Workflow)</h3>
               <div class="spacer"></div>
               <div class="seg-tabs" role="tablist" aria-label="CLI Shell">
                 <button type="button" class="seg-btn active" data-cli-shell="bash">Linux / macOS</button>
@@ -842,15 +842,27 @@
             : "https://integrity.subnet.zp.ua";
         if (state.cliShell === "pwsh") {
           $("cli-connect-snippet").textContent = [
-            `Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
+            `# 1. Wire all AI coding agents to the Big Red PANIC button`,
+            `$env:INTEGRITY_CLOUD_URL = "${baseUrl}"`,
             `$env:INTEGRITY_LICENSE_KEY = "IHA-your-scoped-agent-key"`,
-            `python integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
+            `agent-killswitch install-hooks --all`,
+            `agent-killswitch cloud-sync --json`,
+            ``,
+            `# Optional: 1-file Witness & Heartbeat CLI`,
+            `# Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
+            `# python integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
           ].join("\n");
         } else {
           $("cli-connect-snippet").textContent = [
-            `curl -fsSL -A "integrity-harness-cli/1.2" -O ${baseUrl}/clients/integrity_cloud_cli.py`,
+            `# 1. Wire all AI coding agents to the Big Red PANIC button`,
+            `export INTEGRITY_CLOUD_URL="${baseUrl}"`,
             `export INTEGRITY_LICENSE_KEY="IHA-your-scoped-agent-key"`,
-            `python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
+            `agent-killswitch install-hooks --all`,
+            `agent-killswitch cloud-sync --json`,
+            ``,
+            `# Optional: 1-file Witness & Heartbeat CLI`,
+            `# curl -fsSL -A "integrity-harness-cli/1.3" -O ${baseUrl}/clients/integrity_cloud_cli.py`,
+            `# python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
           ].join("\n");
         }
       }

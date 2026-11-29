@@ -4,7 +4,7 @@
  */
 
 export const SERVICE_NAME = "integrity-harness-control-plane";
-export const SERVICE_VERSION = "1.2.0";
+export const SERVICE_VERSION = "1.3.0";
 export const MAX_WITNESS_BYTES = 16 * 1024; // Never accept source code; metadata + hashes only.
 export const MAX_BODY_BYTES = 16 * 1024;
 export const MAX_WEBHOOK_BYTES = 32 * 1024;

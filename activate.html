@@ -485,7 +485,7 @@
         </div>
 
         <div class="quickstart-head">
-          <h2>30-Second CLI Quick Start</h2>
+          <h2>30-Second Quick Start: Wire Big Red PANIC</h2>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div class="tabs" role="tablist" aria-label="Shell selector">
               <button type="button" class="tab-btn active" data-shell="bash" role="tab" aria-selected="true">Linux / macOS</button>
@@ -497,8 +497,8 @@
 
         <pre id="quickstart-code" class="code-block"></pre>
         <p style="font-size:12.5px; color:var(--text-muted);">
-          Zero external Python dependencies (Python 3.10+ stdlib only). Files passed to <code>--file</code> are hashed
-          locally with SHA-256 — source code and secrets never leave your machine.
+          Requires <a href="https://github.com/BlackBadHope/agent-killswitch" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">agent-killswitch</a> (MIT, Python 3.10+ stdlib).
+          <code>install-hooks --all</code> + <code>cloud-sync</code> latches local Master Panic automatically when you press the Dashboard's Big Red PANIC button. Optional <code>integrity_cloud_cli.py</code> hashes files locally with SHA-256 — source code and secrets never leave your machine.
         </p>
       </section>
 
@@ -598,33 +598,31 @@
         const safeKey = key || "IH-YOUR-LICENSE-KEY";
         if (shell === "pwsh") {
           return [
-            "# 1. Download 1-file stdlib CLI (Python 3.10+)",
-            `Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
-            "",
-            "# 2. Set your Bearer license key for this session",
-            `$env:INTEGRITY_BASE_URL = "${baseUrl}"`,
+            "# 1. Wire all AI coding agents to the Big Red PANIC button (2-line workflow)",
+            `$env:INTEGRITY_CLOUD_URL = "${baseUrl}"`,
             `$env:INTEGRITY_LICENSE_KEY = "${safeKey}"`,
+            "agent-killswitch install-hooks --all",
+            "agent-killswitch cloud-sync --json",
             "",
-            "# 3. Verify API health, notarize a local file hash, and read fleet killswitch",
-            "python integrity_cloud_cli.py health",
-            "python integrity_cloud_cli.py witness-notarize --file .\\README.md --agent-id codex-cli",
-            "python integrity_cloud_cli.py witness-list",
-            "python integrity_cloud_cli.py killswitch-get",
+            "# Optional: 1-file Witness & Heartbeat CLI (Python 3.10+ stdlib)",
+            `# Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
+            `# $env:INTEGRITY_BASE_URL = "${baseUrl}"`,
+            "# python integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity",
+            "# python integrity_cloud_cli.py witness-notarize --agent-id codex-cli --file .\\deploy.yaml",
           ].join("\n");
         }
         return [
-          "# 1. Download 1-file stdlib CLI (Python 3.10+)",
-          `curl -fsSL -A "integrity-harness-cli/1.2" "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
-          "",
-          "# 2. Export your Bearer license key",
-          `export INTEGRITY_BASE_URL="${baseUrl}"`,
+          "# 1. Wire all AI coding agents to the Big Red PANIC button (2-line workflow)",
+          `export INTEGRITY_CLOUD_URL="${baseUrl}"`,
           `export INTEGRITY_LICENSE_KEY="${safeKey}"`,
+          "agent-killswitch install-hooks --all",
+          "agent-killswitch cloud-sync --json",
           "",
-          "# 3. Verify API health, notarize a local file hash, and read fleet killswitch",
-          "python3 integrity_cloud_cli.py health",
-          "python3 integrity_cloud_cli.py witness-notarize --file ./README.md --agent-id claude-code",
-          "python3 integrity_cloud_cli.py witness-list",
-          "python3 integrity_cloud_cli.py killswitch-get",
+          "# Optional: 1-file Witness & Heartbeat CLI (Python 3.10+ stdlib)",
+          `# curl -fsSL -A "integrity-harness-cli/1.3" "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
+          `# export INTEGRITY_BASE_URL="${baseUrl}"`,
+          "# python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity",
+          "# python3 integrity_cloud_cli.py witness-notarize --agent-id claude-code --file ./deploy.yaml",
         ].join("\n");
       }
 

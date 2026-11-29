@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_BASE_URL = "https://integrity.subnet.zp.ua"
-USER_AGENT = "integrity-harness-cli/1.2"
+USER_AGENT = "integrity-harness-cli/1.3"
 MAX_PAYLOAD_BYTES = 16 * 1024
 _UNSAFE_ID_CHARS = re.compile(r"[^A-Za-z0-9._:-]+")
 
@@ -275,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
                 "event_type": "heartbeat",
                 "os": (args.os_name or os_label)[:48],
                 "agents": agents,
-                "cli_version": "1.2.0",
+                "cli_version": "1.3.0",
             }
         else:
             payload = {
@@ -286,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
                 "actor": sanitize_id(args.actor, "agent"),
                 "action": sanitize_id(args.action, "tool"),
                 "reason": str(args.reason or "Blocked by Integrity Killswitch")[:240],
-                "cli_version": "1.2.0",
+                "cli_version": "1.3.0",
             }
         status, body = api_request(
             args.base_url, "/api/v1/hosts/heartbeat", method="POST", payload=payload, license_key=license_key

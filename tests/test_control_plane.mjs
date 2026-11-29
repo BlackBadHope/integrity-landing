@@ -92,6 +92,7 @@ test("GET /api/v1/health reports active bindings and endpoints including license
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.ok, true);
+  assert.equal(data.version, "1.3.0");
   assert.ok(data.endpoints.includes("POST /api/v1/license/claim"));
   assert.equal(data.bindings.waitlist_kv, true);
   assert.equal(data.bindings.licenses_kv, true);
