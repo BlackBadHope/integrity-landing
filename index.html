@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrity Harness — Killswitch, Audit Trail &amp; Quota Brake for AI Coding Agents</title>
+  <meta name="description" content="Local fail-closed harness and Cloud Control Plane for Claude Code, Codex CLI, Cursor &amp; Antigravity. 100% local code and secrets. Signed SHA-256 provenance, OS-level killswitch, and deterministic quota brakes." />
+  <meta property="og:title" content="Integrity Harness — Control Plane for Autonomous Coding Agents" />
+  <meta property="og:description" content="OS-level Killswitch agents cannot disable, SHA-256 Cloud Witness, and Quota Brake. 100% local source code." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #090b0f;
+      --bg-elev: #10141c;
+      --bg-card: #131822;
+      --bg-code: #0b0e14;
+      --border: #222a38;
+      --border-strong: #323e52;
+      --text: #e6edf5;
+      --text-muted: #8b97a8;
+      --text-dim: #5c6778;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.1);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.1);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.1);
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --radius: 8px;
+      --maxw: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 15, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      font-family: var(--sans);
+    }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+    .btn-primary:hover { background: #ffffff; }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: #181e2a;
+      border-color: #46556e;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #04130d;
+    }
+    .btn-green:hover { background: #14cf91; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .eyebrow strong { color: var(--green); font-weight: 600; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    h1 {
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.65;
+      margin-bottom: 26px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .compat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .pill {
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg-code);
+      color: var(--text-muted);
+    }
+
+    /* Interactive Terminal */
+    .terminal {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots span {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--border-strong);
+    }
+    .term-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0d1118;
+    }
+    .term-tab {
+      flex: 1;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .term-tab:last-child { border-right: none; }
+    .term-tab:hover { color: var(--text); background: #141a24; }
+    .term-tab.active {
+      color: var(--text);
+      background: var(--bg-code);
+      box-shadow: inset 0 -2px 0 var(--green);
+    }
+    .term-body {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12.2px;
+      line-height: 1.65;
+      min-height: 292px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .t-dim { color: var(--text-dim); }
+    .t-cmd { color: #93c5fd; }
+    .t-ok { color: var(--green); }
+    .t-err { color: var(--red); font-weight: 600; }
+    .t-warn { color: var(--amber); }
+    .t-key { color: #cbd5e1; }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      margin-bottom: 34px;
+      max-width: 680px;
+    }
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .section-desc { color: var(--text-muted); font-size: 15px; }
+
+    /* Architecture Split */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .arch-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .arch-box.cloud { border-color: var(--green-border); }
+    .arch-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .arch-box.cloud .arch-badge {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .arch-box h3 { font-size: 17px; margin-bottom: 8px; }
+    .arch-box p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .check-list { list-style: none; display: grid; gap: 9px; font-size: 13.5px; }
+    .check-list li { display: flex; gap: 9px; align-items: flex-start; }
+    .check-list .mark {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+    .check-list .mark-no { color: var(--red); }
+    .arch-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .arch-arrow {
+      padding: 6px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-code);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Feature Grid */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card-code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--text-muted); }
+
+    /* ROI Calculator */
+    .roi-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .slider-group { margin-bottom: 22px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+    .slider-val { font-family: var(--mono); font-weight: 700; color: var(--green); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .roi-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .metric-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .metric-box.highlight {
+      grid-column: 1 / -1;
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(11, 14, 20, 0.9));
+    }
+    .metric-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .metric-num { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+    .metric-box.highlight .metric-num { color: var(--green); font-size: 28px; }
+    .metric-note { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+    /* Threat Model Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .status-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .st-local { background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    .st-cloud { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .st-limit { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .plan {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .plan.featured {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green-border);
+      position: relative;
+    }
+    .plan-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .plan h3 { font-size: 16px; margin-bottom: 8px; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .price { font-family: var(--mono); font-size: 28px; font-weight: 750; }
+    .price-old { font-family: var(--mono); font-size: 14px; color: var(--text-dim); text-decoration: line-through; }
+    .price-per { font-size: 12.5px; color: var(--text-muted); }
+    .plan-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; min-height: 40px; }
+    .plan ul { list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 20px; flex: 1; }
+    .plan ul li::before { content: "+ "; color: var(--green); font-family: var(--mono); font-weight: 700; }
+
+    /* Install & Waitlist */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+      margin: 14px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+    .field input[type="email"], .field select {
+      width: 100%;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: var(--sans);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-code);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hp { display: none; }
+    .form-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      font-family: var(--mono);
+      min-height: 20px;
+    }
+    .form-msg.ok { color: var(--green); }
+    .form-msg.err { color: var(--red); }
+
+    footer {
+      padding: 36px 0 56px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a:hover { color: var(--text-muted); }
+
+    @media (max-width: 920px) {
+      .hero-grid, .arch-grid, .cards-3, .roi-wrap, .pricing-grid, .split-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .arch-bridge { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="brand" href="#">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Integrity Harness</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#architecture">Architecture</a>
+      <a href="#roi">Quota ROI</a>
+      <a href="#threat-model">Threat Model</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-secondary btn-sm" href="#install">Free CLI</a>
+      <a class="btn btn-green btn-sm" href="#waitlist">Early Access</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <strong>LOCAL DATA PLANE</strong> · CLOUD CONTROL PLANE · STDLIB PYTHON
+        </div>
+        <h1>The Killswitch, Audit Trail &amp; Quota Brake for AI Coding Agents.</h1>
+        <p class="hero-sub">
+          Run Claude Code, Codex CLI, Cursor &amp; Antigravity across your team without rogue prod writes, burned weekly quotas, or blind audit trails.
+          <strong>Your source code and secrets never leave your machine</strong> — only signed SHA-256 hashes and policies reach the Control Plane.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#install">Install Free Killswitch CLI</a>
+          <a class="btn btn-secondary" href="#pricing">Lock Early Access ($49/mo Team)</a>
+        </div>
+        <div class="compat-row">
+          <span>Works with:</span>
+          <span class="pill">Claude Code</span>
+          <span class="pill">Codex CLI</span>
+          <span class="pill">Cursor</span>
+          <span class="pill">Antigravity</span>
+          <span class="pill">Windows · Linux · macOS</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DEMO TERMINAL -->
+      <div class="terminal" aria-label="Interactive harness simulation">
+        <div class="term-bar">
+          <div class="term-dots"><span></span><span></span><span></span></div>
+          <span id="term-title">agent-killswitch · OS process-tree enforcement</span>
+        </div>
+        <div class="term-tabs" role="tablist">
+          <button class="term-tab active" data-demo="killswitch" role="tab">1. Killswitch</button>
+          <button class="term-tab" data-demo="quota" role="tab">2. Quota Brake</button>
+          <button class="term-tab" data-demo="witness" role="tab">3. Cloud Witness</button>
+        </div>
+        <div class="term-body" id="term-output"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Tailscale-Style Hybrid Architecture</div>
+        <h2>Your code stays local. Governance lives in the Control Plane.</h2>
+        <p class="section-desc">
+          We never ask you to proxy source code, <code>.env</code> files, or SSH sessions through a third-party cloud.
+          A zero-dependency local harness enforces rules on-host and syncs only cryptographic proofs outbound.
+        </p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-box">
+          <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER</span>
+          <h3>Developer Machine / Private Server</h3>
+          <p>Runs locally as a thin stdlib Python harness wrapped around your coding agents.</p>
+          <ul class="check-list">
+            <li><span class="mark">+</span><span><strong>OS Process-Tree Killswitch:</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check — LLMs can tighten access, never restore it.</span></li>
+            <li><span class="mark">+</span><span><strong>Evidence-Budget Gate:</strong> SHA-256 digest-bound PASS cache stops agents from burning quota re-running unchanged suites.</span></li>
+            <li><span class="mark">+</span><span><strong>Fail-Closed Turn-Memory:</strong> Enforces stop-hooks and logs unclosed actions as explicit coverage debt.</span></li>
+            <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-bridge">
+          <div class="arch-arrow">Outbound mTLS --&gt;</div>
+          <span>Zero inbound ports.<br/>Hashes &amp; policy only.</span>
+        </div>
+
+        <div class="arch-box cloud">
+          <span class="arch-badge">CLOUD CONTROL PLANE · SAAS / BYOC</span>
+          <h3>Integrity Control Plane</h3>
+          <p>Central governance, tamper-evident witness, and zero-touch team onboarding.</p>
+          <ul class="check-list">
+            <li><span class="mark">+</span><span><strong>Cloud Witness (SHA-256 Pin-Chain):</strong> External cryptographic notary — a compromised local agent cannot rewrite history.</span></li>
+            <li><span class="mark">+</span><span><strong>Central Killswitch &amp; Fleet Policy:</strong> One web STOP button and drift-checked <code>AGENTS.md</code> + hooks across 5–500 machines.</span></li>
+            <li><span class="mark">+</span><span><strong>Cross-Vendor Team Memory:</strong> Sync sanitized decisions across Claude, Codex, Cursor &amp; Antigravity.</span></li>
+            <li><span class="mark">+</span><span><strong>Autonomous Arbiter-Integrator:</strong> Agent-to-agent setup wizard — zero sales calls or manual consulting.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 KILLER PILLARS -->
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Why Existing Tools Leave a Gap</div>
+        <h2>Built from production scars, not prompt wrappers.</h2>
+        <p class="section-desc">
+          Observability tools log API calls after damage is done. Vector memory tools guess context without proof.
+          Vendor admin consoles break the moment an engineer uses two agents.
+        </p>
+      </div>
+      <div class="cards-3">
+        <div class="card">
+          <div class="card-code">01 // PROVENANCE &amp; ANTI-BYPASS</div>
+          <h3>Memory Never Grants Authority</h3>
+          <p>Claims are strictly separated from verified evidence. Every state change requires an explicit, time-bounded scope token and emits a signed receipt.</p>
+        </div>
+        <div class="card">
+          <div class="card-code">02 // DETERMINISTIC QUOTA BRAKE</div>
+          <h3>Stop Burning $200/seat Quotas in 24h</h3>
+          <p>Atomic single-flight locks, digest-bound PASS caching, and zero-LLM swarm heartbeat sensors cut redundant agent loops and cache burn by 30–50%.</p>
+        </div>
+        <div class="card">
+          <div class="card-code">03 // AGENT-TO-AGENT ONBOARDING</div>
+          <h3>Self-Serve Setup in 10 Minutes</h3>
+          <p>Pay once, paste your token, and let our deterministic Arbiter-Integrator inspect your repo, compile cross-host hooks, and verify tests offline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTA ROI CALCULATOR -->
+  <section id="roi">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Immediate Budget Math</div>
+        <h2>Flat $99/mo team pricing that pays for itself in week one.</h2>
+        <p class="section-desc">
+          No surprise per-trace overages. Estimate what cutting redundant agent test loops and cache thrashing saves your team.
+        </p>
+      </div>
+
+      <div class="roi-wrap">
+        <div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Engineers using coding agents</span>
+              <span class="slider-val" id="val-devs">8 devs</span>
+            </div>
+            <input type="range" id="in-devs" min="1" max="40" value="8" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Avg AI seat + API spend per engineer / mo</span>
+              <span class="slider-val" id="val-spend">$140 / mo</span>
+            </div>
+            <input type="range" id="in-spend" min="20" max="250" step="10" value="140" />
+          </div>
+          <p style="font-size: 13px; color: var(--text-dim);">
+            Conservative model assumes <strong>30% waste reduction</strong> (observed range in real agent session logs: 28%–52% via digest-bound PASS caching &amp; compaction hygiene).
+          </p>
+        </div>
+
+        <div class="roi-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Current AI agent spend</div>
+            <div class="metric-num" id="out-current">$1,120/mo</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Estimated waste saved (30%)</div>
+            <div class="metric-num" id="out-saved">$336/mo</div>
+          </div>
+          <div class="metric-box highlight">
+            <div class="metric-label">Net monthly savings after Integrity Team ($99/mo flat)</div>
+            <div class="metric-num" id="out-net">+$237 / mo</div>
+            <div class="metric-note" id="out-note">Plus SOC 2 audit trail, OS killswitch, and cross-host policy sync.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST THREAT MODEL -->
+  <section id="threat-model">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Honest Engineering · Zero Hype</div>
+        <h2>Threat Model: read this before trusting any agent guardrail.</h2>
+        <p class="section-desc">
+          Security tools lose trust when they claim magic. Here is exactly what the local harness guarantees — and where OS ACLs or the Cloud Control Plane take over.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Threat Scenario</th>
+              <th>Enforcement Layer</th>
+              <th>Honest Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Agent runs <code>killswitch resume</code> or <code>on</code> via shell / orphan subshell</td>
+              <td><span class="status-tag st-local">Local Harness</span></td>
+              <td><strong>Blocked (exit 3).</strong> OS process-tree walk + cut-chain detection refuses non-owner callers; restoring access is owner-shell/browser only.</td>
+            </tr>
+            <tr>
+              <td>Agent re-runs full test suite on unchanged files or enters polling loop</td>
+              <td><span class="status-tag st-local">Local Harness</span></td>
+              <td><strong>Short-circuited.</strong> SHA-256 digest cache returns prior verified PASS; single-flight lock blocks concurrent duplicate runs.</td>
+            </tr>
+            <tr>
+              <td>Compromised process under same OS user edits local JSON/SQLite directly</td>
+              <td><span class="status-tag st-limit">OS ACL / Cloud</span></td>
+              <td><strong>Local file alone is cooperative.</strong> Hard enforcement uses read-only root/admin ACL on state file + external <strong>Cloud Witness</strong> hash-chain verification &amp; server-side token revocation.</td>
+            </tr>
+            <tr>
+              <td>How was this built?</td>
+              <td><span class="status-tag st-cloud">Full Transparency</span></td>
+              <td>Architected and battle-tested by a production systems/NetOps operator running multi-vendor agent fleets daily. Zero runtime dependencies, strict stdlib Python, verified CI across Windows, Linux &amp; macOS.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Self-Serve Pricing · Card &amp; Invoice Ready</div>
+        <h2>Start free locally. Upgrade only when you need team control.</h2>
+        <p class="section-desc">
+          Global tax &amp; VAT handled automatically (Merchant of Record). Zero mandatory sales calls. Cancel in one click.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan">
+          <div class="plan-tag">Open Client</div>
+          <h3>Local Solo</h3>
+          <div class="price-row">
+            <span class="price">$0</span>
+            <span class="price-per">/ forever</span>
+          </div>
+          <p class="plan-desc">Full local protection on one developer machine.</p>
+          <ul>
+            <li>OS Process-Tree Killswitch CLI + local Web UI</li>
+            <li>Evidence-Budget Gate (SHA-256 cache)</li>
+            <li>Local Token Burn Forensics</li>
+            <li>Zero telemetry, stdlib Python</li>
+          </ul>
+          <a class="btn btn-secondary" href="#install">Get Free CLI</a>
+        </div>
+
+        <div class="plan">
+          <div class="plan-tag">Power User</div>
+          <h3>Pro Solo</h3>
+          <div class="price-row">
+            <span class="price">$19</span>
+            <span class="price-per">/ month</span>
+          </div>
+          <p class="plan-desc">Multi-machine sync &amp; external witness for solo builders.</p>
+          <ul>
+            <li>Up to 5 machines (Win / Linux / Mac)</li>
+            <li>Cloud Witness (tamper-evident SHA-256)</li>
+            <li>Outbound mTLS state sync</li>
+            <li>90-day Quota Burn Dashboard</li>
+          </ul>
+          <button class="btn btn-secondary" data-checkout="pro">Start Pro ($19/mo)</button>
+        </div>
+
+        <div class="plan featured">
+          <div class="plan-tag">Early Access · 50% Lock-In</div>
+          <h3>Team Control Plane</h3>
+          <div class="price-row">
+            <span class="price">$49</span>
+            <span class="price-old">$99</span>
+            <span class="price-per">/ mo flat</span>
+          </div>
+          <p class="plan-desc">Up to 10 developers. Predictable flat billing, zero overage traps.</p>
+          <ul>
+            <li>Everything in Pro Solo</li>
+            <li>Shared cross-vendor Team Memory</li>
+            <li>Central Killswitch &amp; Fleet Policy Sync</li>
+            <li>Autonomous Arbiter-Integrator setup</li>
+            <li>SOC 2 audit export + Telegram/Slack P0 alerts</li>
+          </ul>
+          <button class="btn btn-green" data-checkout="team">Lock Early Access ($49/mo)</button>
+        </div>
+
+        <div class="plan">
+          <div class="plan-tag">Self-Hosted / BYOC</div>
+          <h3>Org Enterprise</h3>
+          <div class="price-row">
+            <span class="price">$499</span>
+            <span class="price-per">/ month</span>
+          </div>
+          <p class="plan-desc">Run the full Control Plane inside your own VPC via license key.</p>
+          <ul>
+            <li>Up to 50 engineers (Docker / K8s)</li>
+            <li>SSO / SAML + RBAC</li>
+            <li>SIEM stream (Datadog / Splunk)</li>
+            <li>Custom ACP policy &amp; route compiler</li>
+          </ul>
+          <button class="btn btn-secondary" data-checkout="org">Request BYOC Key</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL + WAITLIST -->
+  <section id="install">
+    <div class="container split-2">
+      <div>
+        <div class="section-tag">Try It Locally in 60 Seconds</div>
+        <h2>Free local Killswitch CLI (coming out of clean-room CI).</h2>
+        <p class="section-desc" style="margin-bottom: 14px;">
+          Zero pip dependencies. Runs on Python 3.10+ across Windows, Linux, and macOS.
+        </p>
+        <div class="code-box">
+          <code id="install-cmd">git clone https://github.com/BlackBadHope/agent-killswitch &amp;&amp; cd agent-killswitch &amp;&amp; python killswitch.py status</code>
+          <button class="btn btn-secondary btn-sm" id="copy-btn" type="button">Copy</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-dim);">
+          Also check our creator profile on Agensi for companion agent skills. Core Control Plane &amp; multi-host Integrity server remain closed-source commercial software.
+        </p>
+      </div>
+
+      <div class="form-card" id="waitlist">
+        <div class="section-tag">Cloud Control Plane · Early Access</div>
+        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Reserve Early Access ($49/mo Team Lock-In)</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+          Drop your email. No spam, no sales calls — we send one invite when your Control Plane slot opens (or instant checkout link once live).
+        </p>
+
+        <form id="waitlist-form">
+          <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+
+          <div class="field">
+            <label for="wl-email">Work or GitHub Email *</label>
+            <input id="wl-email" name="email" type="email" required placeholder="you@company.dev" />
+          </div>
+
+          <div class="field">
+            <label for="wl-plan">Target Plan</label>
+            <select id="wl-plan" name="plan">
+              <option value="team-49">Team Early Access ($49/mo flat — locked 50% off)</option>
+              <option value="pro-19">Pro Solo ($19/mo — up to 5 machines)</option>
+              <option value="org-499">Org BYOC ($499/mo — self-hosted license key)</option>
+              <option value="free-cli">Notify me when Free Killswitch CLI ships</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Coding Agents You Run</label>
+            <div class="checks">
+              <label class="check-chip"><input type="checkbox" name="agents" value="Claude Code" checked /> Claude Code</label>
+              <label class="check-chip"><input type="checkbox" name="agents" value="Codex CLI" /> Codex CLI</label>
+              <label class="check-chip"><input type="checkbox" name="agents" value="Cursor" /> Cursor</label>
+              <label class="check-chip"><input type="checkbox" name="agents" value="Antigravity" /> Antigravity</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wl-pain">Biggest Pain Right Now</label>
+            <select id="wl-pain" name="pain">
+              <option value="quota-burn">Burning weekly quotas / redundant agent loops</option>
+              <option value="killswitch-safety">Rogue prod/repo writes — need hard killswitch</option>
+              <option value="audit-soc2">Audit trail &amp; cryptographic proof (SOC 2 / EU AI Act)</option>
+              <option value="fleet-drift">Multi-machine AGENTS.md / hooks drift across team</option>
+            </select>
+          </div>
+
+          <button class="btn btn-green" type="submit" style="width: 100%;" id="wl-submit">
+            Request Early Access Slot
+          </button>
+          <div class="form-msg" id="wl-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-row">
+    <div>© 2026 Integrity Harness · Built by BlackBadHope · Local-first agent reliability</div>
+    <div class="foot-links">
+      <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="#threat-model">Threat Model</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#waitlist">Early Access</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // =========================================================================
+  // OWNER LAUNCH CONFIG — paste live Creem.io checkout links when ready.
+  // While empty, pricing buttons smoothly pre-select the plan in Waitlist.
+  // =========================================================================
+  const CONFIG = {
+    CREEM_PRO_URL: "",   // e.g. "https://www.creem.io/payment/prod_xxx"
+    CREEM_TEAM_URL: "",  // e.g. "https://www.creem.io/payment/prod_yyy"
+    CREEM_ORG_URL: "",   // e.g. "https://www.creem.io/payment/prod_zzz"
+  };
+
+  // 1. Interactive Terminal Demos
+  const DEMOS = {
+    killswitch: {
+      title: "agent-killswitch · OS process-tree enforcement",
+      html: `<span class="t-dim"># Scenario: Claude Code hits a tripped killswitch and tries to re-enable itself</span>
+<span class="t-cmd">$ agent-killswitch resume --reason "need to finish deploy"</span>
+
+<span class="t-dim">[ancestry] walking OS process tree (Win32 CreateToolhelp32Snapshot / /proc / ps)...</span>
+<span class="t-key">  pid 18422</span> python.exe  <span class="t-dim">&lt;- current process</span>
+<span class="t-key">  pid 18104</span> bash.exe    <span class="t-dim">&lt;- msys bridge resolved</span>
+<span class="t-err">  pid 14092 claude.exe  &lt;- LLM ANCESTOR DETECTED</span>
+
+<span class="t-err">REFUSED (exit 3): restoring access is owner-only (caller detected as 'claude')</span>
+<span class="t-ok">[audit] appended signed event #9412 -> killswitch.log (sha256:8f3c...a91e)</span>
+<span class="t-dim"># Only an interactive owner shell or browser without an LLM ancestor can restore.</span>`
+    },
+    quota: {
+      title: "evidence-gate · SHA-256 digest-bound PASS cache",
+      html: `<span class="t-dim"># Scenario: Agent retries full test suite a 3rd time without editing source files</span>
+<span class="t-cmd">$ evidence-gate run --suite unit --artifact ./src ./tests -- pytest -q</span>
+
+<span class="t-dim">[hash]   42 files -> artifact_digest=sha256:4d91a0f8c21b...</span>
+<span class="t-dim">[lock]   acquired single-flight FileLease (O_CREAT|O_EXCL)</span>
+<span class="t-ok">[cache]  EXACT PASS HIT from 14m ago (record_id=7a2e..., 63 tests passed)</span>
+
+<span class="t-ok">evidence decision=SKIP_CACHED_PASS status=pass executed=0 cached=1 duration=0.00s</span>
+<span class="t-key">quota_saved: ~18,400 tokens · 19.7s compute skipped</span>
+<span class="t-dim"># Edit any single byte in ./src and the digest changes -> tests run automatically.</span>`
+    },
+    witness: {
+      title: "integrity-harness · Local Data Plane -> Cloud Witness",
+      html: `<span class="t-dim"># Scenario: Agent closes a turn after a verified config change</span>
+<span class="t-cmd">$ integrity close --registration sha256:e664...ef71 --event 13172</span>
+
+<span class="t-key">[local]  secret_redactor: 0 tokens/keys leaked · source_code_uploaded: 0 bytes</span>
+<span class="t-key">[relay]  outbound mTLS -> witness.integrityharness.dev:443 (0 inbound ports)</span>
+<span class="t-ok">[cloud]  pin-chain notarized: receipt_id=sha256:767e...4197 (ed25519 verified)</span>
+
+<span class="t-ok">STATUS: CLOSED · COVERAGE_DEBT=0 · TEAM_SYNC=OK (4 peers notified)</span>
+<span class="t-dim"># Even if a rogue script wipes local SQLite, Cloud Witness proves tampering instantly.</span>`
+    }
+  };
+
+  const termOut = document.getElementById("term-output");
+  const termTitle = document.getElementById("term-title");
+  function setDemo(key) {
+    const d = DEMOS[key] || DEMOS.killswitch;
+    termTitle.textContent = d.title;
+    termOut.innerHTML = d.html;
+    document.querySelectorAll(".term-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.demo === key);
+    });
+  }
+  document.querySelectorAll(".term-tab").forEach((b) => {
+    b.addEventListener("click", () => setDemo(b.dataset.demo));
+  });
+  setDemo("killswitch");
+
+  // 2. ROI Calculator
+  const inDevs = document.getElementById("in-devs");
+  const inSpend = document.getElementById("in-spend");
+  function updateROI() {
+    const devs = Number(inDevs.value);
+    const spend = Number(inSpend.value);
+    const total = devs * spend;
+    const saved = Math.round(total * 0.30);
+    const planCost = devs <= 1 ? 19 : (devs <= 10 ? 99 : 99 + (devs - 10) * 12);
+    const net = saved - planCost;
+
+    document.getElementById("val-devs").textContent = `${devs} ${devs === 1 ? "dev" : "devs"}`;
+    document.getElementById("val-spend").textContent = `$${spend} / mo`;
+    document.getElementById("out-current").textContent = `$${total.toLocaleString()}/mo`;
+    document.getElementById("out-saved").textContent = `$${saved.toLocaleString()}/mo`;
+    const netEl = document.getElementById("out-net");
+    netEl.textContent = `${net >= 0 ? "+" : "-"}$${Math.abs(net).toLocaleString()} / mo`;
+    netEl.style.color = net >= 0 ? "var(--green)" : "var(--amber)";
+    document.getElementById("out-note").textContent =
+      `Compared against ${devs <= 1 ? "Pro Solo ($19/mo)" : `Team ($${planCost}/mo)`} — Early Access locks Team at $49/mo.`;
+  }
+  inDevs.addEventListener("input", updateROI);
+  inSpend.addEventListener("input", updateROI);
+  updateROI();
+
+  // 3. Pricing Checkout / Waitlist Routing
+  document.querySelectorAll("[data-checkout]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tier = btn.dataset.checkout;
+      const urlMap = {
+        pro: CONFIG.CREEM_PRO_URL,
+        team: CONFIG.CREEM_TEAM_URL,
+        org: CONFIG.CREEM_ORG_URL,
+      };
+      if (urlMap[tier]) {
+        window.open(urlMap[tier], "_blank", "noopener,noreferrer");
+        return;
+      }
+      const planSelect = document.getElementById("wl-plan");
+      if (tier === "pro") planSelect.value = "pro-19";
+      if (tier === "team") planSelect.value = "team-49";
+      if (tier === "org") planSelect.value = "org-499";
+      document.getElementById("waitlist").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("wl-email").focus();
+    });
+  });
+
+  // 4. Copy Install Command
+  document.getElementById("copy-btn").addEventListener("click", async () => {
+    const cmd = document.getElementById("install-cmd").textContent;
+    const btn = document.getElementById("copy-btn");
+    try {
+      await navigator.clipboard.writeText(cmd);
+      btn.textContent = "Copied";
+      setTimeout(() => (btn.textContent = "Copy"), 1600);
+    } catch {
+      btn.textContent = "Select & Copy";
+    }
+  });
+
+  // 5. Waitlist Submission (Cloudflare Pages Function /api/waitlist)
+  const form = document.getElementById("waitlist-form");
+  const msg = document.getElementById("wl-msg");
+  const submitBtn = document.getElementById("wl-submit");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.className = "form-msg";
+    msg.textContent = "Submitting...";
+    submitBtn.disabled = true;
+
+    const fd = new FormData(form);
+    const payload = {
+      email: String(fd.get("email") || "").trim(),
+      plan: String(fd.get("plan") || ""),
+      pain: String(fd.get("pain") || ""),
+      agents: fd.getAll("agents").map(String),
+      website_hp: String(fd.get("website_hp") || ""),
+    };
+
+    if (window.location.protocol === "file:") {
+      msg.className = "form-msg ok";
+      msg.textContent = "[LOCAL PREVIEW] Validated payload for " + payload.email + " (" + payload.plan + "). Deploy to Cloudflare Pages to activate /api/waitlist.";
+      submitBtn.disabled = false;
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        msg.className = "form-msg ok";
+        msg.textContent = "Slot reserved. You're on the Early Access list — watch your inbox.";
+        form.reset();
+      } else {
+        msg.className = "form-msg err";
+        msg.textContent = data.error || "Submission failed. Please check your email and retry.";
+      }
+    } catch {
+      msg.className = "form-msg err";
+      msg.textContent = "Network error. Please retry in a moment.";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
