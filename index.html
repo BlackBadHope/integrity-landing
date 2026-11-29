@@ -888,20 +888,20 @@
         </div>
 
         <div class="plan">
-          <div class="plan-tag">Self-Hosted / BYOC</div>
-          <h3>Org Enterprise</h3>
+          <div class="plan-tag">Unlimited Hosts / SLA</div>
+          <h3>Enterprise Control Plane</h3>
           <div class="price-row">
-            <span class="price">$499</span>
+            <span class="price">$149</span>
             <span class="price-per">/ month</span>
           </div>
-          <p class="plan-desc">Run the full Control Plane inside your own VPC via license key.</p>
+          <p class="plan-desc">Unlimited hosts, dedicated Cloud Witness &amp; Killswitch SLA, and All-Access skill licenses.</p>
           <ul>
-            <li>Up to 50 engineers (Docker / K8s)</li>
-            <li>SSO / SAML + RBAC</li>
-            <li>SIEM stream (Datadog / Splunk)</li>
-            <li>Custom ACP policy &amp; route compiler</li>
+            <li>Unlimited Windows (pwsh 7), Linux &amp; macOS hosts</li>
+            <li>Dedicated Cloud Witness &amp; Killswitch SLA</li>
+            <li>Custom compliance retention &amp; SIEM export</li>
+            <li>All-Access governance skill pack licenses included</li>
           </ul>
-          <button class="btn btn-secondary" data-checkout="org">Request BYOC Key</button>
+          <button class="btn btn-secondary" data-checkout="org">Start Enterprise ($149/mo)</button>
         </div>
       </div>
     </div>
@@ -920,8 +920,11 @@
           <code id="install-cmd">git clone https://github.com/BlackBadHope/agent-killswitch &amp;&amp; cd agent-killswitch &amp;&amp; python killswitch.py status</code>
           <button class="btn btn-secondary btn-sm" id="copy-btn" type="button">Copy</button>
         </div>
-        <p style="font-size: 13px; color: var(--text-dim);">
-          Also available as 1-click MCP Skill Packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a> — including Agent Killswitch Lite, Evidence-Budget Test &amp; Monitor Gate, and Zero-LLM Swarm Consensus. Core Control Plane &amp; multi-host Integrity server remain commercial software.
+        <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
+          Also available as <strong>6 Live 1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
+          <a href="https://www.agensi.io/bundles/production-agent-reliability-suite" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Reliability Suite ($35, Save 19%)</a> ·
+          <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master All-Access 4-Pack Bundle ($79, Save 48% off $151)</a> ·
+          Free OSS companion: <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a>.
         </p>
       </div>
 
@@ -945,7 +948,7 @@
             <select id="wl-plan" name="plan">
               <option value="team-49">Team Early Access ($49/mo flat — locked 50% off)</option>
               <option value="pro-19">Pro Solo ($19/mo — up to 5 machines)</option>
-              <option value="org-499">Org BYOC ($499/mo — self-hosted license key)</option>
+              <option value="org-149">Enterprise Control Plane ($149/mo — unlimited hosts + SLA)</option>
               <option value="free-cli">Notify me when Free Killswitch CLI ships</option>
             </select>
           </div>
@@ -998,9 +1001,9 @@
   // While empty, pricing buttons smoothly pre-select the plan in Waitlist.
   // =========================================================================
   const CONFIG = {
-    CREEM_PRO_URL: "",   // e.g. "https://www.creem.io/payment/prod_xxx"
-    CREEM_TEAM_URL: "",  // e.g. "https://www.creem.io/payment/prod_yyy"
-    CREEM_ORG_URL: "",   // e.g. "https://www.creem.io/payment/prod_zzz"
+    CREEM_PRO_URL: "https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3",
+    CREEM_TEAM_URL: "https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe",
+    CREEM_ORG_URL: "https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5",
   };
 
   // 1. Interactive Terminal Demos
@@ -1102,7 +1105,7 @@
       const planSelect = document.getElementById("wl-plan");
       if (tier === "pro") planSelect.value = "pro-19";
       if (tier === "team") planSelect.value = "team-49";
-      if (tier === "org") planSelect.value = "org-499";
+      if (tier === "org") planSelect.value = "org-149";
       document.getElementById("waitlist").scrollIntoView({ behavior: "smooth" });
       document.getElementById("wl-email").focus();
     });
