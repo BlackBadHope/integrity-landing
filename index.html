@@ -912,7 +912,7 @@
     <div class="container split-2">
       <div>
         <div class="section-tag">Try It Locally in 60 Seconds</div>
-        <h2>Free local Killswitch CLI (coming out of clean-room CI).</h2>
+        <h2>Free local Killswitch CLI (live MIT open source, 6/6 CI green).</h2>
         <p class="section-desc" style="margin-bottom: 14px;">
           Zero pip dependencies. Runs on Python 3.10+ across Windows, Linux, and macOS.
         </p>
@@ -1022,7 +1022,7 @@
     quota: {
       title: "evidence-gate · SHA-256 digest-bound PASS cache",
       html: `<span class="t-dim"># Scenario: Agent retries full test suite a 3rd time without editing source files</span>
-<span class="t-cmd">$ evidence-gate run --suite unit --artifact ./src ./tests -- pytest -q</span>
+<span class="t-cmd">$ evidence-gate run --kind targeted --suite-id unit --reason "verify" --artifact ./src --artifact ./tests -- pytest -q</span>
 
 <span class="t-dim">[hash]   42 files -> artifact_digest=sha256:4d91a0f8c21b...</span>
 <span class="t-dim">[lock]   acquired single-flight FileLease (O_CREAT|O_EXCL)</span>
