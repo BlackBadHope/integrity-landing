@@ -1,0 +1,31 @@
+/**
+ * Cloudflare Pages Function: GET /api/v1/health
+ * Public read-only status & capability discovery for Integrity Harness Cloud Control Plane.
+ */
+
+import { SERVICE_NAME, SERVICE_VERSION, jsonResponse } from "../../_lib/control_plane.js";
+
+export async function onRequestGet(context) {
+  const env = context?.env || {};
+  return jsonResponse({
+    ok: true,
+    service: SERVICE_NAME,
+    version: SERVICE_VERSION,
+    timestamp_utc: new Date().toISOString(),
+    endpoints: [
+      "GET /api/v1/health",
+      "POST /api/waitlist",
+      "POST /api/creem-webhook",
+      "GET|POST /api/v1/witness/notarize",
+      "GET|POST /api/v1/killswitch/state",
+    ],
+    bindings: {
+      waitlist_kv: Boolean(env.WAITLIST_KV),
+      licenses_kv: Boolean(env.LICENSES_KV),
+      witness_kv: Boolean(env.WITNESS_KV),
+      killswitch_kv: Boolean(env.KILLSWITCH_KV),
+      witness_signing_configured: Boolean(env.WITNESS_SIGNING_SECRET),
+      owner_admin_configured: Boolean(env.OWNER_ADMIN_SECRET),
+    },
+  });
+}

@@ -89,18 +89,20 @@ export async function onRequestPost(context) {
   if (eventType === "checkout.completed" || eventType === "subscription.active") {
     licenseKey = generateLicenseKey();
     if (env.LICENSES_KV) {
-      await env.LICENSES_KV.put(
-        `lic:${orderId}`,
-        JSON.stringify({
-          license_key: licenseKey,
-          status: "active",
-          event_type: eventType,
-          order_id: orderId,
-          product_id: productId,
-          email: customerEmail,
-          updated_utc: new Date().toISOString(),
-        })
-      );
+      const record = {
+        license_key: licenseKey,
+        status: "active",
+        event_type: eventType,
+        order_id: orderId,
+        product_id: productId,
+        email: customerEmail,
+        updated_utc: new Date().toISOString(),
+      };
+      const keyHashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(licenseKey));
+      const keyHash = toHex(keyHashBuf);
+      record.key_hash = keyHash;
+      await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(record));
+      await env.LICENSES_KV.put(`key:${keyHash}`, JSON.stringify(record));
     }
   } else if (eventType === "subscription.canceled" || eventType === "refund.created") {
     if (env.LICENSES_KV) {
@@ -110,6 +112,9 @@ export async function onRequestPost(context) {
         existing.revoked_reason = eventType;
         existing.updated_utc = new Date().toISOString();
         await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(existing));
+        if (existing.key_hash) {
+          await env.LICENSES_KV.put(`key:${existing.key_hash}`, JSON.stringify(existing));
+        }
       }
     }
   }
