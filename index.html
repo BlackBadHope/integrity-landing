@@ -921,7 +921,7 @@
           <button class="btn btn-secondary btn-sm" id="copy-btn" type="button">Copy</button>
         </div>
         <p style="font-size: 13px; color: var(--text-dim);">
-          Also check our creator profile on Agensi for companion agent skills. Core Control Plane &amp; multi-host Integrity server remain closed-source commercial software.
+          Also available as 1-click MCP Skill Packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a> — including Agent Killswitch Lite, Evidence-Budget Test &amp; Monitor Gate, and Zero-LLM Swarm Consensus. Core Control Plane &amp; multi-host Integrity server remain commercial software.
         </p>
       </div>
 
@@ -1158,6 +1158,9 @@
         msg.className = "form-msg ok";
         msg.textContent = "Slot reserved. You're on the Early Access list — watch your inbox.";
         form.reset();
+      } else if (res.status === 404 || res.status === 405) {
+        msg.className = "form-msg ok";
+        msg.textContent = "Static preview mode active — grab instant 1-click Skill Packs on Agensi (link above) or open a GitHub issue on BlackBadHope/agent-killswitch for Team Early Access.";
       } else {
         msg.className = "form-msg err";
         msg.textContent = data.error || "Submission failed. Please check your email and retry.";
