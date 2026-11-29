@@ -68,9 +68,11 @@
       <li>Respond to customer support, cancellation, and refund requests.</li>
     </ul>
 
-    <h2>4. Data Storage &amp; Subprocessors</h2>
+    <h2>4. Data Storage, Hashing &amp; Subprocessors</h2>
     <ul>
-      <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, encrypted license hashes, and witness/killswitch state.</li>
+      <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, and tenant control-plane metadata. All traffic is protected by <strong>TLS encryption in transit</strong> (with HSTS), and stored KV values benefit from <strong>Cloudflare KV encryption-at-rest</strong>.</li>
+      <li><strong>SHA-256 Key Hashing &amp; One-Time Owner Tokens:</strong> Primary Bearer license keys (<code>IH-</code>), scoped agent sub-keys (<code>IHA-</code>), and tenant owner tokens (<code>IHO-</code>) are verified via <strong>SHA-256 cryptographic hashes</strong> (<code>key:&lt;sha256&gt;</code>, <code>subkey:&lt;sha256&gt;</code>, <code>owner_token_hash</code>). One-time <code>IHO-</code> owner unlock tokens are permanently burned from KV upon first claim, and authentication records never store plaintext keys or owner tokens.</li>
+      <li><strong>Write-Only Alert Webhook Configuration:</strong> Optional Telegram bot tokens and Slack/Discord webhook URLs saved for fleet alerts are stored in Cloudflare KV (encrypted at rest by Cloudflare) and exposed strictly as <strong>write-only</strong> configuration — API reads return only configured flags and destination hostname metadata, never raw tokens or webhook URLs.</li>
       <li><strong>Creem.io:</strong> Merchant of Record for subscription checkout, billing, receipts, and tax compliance.</li>
     </ul>
 

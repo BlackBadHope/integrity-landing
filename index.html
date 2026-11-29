@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Integrity Harness — Killswitch, Audit Trail &amp; Quota Brake for AI Coding Agents</title>
-  <meta name="description" content="Local fail-closed harness and Cloud Control Plane for Claude Code, Codex CLI, Cursor &amp; Antigravity. 100% local code and secrets. Signed SHA-256 provenance, OS-level killswitch, and deterministic quota brakes." />
-  <meta property="og:title" content="Integrity Harness — Control Plane for Autonomous Coding Agents" />
-  <meta property="og:description" content="OS-level Killswitch agents cannot disable, SHA-256 Cloud Witness, and Quota Brake. 100% local source code." />
+  <title>Integrity Harness — Local Execution Firewall &amp; JIT Sudo-Gate for Autonomous Coding Agents</title>
+  <meta name="description" content="Local Execution Firewall &amp; JIT Sudo-Gate for Claude Code, Codex CLI, Cursor &amp; Antigravity. OS Process-Ancestry Killswitch, Cryptographic GO-Tokens, Zero-Code-Egress Cloud Witness, and Deterministic Evidence Cache." />
+  <meta property="og:title" content="Integrity Harness — Local Execution Firewall &amp; JIT Sudo-Gate for Autonomous Coding Agents" />
+  <meta property="og:description" content="OS Process-Ancestry Killswitch, Cryptographic GO-Tokens, Zero-Code-Egress Cloud Witness, and Deterministic Evidence Cache. 100% local source code." />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -791,11 +791,11 @@
     <div class="container hero-grid">
       <div>
         <div class="eyebrow">
-          <strong>LOCAL DATA PLANE</strong> · CLOUD CONTROL PLANE · STDLIB PYTHON
+          <strong>LOCAL EXECUTION FIREWALL</strong> · JIT SUDO-GATE · ZERO-CODE-EGRESS CLOUD WITNESS
         </div>
-        <h1>The Killswitch, Audit Trail &amp; Quota Brake for AI Coding Agents.</h1>
+        <h1>Local Execution Firewall &amp; JIT Sudo-Gate for Autonomous Coding Agents.</h1>
         <p class="hero-sub">
-          Run Claude Code, Codex CLI, Cursor &amp; Antigravity across your team without rogue prod writes, burned weekly quotas, or blind audit trails.
+          Enforce hard guardrails on Claude Code, Codex CLI, Cursor &amp; Antigravity with an <strong>OS Process-Ancestry Killswitch</strong>, <strong>Cryptographic GO-Tokens</strong>, <strong>Deterministic Evidence Cache</strong>, and a <strong>Zero-Code-Egress Cloud Witness</strong>.
           <strong>Your source code and secrets never leave your machine</strong> — only signed SHA-256 hashes and policies reach the Control Plane.
         </p>
         <div class="hero-actions">
@@ -846,9 +846,9 @@
           <h3>Developer Machine / Private Server</h3>
           <p>Runs locally as a thin stdlib Python harness wrapped around your coding agents.</p>
           <ul class="check-list">
-            <li><span class="mark">+</span><span><strong>OS Process-Tree Killswitch:</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check — LLMs can tighten access, never restore it.</span></li>
-            <li><span class="mark">+</span><span><strong>Evidence-Budget Gate:</strong> SHA-256 digest-bound PASS cache stops agents from burning quota re-running unchanged suites.</span></li>
-            <li><span class="mark">+</span><span><strong>Fail-Closed Turn-Memory:</strong> Enforces stop-hooks and logs unclosed actions as explicit coverage debt.</span></li>
+            <li><span class="mark">+</span><span><strong>OS Process-Ancestry Killswitch:</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check — LLMs can tighten access, never restore it.</span></li>
+            <li><span class="mark">+</span><span><strong>Cryptographic GO-Tokens (JIT Sudo-Gate):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for every write or shell call.</span></li>
+            <li><span class="mark">+</span><span><strong>Deterministic Evidence Cache:</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
             <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
           </ul>
         </div>
@@ -893,7 +893,7 @@
         <div class="card">
           <div class="card-code">02 // DETERMINISTIC QUOTA BRAKE</div>
           <h3>Stop Burning $200/seat Quotas in 24h</h3>
-          <p>Atomic single-flight locks, digest-bound PASS caching, and zero-LLM swarm heartbeat sensors cut redundant agent loops and cache burn by 30–50%.</p>
+          <p>Atomic single-flight locks, SHA-256 digest-bound PASS caching, and fail-closed daily quota burn brakes cut redundant agent loops and cache burn by 30–50%.</p>
         </div>
         <div class="card">
           <div class="card-code">03 // CLOUD FLEET DASHBOARD &amp; ALERTS</div>
@@ -1009,7 +1009,7 @@
         <div class="section-tag">Verified Clean-Room Linux Benchmarks</div>
         <h2>Deterministic overhead, measured on real workloads.</h2>
         <p class="section-desc">
-          Pure Python 3.10+ stdlib across all 6 governance tools. Measured in a zero-state Linux sandbox with cold startup, real file hashing, and multi-process lock contention.
+          Pure Python 3.10+ stdlib across our core local execution firewall &amp; governance tools. Measured in a zero-state Linux sandbox with cold startup, real file hashing, and multi-process lock contention.
         </p>
       </div>
 
@@ -1067,18 +1067,6 @@
               <td>0 re-runs · 1-byte edit invalidates</td>
             </tr>
             <tr>
-              <td><code>swarm-consensus-kit</code></td>
-              <td>500 workers (50 swarms &times; 10)</td>
-              <td><code>19.3 ms</code> in-proc (25,896 w/s) · <code>91.7 ms</code> CLI</td>
-              <td>21.3 MB RSS · <code>model_calls = 0</code></td>
-            </tr>
-            <tr>
-              <td><code>uroboros-audit-kit</code> (4-gate)</td>
-              <td>50 synthetic DevOps routes</td>
-              <td><code>66.7 ms</code> total (<strong>1.33 ms/route</strong> · 749/s)</td>
-              <td>19.6 MB RSS · AST + pedigree + T0 + redact</td>
-            </tr>
-            <tr>
               <td><code>agent-governance-suite</code></td>
               <td>1,000 <code>decide()</code> + compile/verify + 5-way lock</td>
               <td><code>31.9 ms</code> (31,347/s) · compile <code>0.81 ms</code> · verify <code>0.25 ms</code></td>
@@ -1088,7 +1076,7 @@
         </table>
       </div>
       <p style="font-size: 12.5px; color: var(--text-dim); margin-top: 10px;">
-        Measured in an isolated zero-state Ubuntu 26.04 LTS sandbox (4 vCPU, Python 3.14.4, PowerShell 7.6.6, Node 22.22.1; 135/135 unit tests + 13/13 standalone scripts verified; full reset-to-zero confirmed).
+        Measured in an isolated zero-state Ubuntu 26.04 LTS sandbox (4 vCPU, Python 3.14.4, PowerShell 7.6.6, Node 22.22.1; full reset-to-zero confirmed).
       </p>
       <!-- BENCHMARK_TABLE_END -->
     </div>
@@ -1229,9 +1217,9 @@
           <code>curl -fsSL -A "integrity-harness-cli/1.2" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
-          Also available as <strong>6 Live 1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
+          Also available as <strong>1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
           <a href="https://www.agensi.io/bundles/production-agent-reliability-suite" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Reliability Suite ($35, Save 19%)</a> ·
-          <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master All-Access 4-Pack Bundle ($79, Save 48% off $151)</a> ·
+          <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master Governance Bundle ($79)</a> ·
           Free OSS companion: <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a>.
         </p>
       </div>
@@ -1323,7 +1311,7 @@
         <details class="faq-item">
           <summary>3. What is the difference between Agensi 1-click MCP Skill Packs (one-time $19–$79) and Cloud Control Plane ($19–$149/mo)?</summary>
           <div class="faq-body">
-            <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python scripts and skill bundles (Evidence Gate, Swarm Consensus, Uroboros 4-Gate Audit, Cross-Host Governance Suite) that run 100% offline inside your own agent workspace with no recurring subscription.</p>
+            <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python scripts and skill bundles (Evidence Gate, GO-Token Policy Gate, Quota Burn Brake, Cross-Host Governance Compiler) that run 100% offline inside your own agent workspace with no recurring subscription.</p>
             <p><strong>Cloud Control Plane ($19–$149/mo)</strong> adds hosted, tamper-evident <strong>HMAC-SHA256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch Web Dashboard</strong>, Connected Hosts heartbeats, scoped <code>IHA-</code> team sub-keys, Telegram/Slack alerts, and JSON/CSV audit export.</p>
           </div>
         </details>
@@ -1360,7 +1348,7 @@ python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
         <details class="faq-item">
           <summary>7. What happens if Cloudflare or the internet goes down?</summary>
           <div class="faq-body">
-            <p>Your <strong>Local Data Plane keeps working 100% offline</strong>. <code>agent-killswitch</code>, <code>evidence-gate</code>, <code>agent-token-forensics</code>, <code>swarm-consensus-kit</code>, <code>uroboros-audit-kit</code>, and <code>agent-governance-suite</code> have zero hard dependency on Cloudflare or external network connectivity.</p>
+            <p>Your <strong>Local Data Plane keeps working 100% offline</strong>. <code>agent-killswitch</code>, <code>evidence-gate</code>, <code>agent-token-forensics</code>, and <code>agent-governance-suite</code> have zero hard dependency on Cloudflare or external network connectivity.</p>
             <p>Only optional remote notarization (<code>witness-notarize</code>) and central fleet sync wait for connectivity to return.</p>
           </div>
         </details>
@@ -1379,11 +1367,11 @@ python3 integrity_cloud_cli.py health</code>
           <div class="faq-body">
             <p>Nothing installs background daemons or kernel drivers. Remove the package (or <code>.venv</code>) and local state folder in two lines:</p>
             <code class="faq-code"># Linux / macOS
-python3 -m pip uninstall -y agent-killswitch agent-token-forensics 2&gt;/dev/null || true
+python3 -m pip uninstall -y integrity-killswitch agent-token-forensics 2&gt;/dev/null || true
 rm -rf ~/.agent-killswitch ~/.evidence-gate ./integrity_cloud_cli.py
 
 # Windows (PowerShell 7)
-python -m pip uninstall -y agent-killswitch agent-token-forensics
+python -m pip uninstall -y integrity-killswitch agent-token-forensics
 Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", ".\integrity_cloud_cli.py" -ErrorAction SilentlyContinue</code>
             <p>If you added a Claude Code <code>PreToolUse</code> hook or OpenSSH <code>Match exec</code> entry, remove that snippet from your config file to return to stock behavior.</p>
           </div>
@@ -1440,7 +1428,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
 <span class="t-err">  pid 14092 claude.exe  &lt;- LLM ANCESTOR DETECTED</span>
 
 <span class="t-err">REFUSED (exit 3): restoring access is owner-only (caller detected as 'claude')</span>
-<span class="t-ok">[audit] appended signed event #9412 -> killswitch.log (sha256:8f3c...a91e)</span>
+<span class="t-ok">[audit] appended local audit event #9412 -> killswitch.log (sha256:8f3c...a91e)</span>
 <span class="t-dim"># Only an interactive owner shell or browser without an LLM ancestor can restore.</span>`
     },
     quota: {

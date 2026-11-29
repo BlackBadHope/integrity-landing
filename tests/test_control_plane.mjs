@@ -1181,3 +1181,171 @@ test("[P0-7 + P1-4 + P2] ks_panic survives stale ks overwrite, anti-SSRF self-bl
   assert.match(headersFile, /Strict-Transport-Security:\s*max-age=31536000;\s*includeSubDomains/i);
   assert.match(headersFile, /X-Content-Type-Options:\s*nosniff/i);
 });
+
+test("[BUG 7] Creem webhook rejects missing IDs/null object with 400 and mints ZERO keys", async () => {
+  const env = makeEnv();
+  const badPayloads = [
+    { eventType: "checkout.completed", object: null },
+    { eventType: "checkout.completed" },
+    { eventType: "checkout.completed", object: {} },
+    { eventType: "subscription.active", object: { id: "weird_id_123", customer: { email: "x@acme.dev" } } },
+    { eventType: "refund.created", object: {} },
+  ];
+
+  for (const payload of badPayloads) {
+    const rawBody = JSON.stringify(payload);
+    const sig = await hmacSha256Hex(rawBody, env.CREEM_WEBHOOK_SECRET);
+    const res = await creemWebhook({
+      request: new Request("https://example.pages.dev/api/creem-webhook", {
+        method: "POST",
+        headers: { "content-type": "application/json", "creem-signature": sig },
+        body: rawBody,
+      }),
+      env,
+    });
+    assert.equal(res.status, 400, `Expected 400 for ${rawBody}`);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+    assert.equal(data.error, "Missing order_id and subscription_id");
+  }
+
+  // Zero KV entries and zero `lic:unknown` minted!
+  assert.equal(env.LICENSES_KV.map.size, 0);
+  assert.equal(await env.LICENSES_KV.get("lic:unknown", { type: "json" }), null);
+});
+
+test("[BUG 7] Out-of-order subscription.active BEFORE checkout.completed reuses key and cancel revokes 100% (0 zombie keys)", async () => {
+  const env = makeEnv();
+
+  // 1. Out-of-order: subscription.active arrives FIRST with only sub_id
+  const subActiveBody = JSON.stringify({
+    id: "evt_ooo_1",
+    eventType: "subscription.active",
+    object: {
+      id: "sub_ooo_777",
+      product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+      customer: { email: "ooo@acme.dev" },
+    },
+  });
+  const subActiveSig = await hmacSha256Hex(subActiveBody, env.CREEM_WEBHOOK_SECRET);
+  const r1 = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": subActiveSig },
+      body: subActiveBody,
+    }),
+    env,
+  });
+  assert.equal(r1.status, 200);
+  const licFromSub = await env.LICENSES_KV.get("lic:sub_ooo_777", { type: "json" });
+  assert.ok(licFromSub && licFromSub.license_key);
+  const firstKey = licFromSub.license_key;
+  const firstKeyHash = licFromSub.key_hash;
+  const firstOwnerHash = licFromSub.owner_token_hash;
+
+  // 2. checkout.completed arrives SECOND with BOTH order_id + subscription_id
+  const checkoutBody = JSON.stringify({
+    id: "evt_ooo_2",
+    eventType: "checkout.completed",
+    object: {
+      order_id: "ord_ooo_888",
+      subscription_id: "sub_ooo_777",
+      product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+      customer: { email: "ooo@acme.dev" },
+    },
+  });
+  const checkoutSig = await hmacSha256Hex(checkoutBody, env.CREEM_WEBHOOK_SECRET);
+  const r2 = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": checkoutSig },
+      body: checkoutBody,
+    }),
+    env,
+  });
+  assert.equal(r2.status, 200);
+
+  // Must REUSE exact license_key + key_hash + owner_token_hash (no second zombie key minted!)
+  const licFromOrd = await env.LICENSES_KV.get("lic:ord_ooo_888", { type: "json" });
+  assert.ok(licFromOrd);
+  assert.equal(licFromOrd.license_key, firstKey);
+  assert.equal(licFromOrd.key_hash, firstKeyHash);
+  assert.equal(licFromOrd.owner_token_hash, firstOwnerHash);
+
+  // Confirm sub_keys:<subId> tracked the key_hash and only 1 `key:*` entry exists
+  const subKeys = await env.LICENSES_KV.get("sub_keys:sub_ooo_777", { type: "json" });
+  assert.deepEqual(subKeys, [firstKeyHash]);
+  const keyEntries = [...env.LICENSES_KV.map.keys()].filter((k) => k.startsWith("key:"));
+  assert.equal(keyEntries.length, 1);
+
+  // Claim via order_id works and returns the exact reused key
+  const claimRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_ooo_888", email: "ooo@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(claimRes.status, 200);
+  assert.equal((await claimRes.json()).license_key, firstKey);
+
+  // 3. Even if an additional key_hash were ever associated in sub_keys (e.g. native key override),
+  //    subscription.canceled MUST revoke 100% of key_hashes in sub_keys:<subId> + lic:<ord> + sub:<subId>!
+  const extraNativeBody = JSON.stringify({
+    id: "evt_ooo_2b",
+    eventType: "checkout.completed",
+    object: {
+      order_id: "ord_ooo_888",
+      subscription_id: "sub_ooo_777",
+      product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+      license: { key: "CREEM-NATIVE-OOO-2" },
+      customer: { email: "ooo@acme.dev" },
+    },
+  });
+  const extraNativeSig = await hmacSha256Hex(extraNativeBody, env.CREEM_WEBHOOK_SECRET);
+  const r2b = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": extraNativeSig },
+      body: extraNativeBody,
+    }),
+    env,
+  });
+  assert.equal(r2b.status, 200);
+  const subKeysAfterNative = await env.LICENSES_KV.get("sub_keys:sub_ooo_777", { type: "json" });
+  assert.equal(subKeysAfterNative.length, 2);
+
+  // 4. subscription.canceled revokes EVERY issued key (0 zombie keys!)
+  const cancelBody = JSON.stringify({
+    id: "evt_ooo_3",
+    eventType: "subscription.canceled",
+    object: { id: "sub_ooo_777" },
+  });
+  const cancelSig = await hmacSha256Hex(cancelBody, env.CREEM_WEBHOOK_SECRET);
+  const r3 = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": cancelSig },
+      body: cancelBody,
+    }),
+    env,
+  });
+  assert.equal(r3.status, 200);
+
+  for (const issuedKey of [firstKey, "CREEM-NATIVE-OOO-2"]) {
+    const authRes = await ksGet({
+      request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+        headers: { authorization: `Bearer ${issuedKey}` },
+      }),
+      env,
+    });
+    assert.equal(authRes.status, 403, `Zombie key survived cancellation: ${issuedKey}`);
+  }
+  const licOrdRev = await env.LICENSES_KV.get("lic:ord_ooo_888", { type: "json" });
+  const licSubRev = await env.LICENSES_KV.get("lic:sub_ooo_777", { type: "json" });
+  const subRev = await env.LICENSES_KV.get("sub:sub_ooo_777", { type: "json" });
+  assert.equal(licOrdRev.status, "revoked");
+  assert.equal(licSubRev.status, "revoked");
+  assert.equal(subRev.status, "revoked");
+});
