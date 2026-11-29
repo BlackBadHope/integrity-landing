@@ -1293,10 +1293,10 @@
       </div>
 
       <div class="form-card" id="waitlist">
-        <div class="section-tag">Cloud Control Plane · Launch List &amp; Security Pilot</div>
-        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Join the Pro/Team Launch List or Request a Pilot</h3>
+        <div class="section-tag">Cloud Control Plane · Updates &amp; Security Pilot</div>
+        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Get Release Updates or Book a Security Pilot</h3>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;" id="waitlist-desc">
-          Monthly billing launching shortly — grab instant lifetime packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;">Agensi</a> or join the Pro/Team launch list below.
+          Pro ($19/mo) and Team ($49/mo) checkouts are live right now via Creem.io above — or grab instant lifetime packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;">Agensi</a>. Drop your email here for release updates or a custom Enterprise Design Partner pilot.
         </p>
 
         <form id="waitlist-form">
@@ -1531,11 +1531,10 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
 
 <script>
   // =========================================================================
-  // OWNER LAUNCH CONFIG — flip CREEM_LIVE_ENABLED = true once Creem review clears.
-  // While false, Pro/Team buttons open the Early-Access / Waitlist modal with
-  // instant Agensi lifetime pack links instead of hitting a pending checkout.
+  // OWNER LAUNCH CONFIG — Creem.io approved for live Pro ($19/mo) & Team ($49/mo).
+  // Flip CREEM_LIVE_ENABLED = false at any time to fall back to the Early-Access modal.
   // =========================================================================
-  const CREEM_LIVE_ENABLED = false;
+  const CREEM_LIVE_ENABLED = true;
   const CONFIG = {
     CREEM_PRO_URL: "https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3",
     CREEM_TEAM_URL: "https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe",
@@ -1543,10 +1542,12 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     AGENSI_URL: "https://www.agensi.io/r/BLACKHOPE",
   };
 
-  if (CREEM_LIVE_ENABLED) {
+  if (!CREEM_LIVE_ENABLED) {
+    const wlTitle = document.getElementById("waitlist-title");
     const wlDesc = document.getElementById("waitlist-desc");
+    if (wlTitle) wlTitle.textContent = "Join the Pro/Team Launch List or Request a Pilot";
     if (wlDesc) {
-      wlDesc.textContent = "Pro and Team checkouts are live right now via Creem.io above. Drop your email here for release updates or a custom Enterprise Design Partner pilot.";
+      wlDesc.textContent = "Monthly billing launching shortly — grab instant lifetime packs on Agensi or join the Pro/Team launch list below.";
     }
   }
 
