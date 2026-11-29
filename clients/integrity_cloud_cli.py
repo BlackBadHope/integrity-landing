@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import secrets
 import sys
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_BASE_URL = "https://integrity.subnet.zp.ua"
-USER_AGENT = "integrity-harness-cli/1.0"
+USER_AGENT = "integrity-harness-cli/1.2"
 MAX_PAYLOAD_BYTES = 16 * 1024
 _UNSAFE_ID_CHARS = re.compile(r"[^A-Za-z0-9._:-]+")
 
@@ -183,6 +184,17 @@ def build_parser() -> argparse.ArgumentParser:
     kson.add_argument("--reason", default="owner-verified-scope-on")
     kson.add_argument("--actor", default="owner-cli")
 
+    hb = sub.add_parser("heartbeat", help="Register/refresh this host in the Cloud Fleet Dashboard")
+    hb.add_argument("--host-id", "--host", dest="host_id", default=None, help="Host identifier")
+    hb.add_argument("--agents", default="claude,codex", help="Comma-separated agent vendors on this host")
+    hb.add_argument("--os", dest="os_name", default=None, help="OS label (auto-detected if omitted)")
+
+    ab = sub.add_parser("audit-block", help="Report a locally blocked agent action to the Dashboard & Telegram/Slack alerts")
+    ab.add_argument("--host-id", "--host", dest="host_id", default=None, help="Host identifier")
+    ab.add_argument("--actor", default=os.environ.get("INTEGRITY_AGENT_ID", "cli-agent"), help="Blocked agent vendor/id")
+    ab.add_argument("--action", required=True, help="Blocked action or scope (e.g. deploy, db_write)")
+    ab.add_argument("--reason", default="Blocked by Integrity Killswitch", help="Short block reason")
+
     return ap
 
 
@@ -250,6 +262,35 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "killswitch-get":
         status, body = api_request(args.base_url, "/api/v1/killswitch/state", license_key=license_key)
+        print(json.dumps(body, indent=2))
+        return 0 if status == 200 else 3
+
+    if args.cmd in ("heartbeat", "audit-block"):
+        host_id = sanitize_id(args.host_id, default_host_id())
+        os_label = f"{platform.system()} {platform.release()}".strip()[:48]
+        if args.cmd == "heartbeat":
+            agents = [a.strip().lower() for a in str(args.agents or "").split(",") if a.strip()]
+            payload = {
+                "host_id": host_id,
+                "event_type": "heartbeat",
+                "os": (args.os_name or os_label)[:48],
+                "agents": agents,
+                "cli_version": "1.2.0",
+            }
+        else:
+            payload = {
+                "host_id": host_id,
+                "event_type": "block",
+                "os": os_label,
+                "agents": [sanitize_id(args.actor, "agent")],
+                "actor": sanitize_id(args.actor, "agent"),
+                "action": sanitize_id(args.action, "tool"),
+                "reason": str(args.reason or "Blocked by Integrity Killswitch")[:240],
+                "cli_version": "1.2.0",
+            }
+        status, body = api_request(
+            args.base_url, "/api/v1/hosts/heartbeat", method="POST", payload=payload, license_key=license_key
+        )
         print(json.dumps(body, indent=2))
         return 0 if status == 200 else 3
 

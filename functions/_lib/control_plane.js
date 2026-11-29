@@ -4,8 +4,29 @@
  */
 
 export const SERVICE_NAME = "integrity-harness-control-plane";
-export const SERVICE_VERSION = "1.0.0";
+export const SERVICE_VERSION = "1.2.0";
 export const MAX_WITNESS_BYTES = 16 * 1024; // Never accept source code; metadata + hashes only.
+export const MAX_AUDIT_ENTRIES = 100;
+export const MAX_RECENT_WITNESS = 50;
+
+const PLAN_LIMITS_BY_PRODUCT = {
+  prod_5bmtq9jfGJRYYdafSPO0N3: { tier: "pro", label: "Pro Solo", max_hosts: 3, max_subkeys: 5 },
+  prod_4Wxomxb6RNjMzwblxKPkNe: { tier: "team", label: "Team", max_hosts: 15, max_subkeys: 30 },
+  prod_22iLsWuuHUdHmTNwYABzs5: { tier: "enterprise", label: "Enterprise", max_hosts: 9999, max_subkeys: 9999 },
+};
+
+export function resolvePlanLimits(productId = "", plan = "") {
+  const pid = String(productId || "").trim();
+  if (PLAN_LIMITS_BY_PRODUCT[pid]) return { ...PLAN_LIMITS_BY_PRODUCT[pid] };
+  const combined = `${pid} ${plan}`.toLowerCase();
+  if (combined.includes("enterprise") || combined.includes("149")) {
+    return { tier: "enterprise", label: "Enterprise", max_hosts: 9999, max_subkeys: 9999 };
+  }
+  if (combined.includes("team") || combined.includes("49")) {
+    return { tier: "team", label: "Team", max_hosts: 15, max_subkeys: 30 };
+  }
+  return { tier: "pro", label: "Pro Solo", max_hosts: 3, max_subkeys: 5 };
+}
 
 export function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -22,6 +43,12 @@ export function toHex(buffer) {
   return [...new Uint8Array(buffer)]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+export function generatePrefixedKey(prefix = "IH") {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return `${prefix}-` + toHex(bytes).toUpperCase().match(/.{1,4}/g).join("-");
 }
 
 export async function sha256Hex(text) {
@@ -61,8 +88,8 @@ export function extractBearerToken(request) {
 }
 
 /**
- * Validate a tenant Bearer license key (`IH-...`) against LICENSES_KV.
- * Fail-closed: missing KV, missing key, unknown key, or revoked license -> denied.
+ * Validate a tenant Bearer key (`IH-...` master license OR `IHA-...` scoped agent sub-key)
+ * against LICENSES_KV. Fail-closed on missing KV, unknown key, revoked sub-key, or revoked parent.
  */
 export async function authenticateLicense(request, env) {
   const token = extractBearerToken(request);
@@ -73,19 +100,51 @@ export async function authenticateLicense(request, env) {
     return { ok: false, status: 503, error: "LICENSES_KV binding is not configured." };
   }
   const tokenHash = await sha256Hex(token);
+
+  // 1. Check primary tenant license key (`key:<hash>`)
   const record = await env.LICENSES_KV.get(`key:${tokenHash}`, { type: "json" });
-  if (!record || typeof record !== "object") {
-    return { ok: false, status: 403, error: "Invalid license key." };
+  if (record && typeof record === "object") {
+    if (record.status !== "active") {
+      return { ok: false, status: 403, error: `License is not active (status=${record.status || "unknown"}).` };
+    }
+    return {
+      ok: true,
+      tenantId: tokenHash.slice(0, 16),
+      tokenHash,
+      role: "license",
+      subkeyId: null,
+      subkeyLabel: null,
+      license: record,
+      limits: resolvePlanLimits(record.product_id, record.plan),
+    };
   }
-  if (record.status !== "active") {
-    return { ok: false, status: 403, error: `License is not active (status=${record.status || "unknown"}).` };
+
+  // 2. Check scoped team/agent sub-key (`subkey:<hash>`)
+  const sub = await env.LICENSES_KV.get(`subkey:${tokenHash}`, { type: "json" });
+  if (sub && typeof sub === "object") {
+    if (sub.status !== "active") {
+      return { ok: false, status: 403, error: `Agent sub-key is revoked (status=${sub.status || "unknown"}).` };
+    }
+    const parent = sub.parent_key_hash
+      ? await env.LICENSES_KV.get(`key:${sub.parent_key_hash}`, { type: "json" })
+      : null;
+    if (!parent || parent.status !== "active") {
+      return { ok: false, status: 403, error: "Parent subscription license is not active." };
+    }
+    return {
+      ok: true,
+      tenantId: String(sub.tenant_id || sub.parent_key_hash.slice(0, 16)),
+      tokenHash,
+      role: "agent",
+      subkeyId: String(sub.subkey_id || ""),
+      subkeyLabel: String(sub.label || ""),
+      boundHostId: sub.host_id ? String(sub.host_id) : null,
+      license: parent,
+      limits: resolvePlanLimits(parent.product_id, parent.plan),
+    };
   }
-  return {
-    ok: true,
-    tenantId: tokenHash.slice(0, 16),
-    tokenHash,
-    license: record,
-  };
+
+  return { ok: false, status: 403, error: "Invalid license key." };
 }
 
 export function verifyOwnerAdminToken(request, env) {
@@ -93,4 +152,174 @@ export function verifyOwnerAdminToken(request, env) {
   const provided = String(request.headers.get("x-owner-admin-token") || "").trim();
   if (!expected || !provided) return false;
   return timingSafeEqualStr(provided, expected);
+}
+
+/**
+ * Verify owner authority for restore/admin actions:
+ *   - Scoped agent sub-keys (`role === "agent"`) are ALWAYS denied unless platform OWNER_ADMIN_SECRET is supplied.
+ *   - Primary tenant key holders unlock owner controls via their per-tenant `IHO-...` token
+ *     (matched via SHA-256 against `license.owner_token_hash`) OR platform `OWNER_ADMIN_SECRET`.
+ */
+export async function verifyTenantOwnerToken(request, env, auth) {
+  if (verifyOwnerAdminToken(request, env)) return true;
+  if (!auth || !auth.ok || auth.role === "agent") return false;
+  const provided = String(request.headers.get("x-owner-admin-token") || "").trim();
+  const expectedHash = String(auth.license?.owner_token_hash || "").trim().toLowerCase();
+  if (!provided || !expectedHash) return false;
+  const providedHash = await sha256Hex(provided);
+  return timingSafeEqualStr(providedHash, expectedHash);
+}
+
+export function validateWebhookUrl(raw) {
+  const val = String(raw || "").trim();
+  if (!val) return { ok: true, url: "" };
+  if (val.length > 512) return { ok: false, error: "Webhook URL exceeds 512 chars." };
+  let parsed;
+  try {
+    parsed = new URL(val);
+  } catch {
+    return { ok: false, error: "Malformed webhook URL." };
+  }
+  if (parsed.protocol !== "https:") {
+    return { ok: false, error: "Webhook URL must use https://." };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, error: "Webhook URL must not embed credentials." };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.startsWith("[") ||
+    /^(\d{1,3}\.){3}\d{1,3}$/.test(host)
+  ) {
+    return { ok: false, error: "Webhook host must be a public HTTPS domain (IP/local hosts blocked)." };
+  }
+  return { ok: true, url: parsed.toString(), host };
+}
+
+export async function appendAuditEvent(env, tenantId, entry) {
+  if (!env?.KILLSWITCH_KV || !tenantId) return null;
+  const key = `audit:${tenantId}`;
+  const existing = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || [];
+  const list = Array.isArray(existing) ? existing : [];
+  const item = {
+    id: `ev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    ts_utc: new Date().toISOString(),
+    type: String(entry?.type || "event").slice(0, 32),
+    actor: String(entry?.actor || "unknown").slice(0, 64),
+    host_id: entry?.host_id ? String(entry.host_id).slice(0, 64) : null,
+    target: entry?.target ? String(entry.target).slice(0, 64) : null,
+    detail: String(entry?.detail || "").slice(0, 240),
+  };
+  list.unshift(item);
+  if (list.length > MAX_AUDIT_ENTRIES) list.length = MAX_AUDIT_ENTRIES;
+  await env.KILLSWITCH_KV.put(key, JSON.stringify(list));
+  return item;
+}
+
+export async function recordHostActivity(env, tenantId, patch, maxHosts = 9999) {
+  if (!env?.KILLSWITCH_KV || !tenantId || !patch?.host_id) {
+    return { ok: false, error: "Missing host_id or KILLSWITCH_KV" };
+  }
+  const key = `hosts:${tenantId}`;
+  const raw = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || {};
+  const map = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const hostId = String(patch.host_id).slice(0, 64);
+
+  if (!map[hostId] && Object.keys(map).length >= maxHosts) {
+    return {
+      ok: false,
+      status: 403,
+      error: `Host limit reached (${maxHosts} hosts on your current plan). Revoke an unused host or upgrade your plan.`,
+    };
+  }
+
+  const prev = map[hostId] || { host_id: hostId, first_seen_utc: new Date().toISOString() };
+  const merged = {
+    ...prev,
+    host_id: hostId,
+    os: patch.os ? String(patch.os).slice(0, 48) : prev.os || "unknown",
+    agents: Array.isArray(patch.agents)
+      ? patch.agents.map((a) => String(a).slice(0, 32)).slice(0, 12)
+      : prev.agents || [],
+    cli_version: patch.cli_version ? String(patch.cli_version).slice(0, 24) : prev.cli_version || null,
+    witness_seq: typeof patch.witness_seq === "number" ? patch.witness_seq : prev.witness_seq || 0,
+    last_event: patch.last_event ? String(patch.last_event).slice(0, 64) : prev.last_event || "heartbeat",
+    last_seen_utc: new Date().toISOString(),
+  };
+  map[hostId] = merged;
+  await env.KILLSWITCH_KV.put(key, JSON.stringify(map));
+  return { ok: true, host: merged, host_count: Object.keys(map).length };
+}
+
+export async function recordWitnessSummary(env, tenantId, receipt) {
+  if (!env?.WITNESS_KV || !tenantId || !receipt) return;
+  const key = `recent:${tenantId}`;
+  const existing = (await env.WITNESS_KV.get(key, { type: "json" })) || [];
+  const list = Array.isArray(existing) ? existing : [];
+  list.unshift({
+    seq: receipt.seq,
+    host_id: receipt.host_id,
+    agent_id: receipt.agent_id,
+    turn_id: receipt.turn_id,
+    event_sha256: receipt.event_sha256,
+    receipt_sha256: receipt.receipt_sha256,
+    signed: Boolean(receipt.signature && receipt.signature.value),
+    coverage_debt: receipt.coverage_debt || 0,
+    tool_count: receipt.tool_count || 0,
+    tokens_total: receipt.tokens_total || 0,
+    notarized_utc: receipt.notarized_utc,
+  });
+  if (list.length > MAX_RECENT_WITNESS) list.length = MAX_RECENT_WITNESS;
+  await env.WITNESS_KV.put(key, JSON.stringify(list));
+}
+
+export async function sendTenantAlert(env, tenantId, eventKind, title, lines = []) {
+  const results = { telegram: "skipped", slack: "skipped" };
+  if (!env?.KILLSWITCH_KV || !tenantId) return results;
+  const cfg = await env.KILLSWITCH_KV.get(`alerts:${tenantId}`, { type: "json" });
+  if (!cfg || typeof cfg !== "object") return results;
+  const allowedEvents = Array.isArray(cfg.events) ? cfg.events : ["panic", "resume", "block"];
+  if (eventKind !== "test" && !allowedEvents.includes(eventKind)) return results;
+
+  const text = [title, ...lines].filter(Boolean).join("\n");
+  const fetcher = typeof env.__fetch === "function" ? env.__fetch : fetch;
+
+  if (cfg.telegram_bot_token && cfg.telegram_chat_id) {
+    try {
+      const resp = await fetcher(`https://api.telegram.org/bot${cfg.telegram_bot_token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: cfg.telegram_chat_id,
+          text,
+          disable_web_page_preview: true,
+        }),
+      });
+      results.telegram = resp && resp.ok ? "sent" : `http_${resp?.status || "err"}`;
+    } catch {
+      results.telegram = "error";
+    }
+  }
+
+  if (cfg.slack_webhook_url) {
+    const check = validateWebhookUrl(cfg.slack_webhook_url);
+    if (check.ok && check.url) {
+      try {
+        const resp = await fetcher(check.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, content: text }),
+        });
+        results.slack = resp && resp.ok ? "sent" : `http_${resp?.status || "err"}`;
+      } catch {
+        results.slack = "error";
+      }
+    }
+  }
+  return results;
 }

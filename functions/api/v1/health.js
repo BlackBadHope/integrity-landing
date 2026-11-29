@@ -19,6 +19,10 @@ export async function onRequestGet(context) {
       "POST /api/v1/license/claim",
       "GET|POST /api/v1/witness/notarize",
       "GET|POST /api/v1/killswitch/state",
+      "GET /api/v1/dashboard/overview",
+      "POST /api/v1/hosts/heartbeat",
+      "GET|POST|DELETE /api/v1/keys/manage",
+      "GET|POST /api/v1/alerts/config",
     ],
     bindings: {
       waitlist_kv: Boolean(env.WAITLIST_KV),

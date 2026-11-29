@@ -457,7 +457,21 @@
 
         <div class="key-box">
           <span id="license-key-text" class="key-value"></span>
-          <button id="copy-key-btn" type="button" class="btn btn-green btn-sm">Copy Key</button>
+          <button id="copy-key-btn" type="button" class="btn btn-green btn-sm">Copy License Key</button>
+        </div>
+
+        <div id="owner-token-wrap" style="display:none; margin-top: 12px;">
+          <div style="font-size:12px; color:var(--text-muted); font-family:var(--mono); margin-bottom:6px;">
+            OWNER UNLOCK TOKEN (keep human-only — unlocks Dashboard Resume, Team Sub-Keys &amp; Telegram/Slack Alerts)
+          </div>
+          <div class="key-box">
+            <span id="owner-token-text" class="key-value"></span>
+            <button id="copy-owner-btn" type="button" class="btn btn-secondary btn-sm">Copy Owner Token</button>
+          </div>
+        </div>
+
+        <div style="margin: 14px 0 18px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a id="open-dashboard-btn" class="btn btn-green" href="/dashboard.html">Open Cloud Fleet Dashboard &rarr;</a>
         </div>
 
         <div class="meta-row">
@@ -527,6 +541,10 @@
       const alertBox = document.getElementById("claim-alert");
       const resultPanel = document.getElementById("result-panel");
       const keyText = document.getElementById("license-key-text");
+      const ownerWrap = document.getElementById("owner-token-wrap");
+      const ownerText = document.getElementById("owner-token-text");
+      const copyOwnerBtn = document.getElementById("copy-owner-btn");
+      const openDashBtn = document.getElementById("open-dashboard-btn");
       const statusBadge = document.getElementById("license-status-badge");
       const metaOrder = document.getElementById("meta-order");
       const metaProduct = document.getElementById("meta-product");
@@ -536,6 +554,7 @@
       const tabBtns = document.querySelectorAll(".tab-btn");
 
       let claimedKey = "";
+      let claimedOwnerToken = "";
       let activeShell = "bash";
 
       const baseUrl =
@@ -628,7 +647,12 @@
         }
       }
 
-      copyKeyBtn.addEventListener("click", () => copyText(claimedKey, copyKeyBtn, "Copy Key"));
+      copyKeyBtn.addEventListener("click", () => copyText(claimedKey, copyKeyBtn, "Copy License Key"));
+      copyOwnerBtn.addEventListener("click", () => copyText(claimedOwnerToken, copyOwnerBtn, "Copy Owner Token"));
+      openDashBtn.addEventListener("click", () => {
+        if (claimedKey) sessionStorage.setItem("ih_lic", claimedKey);
+        if (claimedOwnerToken) sessionStorage.setItem("ih_own", claimedOwnerToken);
+      });
       copyCmdBtn.addEventListener("click", () =>
         copyText(quickstartCode.textContent || "", copyCmdBtn, "Copy Commands")
       );
@@ -662,13 +686,20 @@
 
           if (res.ok && data.ok && data.license_key) {
             claimedKey = String(data.license_key);
+            claimedOwnerToken = data.owner_token ? String(data.owner_token) : "";
             keyText.textContent = claimedKey;
+            if (claimedOwnerToken) {
+              ownerText.textContent = claimedOwnerToken;
+              ownerWrap.style.display = "block";
+            } else {
+              ownerWrap.style.display = "none";
+            }
             statusBadge.textContent = "STATUS: " + String(data.status || "active").toUpperCase();
             metaOrder.textContent = String(data.order_id || orderId);
             metaProduct.textContent = String(data.plan || data.product_id || "Cloud Control Plane");
             renderQuickStart();
             resultPanel.classList.add("show");
-            showAlert("ok", "License verified and ready. Store your Bearer key securely — treat it like an API token.");
+            showAlert("ok", "License verified and ready. Click 'Open Cloud Fleet Dashboard' below or copy your keys into your vault.");
           } else {
             const msg = escapeHtml(data.error || "Unable to verify order and email.");
             showAlert(

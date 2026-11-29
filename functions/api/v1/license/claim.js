@@ -1,13 +1,9 @@
 /**
  * Cloudflare Pages Function: POST /api/v1/license/claim
- * Self-serve license key retrieval for paying Creem.io customers.
- *
- * Accepts `{ order_id, email }`, verifies the normalized email in constant time
- * against `lic:<order_id>` in `LICENSES_KV`, and fails closed (403) on missing
- * orders, email mismatches, or revoked licenses.
+ * Self-serve license key & owner unlock token retrieval for paying Creem.io customers.
  */
 
-import { jsonResponse, timingSafeEqualStr } from "../../../_lib/control_plane.js";
+import { jsonResponse, resolvePlanLimits, timingSafeEqualStr } from "../../../_lib/control_plane.js";
 
 const MAX_CLAIM_BYTES = 4096;
 const ORDER_ID_RE = /^[A-Za-z0-9._:-]{3,128}$/;
@@ -70,10 +66,13 @@ export async function onRequestPost(context) {
     {
       ok: true,
       license_key: record.license_key,
+      owner_token: record.owner_token || null,
       status: record.status,
       product_id: record.product_id || "unknown",
       plan: record.plan || record.product_id || "unknown",
+      limits: resolvePlanLimits(record.product_id, record.plan),
       order_id: record.order_id || orderId,
+      dashboard_url: "/dashboard.html",
     },
     200
   );

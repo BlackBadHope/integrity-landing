@@ -3,8 +3,9 @@
  * Cloud Witness SHA-256 Pin-Chain Notary (Local Data Plane -> Cloud Control Plane).
  *
  * Accepts ONLY hashes and compact metadata (<=16 KB; source code NEVER uploaded).
- * Chains every notarized event to the tenant+host previous receipt SHA-256 and signs
- * the receipt via Web Crypto HMAC-SHA256 (`WITNESS_SIGNING_SECRET`).
+ * Chains every notarized event to the tenant+host previous receipt SHA-256, signs
+ * via Web Crypto HMAC-SHA256 (`WITNESS_SIGNING_SECRET`), and updates the Dashboard's
+ * connected host list and recent witness feed.
  */
 
 import {
@@ -12,6 +13,8 @@ import {
   authenticateLicense,
   hmacSha256Hex,
   jsonResponse,
+  recordHostActivity,
+  recordWitnessSummary,
   sha256Hex,
 } from "../../../_lib/control_plane.js";
 
@@ -64,7 +67,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
   }
 
-  const hostId = normalizeHost(body?.host_id);
+  const hostId = normalizeHost(body?.host_id || auth.boundHostId);
   const agentId = String(body?.agent_id || "").trim();
   const turnId = String(body?.turn_id || "").trim();
   const eventSha = String(body?.event_sha256 || "").trim().toLowerCase();
@@ -125,6 +128,13 @@ export async function onRequestPost(context) {
 
   await env.WITNESS_KV.put(chainKey, JSON.stringify({ seq, receipt_sha256: receiptSha, updated_utc: notarizedUtc }));
   await env.WITNESS_KV.put(`receipt:${auth.tenantId}:${hostId}:${seq}`, JSON.stringify(receipt));
+  await recordWitnessSummary(env, auth.tenantId, receipt);
+  await recordHostActivity(
+    env,
+    auth.tenantId,
+    { host_id: hostId, agents: [agentId], witness_seq: seq, last_event: "witness_notarize" },
+    auth.limits?.max_hosts || 9999
+  );
 
   return jsonResponse({ ok: true, receipt }, 201);
 }

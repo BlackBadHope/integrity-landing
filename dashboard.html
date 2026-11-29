@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Fleet Dashboard — Integrity Harness Control Plane</title>
+  <meta name="description" content="Manage fleet killswitch, connected hosts, SHA-256 Cloud Witness receipts, block logs, team agent sub-keys, and Telegram/Slack alerts." />
+  <style>
+    :root {
+      --bg: #090b0f;
+      --bg-elev: #10141c;
+      --bg-card: #131822;
+      --bg-code: #0b0e14;
+      --border: #222a38;
+      --border-strong: #323e52;
+      --text: #e6edf5;
+      --text-muted: #8b97a8;
+      --text-dim: #5c6778;
+      --accent: #60a5fa;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(16, 185, 129, 0.35);
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.4);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.12);
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --radius: 8px;
+      --maxw: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      font-size: 14.5px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--mono); }
+
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; width: 100%; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 11, 15, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--green); box-shadow: 0 0 12px rgba(16,185,129,0.6); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13.5px; color: var(--text-muted); }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); text-decoration: none; }
+
+    main { flex: 1; padding: 32px 0 64px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 8px; }
+    .muted { color: var(--text-muted); font-size: 13.5px; }
+    .dim { color: var(--text-dim); font-size: 12.5px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+    }
+    .badge.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .badge.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .badge.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .badge.blue { background: var(--blue-bg); border-color: rgba(59,130,246,0.35); color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: #171e2b; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #05130d; }
+    .btn.primary:hover:not(:disabled) { background: #14cc8f; }
+    .btn.danger { background: var(--red-dark); border-color: var(--red); color: #fff; }
+    .btn.danger:hover:not(:disabled) { background: var(--red); }
+    .btn.panic-big {
+      width: 100%;
+      padding: 18px 24px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 2px solid #f87171;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
+    }
+    .btn.panic-big:hover:not(:disabled) { box-shadow: 0 0 38px rgba(239, 68, 68, 0.55); background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-family: var(--mono); color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi .label { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi .sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+    }
+    .banner.panic {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      animation: pulseBorder 1.8s infinite;
+    }
+    .banner.demo {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(239,68,68,0.0); }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+    }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab:hover { color: var(--text); background: var(--bg-elev); }
+    .tab.active { color: var(--text); background: var(--bg-card); border-color: var(--border-strong); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg-elev); }
+    tr:hover td { background: rgba(255,255,255,0.015); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+
+    .toggle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 10px; }
+    .toggle-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .toggle-tile.blocked { border-color: var(--red-border); background: var(--red-bg); }
+
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      padding: 12px 18px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      display: none;
+      max-width: 420px;
+    }
+    .toast.ok { border-color: var(--green-border); }
+    .toast.err { border-color: var(--red-border); color: #fecaca; }
+
+    .hidden { display: none !important; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .spacer { flex: 1; }
+    .checkbox-row { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 16px; font-family: var(--mono); font-size: 12.5px; }
+    .checkbox-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    footer { border-top: 1px solid var(--border); padding: 20px 0; color: var(--text-dim); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-dot"></span>
+        <span>Integrity Harness</span>
+        <span class="badge blue">Cloud Fleet Dashboard</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/activate.html">Activate Key</a>
+        <a href="/dashboard.html" class="active">Dashboard</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SIGN-IN GATE -->
+    <section id="auth-section">
+      <div class="grid-2" style="align-items: start; margin-top: 16px;">
+        <div class="card">
+          <div class="badge green" style="margin-bottom: 12px;">Zero Source-Code Upload · HMAC-Signed Control Plane</div>
+          <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px;">Sign In to Your Fleet Control Plane</h1>
+          <p class="muted" style="margin-bottom: 20px;">
+            Enter your <code>IH-...</code> License Key (from <a href="/activate.html">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, and configure Telegram/Slack alerts.
+          </p>
+
+          <form id="login-form">
+            <div class="field">
+              <label for="in-license">LICENSE KEY (IH-... or scoped agent key IHA-...)</label>
+              <input id="in-license" type="password" placeholder="IH-XXXX-XXXX-XXXX-XXXX-..." autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="in-owner">OWNER UNLOCK TOKEN (IHO-... — optional, required for Resume / Team Keys / Alerts)</label>
+              <input id="in-owner" type="password" placeholder="IHO-XXXX-XXXX-XXXX-... (leave blank for Read + Panic mode)" autocomplete="off" />
+            </div>
+            <div class="row" style="margin-top: 16px;">
+              <button type="submit" class="btn primary">Connect to Control Plane</button>
+              <button type="button" id="btn-demo" class="btn">Preview Interactive Demo Fleet</button>
+            </div>
+            <p id="login-err" class="dim" style="color: var(--red); margin-top: 10px;"></p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>What Team Leads Control Here</h2>
+          <p class="muted" style="margin-bottom: 14px;">Everything included in Pro ($19/mo), Team ($49/mo), and Enterprise ($149/mo):</p>
+          <ul style="list-style: none; display: grid; gap: 10px; font-size: 13.5px; color: var(--text-muted);">
+            <li><strong style="color: var(--text);">Big Red Fleet PANIC Button:</strong> Halt every connected machine &amp; CI runner across your org in 1 click, with per-vendor &amp; per-scope toggles.</li>
+            <li><strong style="color: var(--text);">Connected Hosts &amp; Heartbeats:</strong> Live online/stale status, OS, active agents, Witness chain height, and plan seat usage.</li>
+            <li><strong style="color: var(--text);">Cloud Witness SHA-256 History:</strong> Tamper-evident HMAC-signed notarization receipts (hashes &amp; metadata only, max 16 KB).</li>
+            <li><strong style="color: var(--text);">Scoped Team Sub-Keys (<code>IHA-...</code>):</strong> Issue per-host/per-dev agent keys that can tighten/notarize but can NEVER un-trip Panic; revoke in 1 click.</li>
+            <li><strong style="color: var(--text);">Instant Telegram &amp; Slack Alerts:</strong> Real-time webhook alerts on Panic, Owner Resume, and Blocked Agent Actions.</li>
+          </ul>
+          <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px;" class="muted">
+            Just completed checkout on Creem.io? <a href="/activate.html">Claim your IH-... &amp; IHO-... keys here &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE DASHBOARD APP -->
+    <section id="app-section" class="hidden">
+      <div id="demo-banner" class="banner demo hidden">
+        <div>
+          <strong style="color: var(--amber);">INTERACTIVE DEMO MODE (Sample Fleet Data)</strong>
+          <div class="muted">All buttons work locally in your browser so you can preview Pro/Team capabilities before subscribing.</div>
+        </div>
+        <div class="row">
+          <a href="/#pricing" class="btn primary sm">Subscribe via Creem.io</a>
+          <button type="button" id="btn-exit-demo" class="btn sm">Sign In with Real Key</button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="banner">
+        <div>
+          <div class="row" style="gap: 8px; margin-bottom: 4px;">
+            <strong id="banner-title" style="font-size: 16px;">FLEET ARMED — NORMAL OPERATION</strong>
+            <span id="badge-plan" class="badge blue">Pro Solo</span>
+            <span id="badge-owner" class="badge amber">Read + Panic Only</span>
+          </div>
+          <div id="banner-sub" class="muted">Tenant — · Killswitch v0 · Last updated —</div>
+        </div>
+        <div class="row">
+          <button type="button" id="btn-unlock-inline" class="btn sm hidden">Unlock Owner Controls</button>
+          <button type="button" id="btn-refresh" class="btn sm">Refresh</button>
+          <button type="button" id="btn-signout" class="btn sm">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="grid-4">
+        <div class="kpi">
+          <div class="label">Killswitch State</div>
+          <div id="kpi-ks" class="val" style="color: var(--green);">ARMED</div>
+          <div id="kpi-ks-sub" class="sub">0 vendors / 0 scopes blocked</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Connected Hosts</div>
+          <div id="kpi-hosts" class="val">0 / 3</div>
+          <div id="kpi-hosts-sub" class="sub">0 online (&lt;5m)</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Witness Receipts</div>
+          <div id="kpi-witness" class="val">0</div>
+          <div id="kpi-witness-sub" class="sub">HMAC-SHA256 verified chain</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Audit &amp; Block Events</div>
+          <div id="kpi-audit" class="val">0</div>
+          <div id="kpi-audit-sub" class="sub">Telegram/Slack alerts: off</div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="tab-killswitch">Killswitch &amp; PANIC</button>
+        <button class="tab" data-tab="tab-hosts">Connected Hosts</button>
+        <button class="tab" data-tab="tab-witness">Witness Receipts</button>
+        <button class="tab" data-tab="tab-audit">Block &amp; Audit Logs</button>
+        <button class="tab" data-tab="tab-keys">Team Keys &amp; Alerts</button>
+      </div>
+
+      <!-- TAB 1: KILLSWITCH -->
+      <div id="tab-killswitch" class="panel active">
+        <div class="grid-2">
+          <div class="card" style="border-color: var(--red-border);">
+            <h2>Emergency Fleet Killswitch</h2>
+            <p class="muted" style="margin-bottom: 14px;">
+              Triggering Master Panic immediately flips the central state in Cloudflare KV and fires your configured Telegram/Slack alerts. Agents cannot clear Panic — only your <code>IHO-...</code> Owner Unlock Token can resume.
+            </p>
+            <div class="field">
+              <label for="panic-reason">INCIDENT / RESUME REASON</label>
+              <input id="panic-reason" type="text" placeholder="e.g. Runaway deploy loop on prod-worker-02" maxlength="200" />
+            </div>
+            <button id="btn-panic" type="button" class="btn panic-big" style="margin-bottom: 12px;">
+              TRIGGER FLEET MASTER PANIC
+            </button>
+            <button id="btn-resume" type="button" class="btn primary" style="width: 100%; padding: 12px;">
+              RESUME FLEET (Owner Unlock Required)
+            </button>
+          </div>
+
+          <div class="card">
+            <h2>Granular Vendor &amp; Scope Controls</h2>
+            <p class="muted">Disable individual AI vendors or dangerous action scopes across all hosts. Tightening works with any active key; re-enabling requires Owner Unlock.</p>
+            <h3 style="margin-top: 14px;">AI Agent Vendors</h3>
+            <div id="vendor-grid" class="toggle-grid"></div>
+            <h3 style="margin-top: 16px;">Protected Action Scopes</h3>
+            <div id="scope-grid" class="toggle-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: HOSTS -->
+      <div id="tab-hosts" class="panel">
+        <div class="card">
+          <div class="row" style="margin-bottom: 12px;">
+            <div>
+              <h2>Connected Hosts (Fleet Heartbeats)</h2>
+              <p class="muted">Machines reporting heartbeats or Witness notarizations under your subscription.</p>
+            </div>
+            <div class="spacer"></div>
+            <span id="host-quota-badge" class="badge blue">0 / 3 hosts</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Host ID</th>
+                  <th>Status</th>
+                  <th>OS</th>
+                  <th>Agents</th>
+                  <th>Witness Seq</th>
+                  <th>Last Event</th>
+                  <th>Last Seen (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="hosts-tbody">
+                <tr><td colspan="7" class="muted">No hosts connected yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 16px;">
+            <h3>Connect a New Machine in 10 Seconds</h3>
+            <div class="code-box" id="cli-connect-snippet">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
+export INTEGRITY_LICENSE_KEY="IHA-your-scoped-agent-key"
+python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WITNESS -->
+      <div id="tab-witness" class="panel">
+        <div class="card">
+          <h2>Cloud Witness SHA-256 Receipt Chain</h2>
+          <p class="muted" style="margin-bottom: 14px;">Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Seq</th>
+                  <th>Host</th>
+                  <th>Agent</th>
+                  <th>Turn ID</th>
+                  <th>Event SHA-256</th>
+                  <th>Receipt SHA-256</th>
+                  <th>Signature</th>
+                  <th>Tools / Tokens</th>
+                  <th>Notarized (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="witness-tbody">
+                <tr><td colspan="9" class="muted">No witness receipts notarized yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AUDIT & BLOCK LOGS -->
+      <div id="tab-audit" class="panel">
+        <div class="card">
+          <div class="row" style="margin-bottom: 12px;">
+            <div>
+              <h2>Block &amp; Control-Plane Audit Timeline</h2>
+              <p class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, key lifecycle, and alert changes.</p>
+            </div>
+            <div class="spacer"></div>
+            <select id="audit-filter" style="background: var(--bg-code); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px;">
+              <option value="all">All Events</option>
+              <option value="block">Blocked Actions</option>
+              <option value="panic">Panic &amp; Resume</option>
+              <option value="keys">Keys &amp; Alerts</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Event</th>
+                  <th>Actor</th>
+                  <th>Host</th>
+                  <th>Target</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr><td colspan="6" class="muted">No audit events recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: TEAM KEYS & ALERTS -->
+      <div id="tab-keys" class="panel">
+        <div class="grid-2">
+          <!-- TEAM KEYS -->
+          <div class="card">
+            <h2>Team Scoped Agent Sub-Keys (<code>IHA-...</code>)</h2>
+            <p class="muted" style="margin-bottom: 14px;">
+              Give each developer laptop or CI runner its own scoped <code>IHA-...</code> key. Agent sub-keys can send heartbeats, notarize Witness digests, and trigger Panic — but can <strong>never</strong> resume or modify settings. Revoke any stolen key in 1 click.
+            </p>
+            <form id="create-key-form" style="margin-bottom: 14px;">
+              <div class="grid-2" style="gap: 10px;">
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="new-key-label">LABEL / TEAMMATE</label>
+                  <input id="new-key-label" type="text" placeholder="e.g. alex-macbook or ci-runner-01" required maxlength="64" />
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="new-key-host">BOUND HOST ID (optional)</label>
+                  <input id="new-key-host" type="text" placeholder="e.g. ci-runner-01" maxlength="64" />
+                </div>
+              </div>
+              <button type="submit" class="btn primary sm" style="margin-top: 10px;">Issue Scoped Agent Key (Owner)</button>
+            </form>
+
+            <div id="minted-key-box" class="code-box hidden" style="border-color: var(--green-border); margin-bottom: 14px;"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Label</th>
+                    <th>Key Prefix</th>
+                    <th>Host</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="keys-tbody">
+                  <tr><td colspan="5" class="muted">No scoped sub-keys issued yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TELEGRAM & SLACK ALERTS -->
+          <div class="card">
+            <h2>Telegram &amp; Slack / Discord Alerts</h2>
+            <p class="muted" style="margin-bottom: 14px;">
+              Receive instant push notifications whenever Panic is triggered, cleared, or an AI agent action is blocked. Secrets are stored write-only in Cloudflare KV and never sent back to the browser.
+            </p>
+            <div class="row" style="margin-bottom: 14px;">
+              <span id="badge-tg" class="badge">Telegram: not configured</span>
+              <span id="badge-slack" class="badge">Slack/Webhook: not configured</span>
+            </div>
+            <form id="alerts-form">
+              <div class="field">
+                <label for="al-tg-token">TELEGRAM BOT TOKEN (leave blank to keep unchanged)</label>
+                <input id="al-tg-token" type="password" placeholder="123456789:AAH..." autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="al-tg-chat">TELEGRAM CHAT ID</label>
+                <input id="al-tg-chat" type="text" placeholder="e.g. -1001234567890 or 123456789" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="al-slack-url">SLACK / DISCORD HTTPS WEBHOOK URL (leave blank to keep unchanged)</label>
+                <input id="al-slack-url" type="password" placeholder="https://hooks.slack.com/services/..." autocomplete="off" />
+              </div>
+              <div class="checkbox-row">
+                <label><input type="checkbox" id="ev-panic" checked /> Alert on Panic / Vendor Off</label>
+                <label><input type="checkbox" id="ev-resume" checked /> Alert on Owner Resume</label>
+                <label><input type="checkbox" id="ev-block" checked /> Alert on Blocked Agent Action</label>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn primary sm">Save Alert Settings (Owner)</button>
+                <button type="button" id="btn-test-alert" class="btn sm">Send Test Alert</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container row">
+      <span>Integrity Harness Cloud Control Plane · Zero Source-Code Architecture</span>
+      <div class="spacer"></div>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/api/v1/health">API Health</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const VENDORS = ["claude", "codex", "cursor", "antigravity", "copilot", "aider", "cline", "windsurf", "gemini"];
+      const SCOPES = ["deploy", "db_write", "git_push", "ssh", "secrets"];
+
+      const state = {
+        demo: false,
+        licenseKey: "",
+        ownerToken: "",
+        data: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg, kind = "ok") {
+        const el = $("toast");
+        el.textContent = msg;
+        el.className = "toast " + kind;
+        el.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.style.display = "none"; }, 4200);
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function shortHash(h) {
+        if (!h || h.length < 16) return h || "—";
+        return h.slice(0, 10) + "…" + h.slice(-6);
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return "—";
+        return String(iso).replace("T", " ").replace(/\.\d+Z$/, "Z");
+      }
+
+      function hostStatusBadge(lastSeenIso) {
+        if (!lastSeenIso) return '<span class="badge">unknown</span>';
+        const ageSec = (Date.now() - Date.parse(lastSeenIso)) / 1000;
+        if (ageSec < 300) return '<span class="badge green">online</span>';
+        if (ageSec < 3600) return '<span class="badge amber">stale</span>';
+        return '<span class="badge">offline</span>';
+      }
+
+      function makeDemoData() {
+        const now = Date.now();
+        const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
+        return {
+          ok: true,
+          tenant_id: "demo9a4c1e8b2f01",
+          role: "license",
+          owner_unlocked: true,
+          license: {
+            plan: "Team ($49/mo)",
+            product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
+            email: "cto@acme-demo.dev",
+            status: "active",
+            order_id: "ord_demo_team_01",
+            limits: { tier: "team", label: "Team", max_hosts: 15, max_subkeys: 30 },
+          },
+          killswitch: {
+            schema: "integrity-fleet-killswitch/v1",
+            version: 7,
+            master_panic: false,
+            reason: "Cleared after staging drill",
+            disabled_vendors: ["cline"],
+            disabled_scopes: ["db_write"],
+            updated_utc: iso(14),
+            updated_by: "owner:cto-web",
+          },
+          hosts: [
+            { host_id: "prod-ops-eu-01", os: "Ubuntu 24.04 (Linux)", agents: ["claude", "codex"], witness_seq: 42, last_event: "witness_notarize", last_seen_utc: iso(1) },
+            { host_id: "dev-win11-lead", os: "Windows 11 (pwsh 7)", agents: ["antigravity", "cursor"], witness_seq: 19, last_event: "heartbeat", last_seen_utc: iso(3) },
+            { host_id: "ci-runner-us-04", os: "Ubuntu 24.04 (Docker)", agents: ["claude"], witness_seq: 88, last_event: "block", last_seen_utc: iso(22) },
+          ],
+          recent_witness: [
+            { seq: 42, host_id: "prod-ops-eu-01", agent_id: "claude-code", turn_id: "turn-8841a", event_sha256: "7f4e91a2c3d8b01928374655a91bcde201928374655a91bcde201928374655ab", receipt_sha256: "e1928374655a91bcde201928374655ab7f4e91a2c3d8b01928374655a91bcde2", signed: true, tool_count: 6, tokens_total: 18420, notarized_utc: iso(1) },
+            { seq: 19, host_id: "dev-win11-lead", agent_id: "antigravity", turn_id: "turn-5102f", event_sha256: "3c1a88e0b942d71234567890abcdef1234567890abcdef1234567890abcdef12", receipt_sha256: "9b8a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b", signed: true, tool_count: 4, tokens_total: 11200, notarized_utc: iso(6) },
+          ],
+          audit_logs: [
+            { ts_utc: iso(14), type: "resume", actor: "owner:cto-web", host_id: null, target: null, detail: "Cleared after staging drill" },
+            { ts_utc: iso(22), type: "block", actor: "claude", host_id: "ci-runner-us-04", target: "db_write", detail: "Blocked scope 'db_write' on production RDS migration attempt" },
+            { ts_utc: iso(35), type: "panic", actor: "ci-watcher", host_id: "ci-runner-us-04", target: null, detail: "Retry loop detected (14x git push)" },
+            { ts_utc: iso(90), type: "key_created", actor: "owner:dashboard", host_id: "ci-runner-us-04", target: "sk_9c21aa04fe12", detail: "Issued scoped agent sub-key 'ci-runner-us-04' (IHA-9C21...FE12)" },
+          ],
+          subkeys: [
+            { subkey_id: "sk_9c21aa04fe12", label: "ci-runner-us-04", host_id: "ci-runner-us-04", prefix: "IHA-9C21-AA...FE12", status: "active", created_utc: iso(90) },
+            { subkey_id: "sk_4410bc88a901", label: "alex-macbook", host_id: "dev-mac-alex", prefix: "IHA-4410-BC...A901", status: "active", created_utc: iso(240) },
+          ],
+          alerts: {
+            telegram_configured: true,
+            telegram_chat_id: "-100198442100",
+            slack_configured: true,
+            slack_host: "hooks.slack.com",
+            events: ["panic", "resume", "block"],
+            updated_utc: iso(120),
+          },
+        };
+      }
+
+      async function api(path, opts = {}) {
+        const headers = { Accept: "application/json", ...(opts.headers || {}) };
+        if (state.licenseKey) headers["Authorization"] = "Bearer " + state.licenseKey;
+        if (state.ownerToken) headers["X-Owner-Admin-Token"] = state.ownerToken;
+        if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+        const resp = await fetch(path, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        });
+        const data = await resp.json().catch(() => ({ ok: false, error: "Invalid JSON response" }));
+        return { status: resp.status, ok: resp.ok && data.ok !== false, data };
+      }
+
+      function render() {
+        const d = state.data;
+        if (!d) return;
+
+        $("auth-section").classList.add("hidden");
+        $("app-section").classList.remove("hidden");
+        $("demo-banner").classList.toggle("hidden", !state.demo);
+
+        const ks = d.killswitch || {};
+        const panic = Boolean(ks.master_panic);
+        const banner = $("status-banner");
+        banner.className = "banner" + (panic ? " panic" : "");
+        $("banner-title").textContent = panic
+          ? "MASTER PANIC ACTIVE — ALL AI AGENTS HALTED"
+          : "FLEET ARMED — NORMAL OPERATION";
+        $("banner-sub").textContent = `Tenant ${d.tenant_id} · Killswitch v${ks.version || 0} · Updated ${fmtTime(ks.updated_utc)} by ${ks.updated_by || "—"}`;
+
+        const limits = (d.license && d.license.limits) || { label: "Pro", max_hosts: 3, max_subkeys: 5 };
+        $("badge-plan").textContent = `${limits.label} · ${d.license?.email || ""}`;
+        const ownerBadge = $("badge-owner");
+        if (d.owner_unlocked) {
+          ownerBadge.className = "badge green";
+          ownerBadge.textContent = "Owner Unlocked";
+          $("btn-unlock-inline").classList.add("hidden");
+        } else {
+          ownerBadge.className = "badge amber";
+          ownerBadge.textContent = d.role === "agent" ? "Scoped Agent Key (Tighten-Only)" : "Read + Panic Only";
+          $("btn-unlock-inline").classList.toggle("hidden", d.role === "agent");
+        }
+
+        // KPIs
+        $("kpi-ks").textContent = panic ? "HALTED" : "ARMED";
+        $("kpi-ks").style.color = panic ? "var(--red)" : "var(--green)";
+        const dv = Array.isArray(ks.disabled_vendors) ? ks.disabled_vendors : [];
+        const ds = Array.isArray(ks.disabled_scopes) ? ks.disabled_scopes : [];
+        $("kpi-ks-sub").textContent = `${dv.length} vendors / ${ds.length} scopes blocked`;
+
+        const hosts = Array.isArray(d.hosts) ? d.hosts : [];
+        const onlineCount = hosts.filter((h) => h.last_seen_utc && (Date.now() - Date.parse(h.last_seen_utc)) < 300000).length;
+        const maxH = limits.max_hosts >= 9999 ? "∞" : limits.max_hosts;
+        $("kpi-hosts").textContent = `${hosts.length} / ${maxH}`;
+        $("kpi-hosts-sub").textContent = `${onlineCount} online (<5m)`;
+        $("host-quota-badge").textContent = `${hosts.length} / ${maxH} hosts`;
+
+        const wit = Array.isArray(d.recent_witness) ? d.recent_witness : [];
+        $("kpi-witness").textContent = String(wit.length);
+        $("kpi-witness-sub").textContent = wit.length ? `Latest seq #${wit[0].seq} (${wit[0].host_id})` : "No receipts yet";
+
+        const logs = Array.isArray(d.audit_logs) ? d.audit_logs : [];
+        $("kpi-audit").textContent = String(logs.length);
+        const al = d.alerts || {};
+        const alList = [al.telegram_configured ? "Telegram" : "", al.slack_configured ? "Slack" : ""].filter(Boolean);
+        $("kpi-audit-sub").textContent = alList.length ? `Alerts active: ${alList.join(" + ")}` : "Telegram/Slack alerts: off";
+
+        // Resume button state
+        $("btn-resume").disabled = !d.owner_unlocked;
+        $("btn-resume").textContent = d.owner_unlocked
+          ? "RESUME FLEET (Clear Master Panic)"
+          : "RESUME FLEET (Owner Unlock Token Required)";
+
+        // Vendors & Scopes grids
+        $("vendor-grid").innerHTML = VENDORS.map((v) => {
+          const blocked = dv.includes(v);
+          return `<div class="toggle-tile ${blocked ? "blocked" : ""}">
+            <span>${esc(v)}</span>
+            <button type="button" class="btn sm ${blocked ? "primary" : "danger"}" data-ks-action="${blocked ? "on" : "off"}" data-ks-target="${esc(v)}" ${blocked && !d.owner_unlocked ? "disabled" : ""}>
+              ${blocked ? "Enable" : "Disable"}
+            </button>
+          </div>`;
+        }).join("");
+
+        $("scope-grid").innerHTML = SCOPES.map((s) => {
+          const blocked = ds.includes(s);
+          return `<div class="toggle-tile ${blocked ? "blocked" : ""}">
+            <span>${esc(s)}</span>
+            <button type="button" class="btn sm ${blocked ? "primary" : "danger"}" data-ks-action="${blocked ? "scope-on" : "scope-off"}" data-ks-target="${esc(s)}" ${blocked && !d.owner_unlocked ? "disabled" : ""}>
+              ${blocked ? "Allow" : "Block"}
+            </button>
+          </div>`;
+        }).join("");
+
+        // Hosts table
+        $("hosts-tbody").innerHTML = hosts.length
+          ? hosts.map((h) => `<tr>
+              <td><code>${esc(h.host_id)}</code></td>
+              <td>${hostStatusBadge(h.last_seen_utc)}</td>
+              <td>${esc(h.os || "unknown")}</td>
+              <td>${(h.agents || []).map((a) => `<span class="badge">${esc(a)}</span>`).join(" ") || "—"}</td>
+              <td><code>#${Number(h.witness_seq || 0)}</code></td>
+              <td><code>${esc(h.last_event || "—")}</code></td>
+              <td><code>${esc(fmtTime(h.last_seen_utc))}</code></td>
+            </tr>`).join("")
+          : '<tr><td colspan="7" class="muted">No hosts connected yet. Run the heartbeat command below from any machine.</td></tr>';
+
+        // Witness table
+        $("witness-tbody").innerHTML = wit.length
+          ? wit.map((w) => `<tr>
+              <td><code>#${esc(w.seq)}</code></td>
+              <td><code>${esc(w.host_id)}</code></td>
+              <td><code>${esc(w.agent_id)}</code></td>
+              <td><code>${esc(w.turn_id)}</code></td>
+              <td><code title="${esc(w.event_sha256)}">${esc(shortHash(w.event_sha256))}</code></td>
+              <td><code title="${esc(w.receipt_sha256)}">${esc(shortHash(w.receipt_sha256))}</code></td>
+              <td>${w.signed ? '<span class="badge green">HMAC-SHA256</span>' : '<span class="badge">unsigned</span>'}</td>
+              <td><code>${Number(w.tool_count || 0)}t / ${Number(w.tokens_total || 0).toLocaleString()}tok</code></td>
+              <td><code>${esc(fmtTime(w.notarized_utc))}</code></td>
+            </tr>`).join("")
+          : '<tr><td colspan="9" class="muted">No Witness receipts yet. Run <code>integrity_cloud_cli.py witness-notarize</code>.</td></tr>';
+
+        // Audit table
+        renderAudit();
+
+        // Keys table
+        const keys = Array.isArray(d.subkeys) ? d.subkeys : [];
+        $("keys-tbody").innerHTML = keys.length
+          ? keys.map((k) => `<tr>
+              <td>${esc(k.label)}</td>
+              <td><code>${esc(k.prefix)}</code></td>
+              <td><code>${esc(k.host_id || "any")}</code></td>
+              <td><span class="badge ${k.status === "active" ? "green" : "red"}">${esc(k.status)}</span></td>
+              <td>${k.status === "active"
+                ? `<button type="button" class="btn sm danger" data-revoke-key="${esc(k.subkey_id)}" ${!d.owner_unlocked ? "disabled" : ""}>Revoke</button>`
+                : '<span class="dim">revoked</span>'}</td>
+            </tr>`).join("")
+          : '<tr><td colspan="5" class="muted">No scoped agent sub-keys issued yet.</td></tr>';
+
+        // Alerts badges
+        $("badge-tg").className = "badge " + (al.telegram_configured ? "green" : "");
+        $("badge-tg").textContent = al.telegram_configured ? `Telegram: active (chat ${al.telegram_chat_id})` : "Telegram: not configured";
+        $("badge-slack").className = "badge " + (al.slack_configured ? "green" : "");
+        $("badge-slack").textContent = al.slack_configured ? `Webhook: active (${al.slack_host})` : "Slack/Webhook: not configured";
+        if (al.telegram_chat_id && !$("al-tg-chat").value) $("al-tg-chat").value = al.telegram_chat_id;
+        const evs = Array.isArray(al.events) ? al.events : ["panic", "resume", "block"];
+        $("ev-panic").checked = evs.includes("panic");
+        $("ev-resume").checked = evs.includes("resume");
+        $("ev-block").checked = evs.includes("block");
+      }
+
+      function renderAudit() {
+        const logs = Array.isArray(state.data?.audit_logs) ? state.data.audit_logs : [];
+        const f = $("audit-filter").value;
+        const filtered = logs.filter((ev) => {
+          if (f === "block") return ev.type === "block" || ev.type === "restore_denied";
+          if (f === "panic") return ["panic", "resume", "vendor_off", "vendor_on", "scope-off", "scope-on"].includes(ev.type);
+          if (f === "keys") return ["key_created", "key_revoked", "alert_updated"].includes(ev.type);
+          return true;
+        });
+        $("audit-tbody").innerHTML = filtered.length
+          ? filtered.map((ev) => {
+              const cls = ["panic", "block", "restore_denied", "vendor_off", "scope-off", "key_revoked"].includes(ev.type)
+                ? "red"
+                : ["resume", "vendor_on", "scope-on", "key_created"].includes(ev.type)
+                  ? "green"
+                  : "blue";
+              return `<tr>
+                <td><code>${esc(fmtTime(ev.ts_utc))}</code></td>
+                <td><span class="badge ${cls}">${esc(ev.type)}</span></td>
+                <td><code>${esc(ev.actor)}</code></td>
+                <td><code>${esc(ev.host_id || "—")}</code></td>
+                <td><code>${esc(ev.target || "—")}</code></td>
+                <td>${esc(ev.detail || "")}</td>
+              </tr>`;
+            }).join("")
+          : '<tr><td colspan="6" class="muted">No matching audit events.</td></tr>';
+      }
+
+      async function loadOverview() {
+        if (state.demo) { render(); return; }
+        const res = await api("/api/v1/dashboard/overview");
+        if (!res.ok) {
+          throw new Error(res.data?.error || `HTTP ${res.status}`);
+        }
+        state.data = res.data;
+        render();
+      }
+
+      async function runKillswitch(action, target = "") {
+        const reason = $("panic-reason").value.trim();
+        if (state.demo) {
+          const ks = state.data.killswitch;
+          const dv = new Set(ks.disabled_vendors);
+          const ds = new Set(ks.disabled_scopes);
+          if (action === "panic") ks.master_panic = true;
+          else if (action === "resume") ks.master_panic = false;
+          else if (action === "off") dv.add(target);
+          else if (action === "on") dv.delete(target);
+          else if (action === "scope-off") ds.add(target);
+          else if (action === "scope-on") ds.delete(target);
+          ks.disabled_vendors = [...dv].sort();
+          ks.disabled_scopes = [...ds].sort();
+          ks.version += 1;
+          ks.updated_utc = new Date().toISOString();
+          ks.updated_by = "owner:demo";
+          state.data.audit_logs.unshift({
+            ts_utc: ks.updated_utc,
+            type: action === "off" ? "vendor_off" : action === "on" ? "vendor_on" : action,
+            actor: "owner:demo",
+            host_id: null,
+            target: target || null,
+            detail: reason || `Demo ${action} ${target}`.trim(),
+          });
+          render();
+          toast(`Demo: ${action.toUpperCase()} applied (v${ks.version})`, "ok");
+          return;
+        }
+        const res = await api("/api/v1/killswitch/state", {
+          method: "POST",
+          body: { action, target, reason, actor: "dashboard-web" },
+        });
+        if (!res.ok) {
+          toast(res.data?.error || `Action failed (HTTP ${res.status})`, "err");
+          return;
+        }
+        toast(`Killswitch ${action.toUpperCase()} applied (v${res.data.state?.version || "?"})`, "ok");
+        await loadOverview();
+      }
+
+      // Event listeners
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("login-err").textContent = "";
+        state.demo = false;
+        state.licenseKey = $("in-license").value.trim();
+        state.ownerToken = $("in-owner").value.trim();
+        try {
+          await loadOverview();
+          sessionStorage.setItem("ih_lic", state.licenseKey);
+          if (state.ownerToken) sessionStorage.setItem("ih_own", state.ownerToken);
+          else sessionStorage.removeItem("ih_own");
+          toast("Connected to Integrity Harness Control Plane", "ok");
+        } catch (err) {
+          $("login-err").textContent = err.message;
+        }
+      });
+
+      $("btn-demo").addEventListener("click", () => {
+        state.demo = true;
+        state.data = makeDemoData();
+        render();
+        toast("Demo Mode active — all controls work locally", "ok");
+      });
+
+      $("btn-exit-demo").addEventListener("click", () => {
+        state.demo = false;
+        state.data = null;
+        $("app-section").classList.add("hidden");
+        $("auth-section").classList.remove("hidden");
+      });
+
+      $("btn-signout").addEventListener("click", () => {
+        sessionStorage.removeItem("ih_lic");
+        sessionStorage.removeItem("ih_own");
+        state.demo = false;
+        state.licenseKey = "";
+        state.ownerToken = "";
+        state.data = null;
+        $("in-license").value = "";
+        $("in-owner").value = "";
+        $("app-section").classList.add("hidden");
+        $("auth-section").classList.remove("hidden");
+        toast("Signed out and cleared session keys", "ok");
+      });
+
+      $("btn-unlock-inline").addEventListener("click", async () => {
+        const tok = prompt("Enter your IHO-... Owner Unlock Token:");
+        if (!tok || !tok.trim()) return;
+        state.ownerToken = tok.trim();
+        sessionStorage.setItem("ih_own", state.ownerToken);
+        try {
+          await loadOverview();
+          toast(state.data?.owner_unlocked ? "Owner controls unlocked!" : "Owner token did not match this license.", state.data?.owner_unlocked ? "ok" : "err");
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      });
+
+      $("btn-refresh").addEventListener("click", async () => {
+        try { await loadOverview(); toast("Dashboard refreshed", "ok"); } catch (e) { toast(e.message, "err"); }
+      });
+
+      $("btn-panic").addEventListener("click", () => runKillswitch("panic"));
+      $("btn-resume").addEventListener("click", () => runKillswitch("resume"));
+
+      document.addEventListener("click", async (e) => {
+        const tabBtn = e.target.closest(".tab");
+        if (tabBtn) {
+          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          tabBtn.classList.add("active");
+          $(tabBtn.dataset.tab).classList.add("active");
+          return;
+        }
+        const ksBtn = e.target.closest("[data-ks-action]");
+        if (ksBtn) {
+          await runKillswitch(ksBtn.dataset.ksAction, ksBtn.dataset.ksTarget);
+          return;
+        }
+        const revBtn = e.target.closest("[data-revoke-key]");
+        if (revBtn) {
+          const id = revBtn.dataset.revokeKey;
+          if (!confirm(`Revoke scoped agent sub-key ${id}? That machine will lose access immediately.`)) return;
+          if (state.demo) {
+            const k = state.data.subkeys.find((x) => x.subkey_id === id);
+            if (k) k.status = "revoked";
+            state.data.audit_logs.unshift({ ts_utc: new Date().toISOString(), type: "key_revoked", actor: "owner:demo", host_id: k?.host_id || null, target: id, detail: `Revoked ${k?.label}` });
+            render();
+            toast(`Demo: revoked ${id}`, "ok");
+            return;
+          }
+          const res = await api(`/api/v1/keys/manage?subkey_id=${encodeURIComponent(id)}`, { method: "DELETE" });
+          if (!res.ok) { toast(res.data?.error || "Revoke failed", "err"); return; }
+          toast(`Revoked sub-key ${id}`, "ok");
+          await loadOverview();
+        }
+      });
+
+      $("audit-filter").addEventListener("change", renderAudit);
+
+      $("create-key-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const label = $("new-key-label").value.trim();
+        const hostId = $("new-key-host").value.trim() || null;
+        if (!label) return;
+        if (state.demo) {
+          const fake = "IHA-DEMO-7A2F-91C0-44B8-E112-8801-33FA-9012";
+          state.data.subkeys.unshift({ subkey_id: "sk_demo_" + Date.now().toString(36), label, host_id: hostId, prefix: "IHA-DEMO-7A...9012", status: "active", created_utc: new Date().toISOString() });
+          $("minted-key-box").textContent = `NEW DEMO AGENT KEY (shown once):\n${fake}`;
+          $("minted-key-box").classList.remove("hidden");
+          $("new-key-label").value = "";
+          $("new-key-host").value = "";
+          render();
+          toast("Demo: issued scoped agent sub-key", "ok");
+          return;
+        }
+        const res = await api("/api/v1/keys/manage", { method: "POST", body: { label, host_id: hostId } });
+        if (!res.ok) { toast(res.data?.error || "Key creation failed", "err"); return; }
+        $("minted-key-box").textContent = `COPY NOW — SHOWN ONCE ONLY (${res.data.label}):\n${res.data.agent_key}\n\nexport INTEGRITY_LICENSE_KEY="${res.data.agent_key}"`;
+        $("minted-key-box").classList.remove("hidden");
+        $("new-key-label").value = "";
+        $("new-key-host").value = "";
+        toast("Issued scoped agent sub-key!", "ok");
+        await loadOverview();
+      });
+
+      $("alerts-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const events = [];
+        if ($("ev-panic").checked) events.push("panic");
+        if ($("ev-resume").checked) events.push("resume");
+        if ($("ev-block").checked) events.push("block");
+        const body = { events };
+        const tgTok = $("al-tg-token").value.trim();
+        const tgChat = $("al-tg-chat").value.trim();
+        const slack = $("al-slack-url").value.trim();
+        if (tgTok) body.telegram_bot_token = tgTok;
+        if (tgChat) body.telegram_chat_id = tgChat;
+        if (slack) body.slack_webhook_url = slack;
+
+        if (state.demo) {
+          state.data.alerts.events = events;
+          if (tgChat) { state.data.alerts.telegram_configured = true; state.data.alerts.telegram_chat_id = tgChat; }
+          if (slack) { state.data.alerts.slack_configured = true; state.data.alerts.slack_host = "hooks.slack.com"; }
+          render();
+          toast("Demo: alert settings saved", "ok");
+          return;
+        }
+        const res = await api("/api/v1/alerts/config", { method: "POST", body });
+        if (!res.ok) { toast(res.data?.error || "Failed to save alerts", "err"); return; }
+        $("al-tg-token").value = "";
+        $("al-slack-url").value = "";
+        toast("Alert webhook settings saved!", "ok");
+        await loadOverview();
+      });
+
+      $("btn-test-alert").addEventListener("click", async () => {
+        if (state.demo) { toast("Demo: test alert simulated (Telegram: sent, Slack: sent)", "ok"); return; }
+        const res = await api("/api/v1/alerts/config", { method: "POST", body: { action: "test" } });
+        if (!res.ok) { toast(res.data?.error || "Test alert failed", "err"); return; }
+        const r = res.data.test_result || {};
+        toast(`Test alert dispatched — Telegram: ${r.telegram || "skipped"}, Slack: ${r.slack || "skipped"}`, "ok");
+      });
+
+      // Restore session if present or open demo via ?demo=1
+      const params = new URLSearchParams(location.search);
+      const savedLic = sessionStorage.getItem("ih_lic");
+      if (params.get("demo") === "1") {
+        $("btn-demo").click();
+      } else if (savedLic) {
+        state.licenseKey = savedLic;
+        state.ownerToken = sessionStorage.getItem("ih_own") || "";
+        loadOverview().catch(() => {
+          sessionStorage.removeItem("ih_lic");
+          sessionStorage.removeItem("ih_own");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

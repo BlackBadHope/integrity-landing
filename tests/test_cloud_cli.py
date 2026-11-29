@@ -209,6 +209,54 @@ class TestIntegrityCloudCLI(unittest.TestCase):
                 rc = cli.main(["--license-key", sample_key, *cmd_args])
             self.assertEqual(rc, 2)
 
+    def test_heartbeat_and_audit_block_commands(self) -> None:
+        sent: list[tuple[str, dict[str, object]]] = []
+
+        def fake_urlopen(req: object, timeout: int = 15) -> _FakeResponse:
+            sent.append((getattr(req, "full_url", ""), json.loads(req.data.decode("utf-8"))))  # type: ignore[attr-defined]
+            return _FakeResponse(200, {"ok": True})
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen), mock.patch(
+            "sys.stdout", new_callable=io.StringIO
+        ):
+            rc1 = cli.main(
+                [
+                    "--base-url",
+                    "https://example.test",
+                    "--license-key",
+                    "IHA-TEST-KEY",
+                    "heartbeat",
+                    "--host-id",
+                    "ops-node-1",
+                    "--agents",
+                    "claude,codex,antigravity",
+                ]
+            )
+            rc2 = cli.main(
+                [
+                    "--base-url",
+                    "https://example.test",
+                    "--license-key",
+                    "IHA-TEST-KEY",
+                    "audit-block",
+                    "--host-id",
+                    "ops-node-1",
+                    "--actor",
+                    "claude",
+                    "--action",
+                    "deploy",
+                    "--reason",
+                    "master panic active",
+                ]
+            )
+        self.assertEqual(rc1, 0)
+        self.assertEqual(rc2, 0)
+        self.assertEqual(sent[0][0], "https://example.test/api/v1/hosts/heartbeat")
+        self.assertEqual(sent[0][1]["event_type"], "heartbeat")
+        self.assertEqual(sent[0][1]["agents"], ["claude", "codex", "antigravity"])
+        self.assertEqual(sent[1][1]["event_type"], "block")
+        self.assertEqual(sent[1][1]["action"], "deploy")
+
 
 if __name__ == "__main__":
     unittest.main()

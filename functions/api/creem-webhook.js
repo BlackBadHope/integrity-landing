@@ -2,21 +2,14 @@
  * Cloudflare Pages Function: POST /api/creem-webhook
  * Official Creem.io webhook verification (HMAC-SHA256 hex in `creem-signature`
  * over raw unparsed request body) using native Web Crypto API (zero deps).
- *
- * Required Cloudflare Pages Secrets:
- *   - CREEM_WEBHOOK_SECRET  (from Creem Dashboard -> Developers -> Webhooks)
- * Optional Bindings:
- *   - LICENSES_KV           (KV Namespace — stores active customer licenses)
- *   - TELEGRAM_BOT_TOKEN    (Encrypted secret — notifies owner on paid order)
- *   - TELEGRAM_CHAT_ID      (Encrypted secret — owner's Telegram chat id)
  */
 
 import {
+  generatePrefixedKey,
   hmacSha256Hex,
   jsonResponse,
   sha256Hex,
   timingSafeEqualStr,
-  toHex,
 } from "../_lib/control_plane.js";
 
 async function verifyCreemSignature(rawBody, headerSig, secret) {
@@ -24,12 +17,6 @@ async function verifyCreemSignature(rawBody, headerSig, secret) {
   const computed = await hmacSha256Hex(rawBody, secret);
   if (!computed) return false;
   return timingSafeEqualStr(computed, headerSig.trim().toLowerCase());
-}
-
-function generateLicenseKey() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return "IH-" + toHex(bytes).toUpperCase().match(/.{1,4}/g).join("-");
 }
 
 export async function onRequestPost(context) {
@@ -76,14 +63,20 @@ export async function onRequestPost(context) {
     } else if (existing?.license_key && existing.status === "active") {
       licenseKey = String(existing.license_key).trim();
     } else {
-      licenseKey = generateLicenseKey();
+      licenseKey = generatePrefixedKey("IH");
     }
+
+    const ownerToken =
+      existing?.owner_token && existing.status === "active"
+        ? String(existing.owner_token).trim()
+        : generatePrefixedKey("IHO");
 
     if (env?.LICENSES_KV) {
       const keyHash = await sha256Hex(licenseKey);
-      const record = {
-        license_key: licenseKey,
+      const ownerTokenHash = await sha256Hex(ownerToken);
+      const baseRecord = {
         key_hash: keyHash,
+        owner_token_hash: ownerTokenHash,
         status: "active",
         event_type: eventType,
         order_id: orderId,
@@ -92,8 +85,16 @@ export async function onRequestPost(context) {
         email: customerEmail,
         updated_utc: new Date().toISOString(),
       };
-      await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(record));
-      await env.LICENSES_KV.put(`key:${keyHash}`, JSON.stringify(record));
+      // `lic:<orderId>` stores plaintext license_key + owner_token for verified /api/v1/license/claim
+      await env.LICENSES_KV.put(
+        `lic:${orderId}`,
+        JSON.stringify({ ...baseRecord, license_key: licenseKey, owner_token: ownerToken })
+      );
+      // `key:<keyHash>` stores hashed owner_token_hash only (never plaintext owner_token)
+      await env.LICENSES_KV.put(
+        `key:${keyHash}`,
+        JSON.stringify({ ...baseRecord, license_key: licenseKey })
+      );
     }
   } else if (eventType === "subscription.canceled" || eventType === "refund.created") {
     if (env?.LICENSES_KV) {
@@ -104,13 +105,15 @@ export async function onRequestPost(context) {
         existing.updated_utc = new Date().toISOString();
         await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(existing));
         if (existing.key_hash) {
-          await env.LICENSES_KV.put(`key:${existing.key_hash}`, JSON.stringify(existing));
+          const safeKeyRec = { ...existing };
+          delete safeKeyRec.owner_token;
+          await env.LICENSES_KV.put(`key:${existing.key_hash}`, JSON.stringify(safeKeyRec));
         }
       }
     }
   }
 
-  // Notify owner in Telegram
+  // Notify platform owner in Telegram (metadata only; never leak owner_token)
   if (env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID) {
     const lines = [
       `CREEM PAYMENT EVENT: ${eventType}`,
@@ -118,7 +121,6 @@ export async function onRequestPost(context) {
       `Product: ${productId}`,
       `Customer: ${customerEmail}`,
     ];
-    if (licenseKey) lines.push(`Issued Key: ${licenseKey}`);
     try {
       await fetch(
         `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,

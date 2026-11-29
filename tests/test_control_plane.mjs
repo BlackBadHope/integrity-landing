@@ -3,7 +3,18 @@ import test from "node:test";
 
 import { hmacSha256Hex } from "../functions/_lib/control_plane.js";
 import { onRequestPost as creemWebhook } from "../functions/api/creem-webhook.js";
+import {
+  onRequestGet as alertsGet,
+  onRequestPost as alertsPost,
+} from "../functions/api/v1/alerts/config.js";
+import { onRequestGet as dashboardOverview } from "../functions/api/v1/dashboard/overview.js";
 import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
+import { onRequestPost as hostHeartbeat } from "../functions/api/v1/hosts/heartbeat.js";
+import {
+  onRequestDelete as keysDelete,
+  onRequestGet as keysGet,
+  onRequestPost as keysPost,
+} from "../functions/api/v1/keys/manage.js";
 import {
   onRequestGet as ksGet,
   onRequestPost as ksPost,
@@ -366,4 +377,228 @@ test("Central Fleet Killswitch is tighten-only for agent tokens and owner-only f
   });
   assert.equal(gRes.status, 200);
   assert.equal((await gRes.json()).state.version, 4);
+});
+
+test("Cloud Dashboard v1.2: per-tenant IHO owner token, scoped IHA team keys, host limits, Telegram/Slack alerts & overview", async () => {
+  const alertCalls = [];
+  const env = {
+    ...makeEnv(),
+    __fetch: async (url, init) => {
+      alertCalls.push({ url: String(url), body: JSON.parse(init.body) });
+      return { ok: true, status: 200 };
+    },
+  };
+
+  // 1. Issue Pro license (3 hosts max) via Creem webhook & claim IH-... + IHO-...
+  const masterKey = await issueActiveLicense(env, "ord_dash_1", "lead@acme.dev", {
+    product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+    plan: "Pro Solo",
+  });
+  const claimRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_dash_1", email: "lead@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(claimRes.status, 200);
+  const claim = await claimRes.json();
+  assert.equal(claim.license_key, masterKey);
+  assert.ok(claim.owner_token && claim.owner_token.startsWith("IHO-"));
+  assert.equal(claim.limits.max_hosts, 3);
+  const ownerToken = claim.owner_token;
+
+  // 2. Configure Telegram + Slack alerts (SSRF localhost rejected, valid HTTPS accepted)
+  const ssrfRes = await alertsPost({
+    request: new Request("https://example.pages.dev/api/v1/alerts/config", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ slack_webhook_url: "https://127.0.0.1/hook" }),
+    }),
+    env,
+  });
+  assert.equal(ssrfRes.status, 400);
+
+  const alSave = await alertsPost({
+    request: new Request("https://example.pages.dev/api/v1/alerts/config", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        telegram_bot_token: "123456789:AAH_test_bot_token_1234567890",
+        telegram_chat_id: "-100123456789",
+        slack_webhook_url: "https://hooks.slack.com/services/T00/B00/XXXX",
+        events: ["panic", "resume", "block"],
+      }),
+    }),
+    env,
+  });
+  assert.equal(alSave.status, 200);
+  const alGet = await alertsGet({
+    request: new Request("https://example.pages.dev/api/v1/alerts/config", {
+      headers: { authorization: `Bearer ${masterKey}` },
+    }),
+    env,
+  });
+  const alData = await alGet.json();
+  assert.equal(alData.alerts.telegram_configured, true);
+  assert.equal(alData.alerts.slack_configured, true);
+  assert.equal(alData.alerts.slack_host, "hooks.slack.com");
+  assert.equal(JSON.stringify(alData).includes("AAH_test_bot_token"), false);
+  assert.equal(JSON.stringify(alData).includes("/services/T00/"), false);
+
+  // 3. Issue scoped agent sub-key IHA-... (denied without owner token, allowed with IHO-...)
+  const noOwnKey = await keysPost({
+    request: new Request("https://example.pages.dev/api/v1/keys/manage", {
+      method: "POST",
+      headers: { authorization: `Bearer ${masterKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ label: "ci-01", host_id: "ci-01" }),
+    }),
+    env,
+  });
+  assert.equal(noOwnKey.status, 403);
+
+  const mkKey = await keysPost({
+    request: new Request("https://example.pages.dev/api/v1/keys/manage", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ label: "ci-01", host_id: "ci-01" }),
+    }),
+    env,
+  });
+  assert.equal(mkKey.status, 201);
+  const subkeyInfo = await mkKey.json();
+  assert.ok(subkeyInfo.agent_key.startsWith("IHA-"));
+  const agentKey = subkeyInfo.agent_key;
+
+  // 4. Scoped agent sub-key can send heartbeat, report block (fires alerts!), and panic,
+  //    but CANNOT resume even if it somehow tries with tenant owner token!
+  const hb1 = await hostHeartbeat({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        host_id: "ci-01",
+        event_type: "block",
+        os: "Ubuntu 24.04",
+        agents: ["claude"],
+        actor: "claude",
+        action: "deploy",
+        reason: "Blocked prod deploy",
+      }),
+    }),
+    env,
+  });
+  assert.equal(hb1.status, 200);
+  assert.equal(alertCalls.length, 2); // Telegram + Slack for block!
+
+  // Pro plan 3-host cap: register 2nd and 3rd host -> OK; 4th distinct host -> 403
+  for (const h of ["dev-02", "dev-03"]) {
+    const r = await hostHeartbeat({
+      request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+        method: "POST",
+        headers: { authorization: `Bearer ${masterKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ host_id: h, os: "Windows 11", agents: ["antigravity"] }),
+      }),
+      env,
+    });
+    assert.equal(r.status, 200);
+  }
+  const hb4 = await hostHeartbeat({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+      method: "POST",
+      headers: { authorization: `Bearer ${masterKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ host_id: "extra-04", os: "macOS", agents: ["codex"] }),
+    }),
+    env,
+  });
+  assert.equal(hb4.status, 403);
+
+  // Agent triggers panic -> 200 + fires Telegram & Slack alerts
+  const pRes = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "panic", reason: "runaway loop" }),
+    }),
+    env,
+  });
+  assert.equal(pRes.status, 200);
+  assert.equal(alertCalls.length, 4);
+
+  // Scoped agent sub-key CANNOT resume even with tenant IHO-... token -> 403!
+  const agentResume = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${agentKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ action: "resume" }),
+    }),
+    env,
+  });
+  assert.equal(agentResume.status, 403);
+
+  // Master license + tenant IHO-... owner token CAN resume -> 200 + fires alerts!
+  const ownerResume = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ action: "resume", reason: "Verified safe by Team Lead" }),
+    }),
+    env,
+  });
+  assert.equal(ownerResume.status, 200);
+  assert.equal(alertCalls.length, 6);
+
+  // 5. Dashboard overview returns full aggregated snapshot with zero secret leaks
+  const ovRes = await dashboardOverview({
+    request: new Request("https://example.pages.dev/api/v1/dashboard/overview", {
+      headers: { authorization: `Bearer ${masterKey}`, "x-owner-admin-token": ownerToken },
+    }),
+    env,
+  });
+  assert.equal(ovRes.status, 200);
+  const ov = await ovRes.json();
+  assert.equal(ov.owner_unlocked, true);
+  assert.equal(ov.hosts.length, 3);
+  assert.equal(ov.subkeys.length, 1);
+  assert.ok(ov.audit_logs.length >= 4);
+  assert.equal(JSON.stringify(ov).includes("AAH_test_bot_token"), false);
+
+  // 6. Revoke scoped agent sub-key -> immediately rejected on next request (403)
+  const delRes = await keysDelete({
+    request: new Request(`https://example.pages.dev/api/v1/keys/manage?subkey_id=${subkeyInfo.subkey_id}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${masterKey}`, "x-owner-admin-token": ownerToken },
+    }),
+    env,
+  });
+  assert.equal(delRes.status, 200);
+
+  const revokedAgentTry = await keysGet({
+    request: new Request("https://example.pages.dev/api/v1/keys/manage", {
+      headers: { authorization: `Bearer ${agentKey}` },
+    }),
+    env,
+  });
+  assert.equal(revokedAgentTry.status, 403);
 });

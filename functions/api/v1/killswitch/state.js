@@ -3,24 +3,26 @@
  * Central Fleet Killswitch API (Tighten-Only for Agents, Owner-Only Restore).
  *
  * Security invariant:
- *   - Any licensed machine/agent (Authorization: Bearer <license_key>) can read state
- *     or TIGHTEN access (`panic`, `off`, `scope-off`).
- *   - Restoring access (`resume`, `on`, `scope-on`) REQUIRES `X-Owner-Admin-Token`
- *     matched timing-safely against `OWNER_ADMIN_SECRET`. A compromised agent key
- *     can NEVER un-trip the central fleet killswitch.
+ *   - Any active license or scoped agent sub-key can read state or TIGHTEN (`panic`, `off`, `scope-off`).
+ *   - Restoring access (`resume`, `on`, `scope-on`) REQUIRES a valid `X-Owner-Admin-Token`
+ *     matching the tenant's `IHO-...` unlock token (when authenticated with primary license key)
+ *     or platform `OWNER_ADMIN_SECRET`. Scoped `IHA-...` agent sub-keys can NEVER restore.
+ *   - Every change writes an immutable audit log entry and dispatches tenant Telegram/Slack alerts.
  */
 
 import {
+  appendAuditEvent,
   authenticateLicense,
   jsonResponse,
-  verifyOwnerAdminToken,
+  sendTenantAlert,
+  verifyTenantOwnerToken,
 } from "../../../_lib/control_plane.js";
 
 const TIGHTEN_ACTIONS = new Set(["panic", "off", "scope-off"]);
 const RESTORE_ACTIONS = new Set(["resume", "on", "scope-on"]);
 const SAFE_NAME_RE = /^[a-z0-9_-]{1,32}$/;
 
-function defaultState() {
+export function defaultKillswitchState() {
   return {
     schema: "integrity-fleet-killswitch/v1",
     version: 0,
@@ -45,7 +47,7 @@ export async function onRequestGet(context) {
   return jsonResponse({
     ok: true,
     tenant_id: auth.tenantId,
-    state: stored || defaultState(),
+    state: stored || defaultKillswitchState(),
   });
 }
 
@@ -67,7 +69,8 @@ export async function onRequestPost(context) {
   const action = String(body?.action || "").trim().toLowerCase();
   const target = String(body?.target || "").trim().toLowerCase();
   const reason = String(body?.reason || "").trim().slice(0, 240);
-  const actor = String(body?.actor || "licensed-client").trim().slice(0, 64);
+  const actor = String(body?.actor || auth.subkeyLabel || "licensed-client").trim().slice(0, 64);
+  const hostId = body?.host_id ? String(body.host_id).trim().slice(0, 64) : auth.boundHostId || null;
 
   if (!TIGHTEN_ACTIONS.has(action) && !RESTORE_ACTIONS.has(action)) {
     return jsonResponse(
@@ -76,14 +79,24 @@ export async function onRequestPost(context) {
     );
   }
 
-  if (RESTORE_ACTIONS.has(action) && !verifyOwnerAdminToken(request, env)) {
-    return jsonResponse(
-      {
-        ok: false,
-        error: `REFUSED: '${action}' restores fleet access and requires a valid X-Owner-Admin-Token.`,
-      },
-      403
-    );
+  if (RESTORE_ACTIONS.has(action)) {
+    const isOwner = await verifyTenantOwnerToken(request, env, auth);
+    if (!isOwner) {
+      await appendAuditEvent(env, auth.tenantId, {
+        type: "restore_denied",
+        actor,
+        host_id: hostId,
+        target: target || action,
+        detail: `Denied '${action}' without valid owner unlock token (role=${auth.role})`,
+      });
+      return jsonResponse(
+        {
+          ok: false,
+          error: `REFUSED: '${action}' restores fleet access and requires a valid X-Owner-Admin-Token.`,
+        },
+        403
+      );
+    }
   }
 
   if (action !== "panic" && action !== "resume" && !SAFE_NAME_RE.test(target)) {
@@ -91,7 +104,7 @@ export async function onRequestPost(context) {
   }
 
   const key = `ks:${auth.tenantId}`;
-  const state = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || defaultState();
+  const state = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || defaultKillswitchState();
   const vendors = new Set(Array.isArray(state.disabled_vendors) ? state.disabled_vendors : []);
   const scopes = new Set(Array.isArray(state.disabled_scopes) ? state.disabled_scopes : []);
 
@@ -118,5 +131,28 @@ export async function onRequestPost(context) {
   state.updated_by = RESTORE_ACTIONS.has(action) ? `owner:${actor}` : actor;
 
   await env.KILLSWITCH_KV.put(key, JSON.stringify(state));
-  return jsonResponse({ ok: true, tenant_id: auth.tenantId, state });
+
+  await appendAuditEvent(env, auth.tenantId, {
+    type: action === "off" ? "vendor_off" : action === "on" ? "vendor_on" : action,
+    actor: state.updated_by,
+    host_id: hostId,
+    target: target || null,
+    detail: reason || `Fleet killswitch ${action}${target ? ` (${target})` : ""}`,
+  });
+
+  const alertKind = action === "panic" || action === "off" || action === "scope-off" ? "panic" : "resume";
+  const alertTitle =
+    action === "panic"
+      ? "🚨 INTEGRITY HARNESS — FLEET MASTER PANIC ACTIVE"
+      : action === "resume"
+        ? "✅ INTEGRITY HARNESS — FLEET PANIC CLEARED BY OWNER"
+        : `🛡️ INTEGRITY HARNESS — KILLSWITCH ${action.toUpperCase()}${target ? ` (${target})` : ""}`;
+  const alertStatus = await sendTenantAlert(env, auth.tenantId, alertKind, alertTitle, [
+    `Actor: ${state.updated_by}`,
+    hostId ? `Host: ${hostId}` : "",
+    reason ? `Reason: ${reason}` : "",
+    `Version: v${state.version} · Master Panic: ${state.master_panic ? "ON" : "OFF"}`,
+  ]);
+
+  return jsonResponse({ ok: true, tenant_id: auth.tenantId, state, alerts: alertStatus });
 }
