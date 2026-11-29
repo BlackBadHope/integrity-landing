@@ -1,16 +1,18 @@
 /**
  * Cloudflare Pages Function: GET /api/v1/dashboard/overview
  * Aggregated read-only Control Plane snapshot for the Cloud Fleet Dashboard (/dashboard.html).
- * Never exposes secret tokens (alert bot tokens / webhook URLs are masked).
+ * Never exposes secret tokens, raw email addresses, or raw Creem order IDs.
  */
 
 import {
   authenticateLicense,
   jsonResponse,
+  maskEmail,
+  maskOrderRef,
   validateWebhookUrl,
   verifyTenantOwnerToken,
 } from "../../../_lib/control_plane.js";
-import { defaultKillswitchState } from "../killswitch/state.js";
+import { readEffectiveKillswitchState } from "../killswitch/state.js";
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -20,8 +22,8 @@ export async function onRequestGet(context) {
   const tenantId = auth.tenantId;
   const ownerUnlocked = await verifyTenantOwnerToken(request, env, auth);
 
-  const [ksRaw, hostsRaw, auditRaw, witnessRaw, subkeysRaw, alertsRaw] = await Promise.all([
-    env.KILLSWITCH_KV ? env.KILLSWITCH_KV.get(`ks:${tenantId}`, { type: "json" }) : null,
+  const [ksState, hostsRaw, auditRaw, witnessRaw, subkeysRaw, alertsRaw] = await Promise.all([
+    readEffectiveKillswitchState(env, tenantId),
     env.KILLSWITCH_KV ? env.KILLSWITCH_KV.get(`hosts:${tenantId}`, { type: "json" }) : null,
     env.KILLSWITCH_KV ? env.KILLSWITCH_KV.get(`audit:${tenantId}`, { type: "json" }) : null,
     env.WITNESS_KV ? env.WITNESS_KV.get(`recent:${tenantId}`, { type: "json" }) : null,
@@ -38,20 +40,24 @@ export async function onRequestGet(context) {
   const alertsCfg = alertsRaw && typeof alertsRaw === "object" ? alertsRaw : {};
   const slackCheck = validateWebhookUrl(alertsCfg.slack_webhook_url || "");
 
+  const licenseInfo = {
+    plan: auth.license.plan || auth.limits.label,
+    product_id: auth.license.product_id || "unknown",
+    email: maskEmail(auth.license.email),
+    status: auth.license.status,
+    limits: auth.limits,
+  };
+  if (auth.role === "license") {
+    licenseInfo.order_ref = maskOrderRef(auth.license.order_id);
+  }
+
   return jsonResponse({
     ok: true,
     tenant_id: tenantId,
     role: auth.role,
     owner_unlocked: ownerUnlocked,
-    license: {
-      plan: auth.license.plan || auth.limits.label,
-      product_id: auth.license.product_id || "unknown",
-      email: auth.license.email || "unknown",
-      status: auth.license.status,
-      order_id: auth.license.order_id || "unknown",
-      limits: auth.limits,
-    },
-    killswitch: ksRaw || defaultKillswitchState(),
+    license: licenseInfo,
+    killswitch: ksState,
     hosts,
     recent_witness: Array.isArray(witnessRaw) ? witnessRaw : [],
     audit_logs: Array.isArray(auditRaw) ? auditRaw : [],

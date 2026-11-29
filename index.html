@@ -854,19 +854,19 @@
         </div>
 
         <div class="arch-bridge">
-          <div class="arch-arrow">Outbound mTLS --&gt;</div>
-          <span>Zero inbound ports.<br/>Hashes &amp; policy only.</span>
+          <div class="arch-arrow">HTTPS Bearer + HMAC --&gt;</div>
+          <span>Zero inbound ports.<br/>Hashes &amp; policy only (&le;16 KB).</span>
         </div>
 
         <div class="arch-box cloud">
-          <span class="arch-badge">CLOUD CONTROL PLANE · SAAS / BYOC</span>
+          <span class="arch-badge">CLOUD CONTROL PLANE · HTTPS API + DASHBOARD</span>
           <h3>Integrity Control Plane</h3>
-          <p>Central governance, tamper-evident witness, and zero-touch team onboarding.</p>
+          <p>Central fleet killswitch, tamper-evident HMAC-SHA256 witness, and scoped team access.</p>
           <ul class="check-list">
-            <li><span class="mark">+</span><span><strong>Cloud Witness (SHA-256 Pin-Chain):</strong> External cryptographic notary — a compromised local agent cannot rewrite history.</span></li>
-            <li><span class="mark">+</span><span><strong>Central Killswitch &amp; Fleet Policy:</strong> One web STOP button and drift-checked <code>AGENTS.md</code> + hooks across 5–500 machines.</span></li>
-            <li><span class="mark">+</span><span><strong>Cross-Vendor Team Memory:</strong> Sync sanitized decisions across Claude, Codex, Cursor &amp; Antigravity.</span></li>
-            <li><span class="mark">+</span><span><strong>Autonomous Arbiter-Integrator:</strong> Agent-to-agent setup wizard — zero sales calls or manual consulting.</span></li>
+            <li><span class="mark">+</span><span><strong>Cloud Witness (HMAC-SHA256 Pin-Chain):</strong> External cryptographic notary at <code>integrity.subnet.zp.ua</code> — a compromised local agent cannot rewrite history.</span></li>
+            <li><span class="mark">+</span><span><strong>Cloud Fleet Web Dashboard &amp; Big Red PANIC:</strong> Halt your entire fleet in 1 click, toggle individual vendors/scopes, and monitor Connected Hosts heartbeats.</span></li>
+            <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys (<code>IHA-</code>):</strong> Issue host-bound agent keys that can tighten or notarize, never resume — revoke in 1 click.</span></li>
+            <li><span class="mark">+</span><span><strong>Telegram/Slack Alerts &amp; Audit Export:</strong> Real-time Panic, Resume, and Block notifications plus JSON/CSV audit &amp; witness export.</span></li>
           </ul>
         </div>
       </div>
@@ -896,9 +896,9 @@
           <p>Atomic single-flight locks, digest-bound PASS caching, and zero-LLM swarm heartbeat sensors cut redundant agent loops and cache burn by 30–50%.</p>
         </div>
         <div class="card">
-          <div class="card-code">03 // AGENT-TO-AGENT ONBOARDING</div>
-          <h3>Self-Serve Setup in 10 Minutes</h3>
-          <p>Pay once, paste your token, and let our deterministic Arbiter-Integrator inspect your repo, compile cross-host hooks, and verify tests offline.</p>
+          <div class="card-code">03 // CLOUD FLEET DASHBOARD &amp; ALERTS</div>
+          <h3>Self-Serve Fleet Control in 60 Seconds</h3>
+          <p>Subscribe via Creem.io, claim your <code>IH-</code> license &amp; one-time <code>IHO-</code> owner token, and manage Big Red PANIC, host-bound <code>IHA-</code> sub-keys, and Telegram/Slack alerts right in your browser.</p>
         </div>
       </div>
     </div>
@@ -909,9 +909,9 @@
     <div class="container">
       <div class="section-head">
         <div class="section-tag">Immediate Budget Math</div>
-        <h2>Flat $99/mo team pricing that pays for itself in week one.</h2>
+        <h2>Flat $49/mo team pricing that pays for itself in week one.</h2>
         <p class="section-desc">
-          No surprise per-trace overages. Estimate what cutting redundant agent test loops and cache thrashing saves your team.
+          Up to 15 hosts at $49/mo flat — zero per-seat or per-trace overage traps. Estimate what cutting redundant agent test loops and cache thrashing saves your team.
         </p>
       </div>
 
@@ -946,9 +946,9 @@
             <div class="metric-num" id="out-saved">$336/mo</div>
           </div>
           <div class="metric-box highlight">
-            <div class="metric-label">Net monthly savings after Integrity Team ($99/mo flat)</div>
-            <div class="metric-num" id="out-net">+$237 / mo</div>
-            <div class="metric-note" id="out-note">Plus SOC 2 audit trail, OS killswitch, and cross-host policy sync.</div>
+            <div class="metric-label" id="out-net-label">Net monthly savings after Integrity Team ($49/mo flat)</div>
+            <div class="metric-num" id="out-net">+$287 / mo</div>
+            <div class="metric-note" id="out-note">Plus Cloud Fleet Dashboard, Big Red PANIC, HMAC-SHA256 Witness, and JSON/CSV audit export.</div>
           </div>
         </div>
       </div>
@@ -1160,18 +1160,18 @@
         </div>
 
         <div class="plan">
-          <div class="plan-tag">Unlimited Hosts / SLA</div>
+          <div class="plan-tag">Unlimited Hosts</div>
           <h3>Enterprise Control Plane</h3>
           <div class="price-row">
             <span class="price">$149</span>
             <span class="price-per">/ month</span>
           </div>
-          <p class="plan-desc">Unlimited hosts, dedicated Cloud Witness &amp; Killswitch SLA, and All-Access skill licenses.</p>
+          <p class="plan-desc">Unlimited hosts &amp; scoped agent sub-keys for larger engineering teams with priority support.</p>
           <ul>
+            <li>Everything in Team Control Plane</li>
             <li>Unlimited Windows (pwsh 7), Linux &amp; macOS hosts</li>
-            <li>Dedicated Cloud Witness &amp; Killswitch SLA</li>
-            <li>Custom compliance retention &amp; SIEM export</li>
-            <li>All-Access governance skill pack licenses included</li>
+            <li>Unlimited scoped <code>IHA-</code> agent sub-keys &amp; 1-click revocation</li>
+            <li>JSON &amp; CSV Audit Timeline + HMAC-SHA256 Witness export</li>
           </ul>
           <button class="btn btn-secondary" data-checkout="org">Start Enterprise ($149/mo)</button>
         </div>
@@ -1226,7 +1226,7 @@
           Have an <code>IH-…</code> license key? Download our 1-file Python stdlib client (<a href="/clients/integrity_cloud_cli.py" style="color: var(--accent);">clients/integrity_cloud_cli.py</a>) — hashes stay local, source code is never uploaded:
         </p>
         <div class="code-box">
-          <code>curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
+          <code>curl -fsSL -A "integrity-harness-cli/1.2" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
           Also available as <strong>6 Live 1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
@@ -1237,10 +1237,10 @@
       </div>
 
       <div class="form-card" id="waitlist">
-        <div class="section-tag">Cloud Control Plane · Early Access</div>
-        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Reserve Early Access ($49/mo Team Lock-In)</h3>
+        <div class="section-tag">Cloud Control Plane · Updates &amp; Enterprise</div>
+        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Get Release Notes or Enterprise Onboarding</h3>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
-          Drop your email. No spam, no sales calls — we send one invite when your Control Plane slot opens (or instant checkout link once live).
+          Pro, Team, and Enterprise checkouts are live right now via Creem.io above. Drop your email here for release updates or custom Enterprise invoicing — no spam, no sales calls.
         </p>
 
         <form id="waitlist-form">
@@ -1254,10 +1254,9 @@
           <div class="field">
             <label for="wl-plan">Target Plan</label>
             <select id="wl-plan" name="plan">
-              <option value="team-49">Team Early Access ($49/mo flat — locked 50% off)</option>
-              <option value="pro-19">Pro Solo ($19/mo — up to 5 machines)</option>
-              <option value="org-149">Enterprise Control Plane ($149/mo — unlimited hosts + SLA)</option>
-              <option value="free-cli">Notify me when Free Killswitch CLI ships</option>
+              <option value="team-49">Team Control Plane ($49/mo flat — up to 15 hosts)</option>
+              <option value="pro-19">Pro Solo ($19/mo — up to 3 hosts)</option>
+              <option value="org-149">Enterprise Control Plane ($149/mo — unlimited hosts)</option>
             </select>
           </div>
 
@@ -1276,13 +1275,13 @@
             <select id="wl-pain" name="pain">
               <option value="quota-burn">Burning weekly quotas / redundant agent loops</option>
               <option value="killswitch-safety">Rogue prod/repo writes — need hard killswitch</option>
-              <option value="audit-soc2">Audit trail &amp; cryptographic proof (SOC 2 / EU AI Act)</option>
-              <option value="fleet-drift">Multi-machine AGENTS.md / hooks drift across team</option>
+              <option value="audit-witness">Tamper-evident audit trail &amp; HMAC-SHA256 Cloud Witness</option>
+              <option value="fleet-control">Multi-machine fleet killswitch &amp; scoped team sub-keys</option>
             </select>
           </div>
 
           <button class="btn btn-green" type="submit" style="width: 100%;" id="wl-submit">
-            Request Early Access Slot
+            Subscribe for Updates / Enterprise Info
           </button>
           <div class="form-msg" id="wl-msg" role="status" aria-live="polite"></div>
           <p style="font-size: 12.5px; color: var(--text-dim); margin-top: 10px;">
@@ -1325,7 +1324,7 @@
           <summary>3. What is the difference between Agensi 1-click MCP Skill Packs (one-time $19–$79) and Cloud Control Plane ($19–$149/mo)?</summary>
           <div class="faq-body">
             <p><strong>Agensi MCP Skill Packs (one-time $19–$79)</strong> are standalone, local-only stdlib Python scripts and skill bundles (Evidence Gate, Swarm Consensus, Uroboros 4-Gate Audit, Cross-Host Governance Suite) that run 100% offline inside your own agent workspace with no recurring subscription.</p>
-            <p><strong>Cloud Control Plane ($19–$149/mo)</strong> adds hosted, tamper-evident <strong>SHA-256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch API</strong>, team license management, and compliance retention across machines.</p>
+            <p><strong>Cloud Control Plane ($19–$149/mo)</strong> adds hosted, tamper-evident <strong>HMAC-SHA256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch Web Dashboard</strong>, Connected Hosts heartbeats, scoped <code>IHA-</code> team sub-keys, Telegram/Slack alerts, and JSON/CSV audit export.</p>
           </div>
         </details>
 
@@ -1369,8 +1368,8 @@ python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
         <details class="faq-item">
           <summary>8. Why does curl or Python urllib get HTTP 403 on *.pages.dev?</summary>
           <div class="faq-body">
-            <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.0</code> automatically:</p>
-            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
+            <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.2</code> automatically:</p>
+            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.2" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
 python3 integrity_cloud_cli.py health</code>
           </div>
         </details>
@@ -1458,16 +1457,16 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
 <span class="t-dim"># Edit any single byte in ./src and the digest changes -> tests run automatically.</span>`
     },
     witness: {
-      title: "integrity-harness · Local Data Plane -> Cloud Witness",
-      html: `<span class="t-dim"># Scenario: Agent closes a turn after a verified config change</span>
-<span class="t-cmd">$ integrity close --registration sha256:e664...ef71 --event 13172</span>
+      title: "integrity_cloud_cli.py · Local Data Plane -> Cloud Witness",
+      html: `<span class="t-dim"># Scenario: Notarize a verified release artifact hash without uploading source code</span>
+<span class="t-cmd">$ python3 integrity_cloud_cli.py witness-notarize --host-id prod-ops-01 --agent-id claude-code --file ./deploy.yaml</span>
 
-<span class="t-key">[local]  secret_redactor: 0 tokens/keys leaked · source_code_uploaded: 0 bytes</span>
-<span class="t-key">[relay]  outbound mTLS -> witness.integrityharness.dev:443 (0 inbound ports)</span>
-<span class="t-ok">[cloud]  pin-chain notarized: receipt_id=sha256:767e...4197 (ed25519 verified)</span>
+<span class="t-key">[local]  sha256 computed locally · source_code_uploaded: 0 bytes (&le;16 KB metadata)</span>
+<span class="t-key">[relay]  HTTPS Bearer + HMAC-SHA256 -&gt; integrity.subnet.zp.ua/api/v1/witness/notarize</span>
+<span class="t-ok">[cloud]  pin-chain notarized: seq=#42 receipt_sha256=767e...4197 (hmac-sha256 signed)</span>
 
-<span class="t-ok">STATUS: CLOSED · COVERAGE_DEBT=0 · TEAM_SYNC=OK (4 peers notified)</span>
-<span class="t-dim"># Even if a rogue script wipes local SQLite, Cloud Witness proves tampering instantly.</span>`
+<span class="t-ok">STATUS: NOTARIZED · COVERAGE_DEBT=0 · DASHBOARD_FEED=UPDATED</span>
+<span class="t-dim"># Even if a rogue script wipes local logs, Cloud Witness preserves the signed chain off-host.</span>`
     }
   };
 
@@ -1494,18 +1493,24 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     const spend = Number(inSpend.value);
     const total = devs * spend;
     const saved = Math.round(total * 0.30);
-    const planCost = devs <= 1 ? 19 : (devs <= 10 ? 99 : 99 + (devs - 10) * 12);
+    const planCost = devs <= 1 ? 19 : (devs <= 15 ? 49 : 149);
+    const planLabel = devs <= 1 ? "Pro Solo ($19/mo)" : (devs <= 15 ? "Team ($49/mo flat)" : "Enterprise ($149/mo flat)");
     const net = saved - planCost;
 
     document.getElementById("val-devs").textContent = `${devs} ${devs === 1 ? "dev" : "devs"}`;
     document.getElementById("val-spend").textContent = `$${spend} / mo`;
     document.getElementById("out-current").textContent = `$${total.toLocaleString()}/mo`;
     document.getElementById("out-saved").textContent = `$${saved.toLocaleString()}/mo`;
+    document.getElementById("out-net-label").textContent = `Net monthly savings after Integrity ${planLabel}`;
     const netEl = document.getElementById("out-net");
     netEl.textContent = `${net >= 0 ? "+" : "-"}$${Math.abs(net).toLocaleString()} / mo`;
     netEl.style.color = net >= 0 ? "var(--green)" : "var(--amber)";
     document.getElementById("out-note").textContent =
-      `Compared against ${devs <= 1 ? "Pro Solo ($19/mo)" : `Team ($${planCost}/mo)`} — Early Access locks Team at $49/mo.`;
+      devs <= 1
+        ? "Compared against Pro Solo ($19/mo — up to 3 hosts, zero overage traps)."
+        : devs <= 15
+          ? "Compared against Team ($49/mo flat — up to 15 hosts, zero per-seat overage traps)."
+          : "Compared against Enterprise ($149/mo flat — unlimited hosts, zero per-seat overage traps).";
   }
   inDevs.addEventListener("input", updateROI);
   inSpend.addEventListener("input", updateROI);
@@ -1581,7 +1586,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         msg.className = "form-msg ok";
-        msg.textContent = "Slot reserved. You're on the Early Access list — watch your inbox.";
+        msg.textContent = "Subscribed! We'll reach out with release updates or Enterprise onboarding details.";
         form.reset();
       } else if (res.status === 404 || res.status === 405) {
         msg.className = "form-msg ok";

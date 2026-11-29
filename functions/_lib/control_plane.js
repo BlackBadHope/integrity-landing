@@ -6,6 +6,8 @@
 export const SERVICE_NAME = "integrity-harness-control-plane";
 export const SERVICE_VERSION = "1.2.0";
 export const MAX_WITNESS_BYTES = 16 * 1024; // Never accept source code; metadata + hashes only.
+export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_WEBHOOK_BYTES = 32 * 1024;
 export const MAX_AUDIT_ENTRIES = 100;
 export const MAX_RECENT_WITNESS = 50;
 
@@ -19,13 +21,66 @@ export function resolvePlanLimits(productId = "", plan = "") {
   const pid = String(productId || "").trim();
   if (PLAN_LIMITS_BY_PRODUCT[pid]) return { ...PLAN_LIMITS_BY_PRODUCT[pid] };
   const combined = `${pid} ${plan}`.toLowerCase();
-  if (combined.includes("enterprise") || combined.includes("149")) {
+  if (/\benterprise\b/.test(combined)) {
     return { tier: "enterprise", label: "Enterprise", max_hosts: 9999, max_subkeys: 9999 };
   }
-  if (combined.includes("team") || combined.includes("49")) {
+  if (/\bteam\b/.test(combined)) {
     return { tier: "team", label: "Team", max_hosts: 15, max_subkeys: 30 };
   }
   return { tier: "pro", label: "Pro Solo", max_hosts: 3, max_subkeys: 5 };
+}
+
+export function maskEmail(raw) {
+  const val = String(raw || "").trim().toLowerCase();
+  const at = val.indexOf("@");
+  if (at <= 0 || at === val.length - 1) return "unknown";
+  return `${val[0]}***@${val.slice(at + 1)}`;
+}
+
+export function maskOrderRef(raw) {
+  const val = String(raw || "").trim();
+  if (!val || val === "unknown") return null;
+  return `...${val.slice(-4)}`;
+}
+
+export async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
+  const rawText = await request.text();
+  const byteLen = new TextEncoder().encode(rawText).length;
+  if (byteLen > maxBytes) {
+    return { ok: false, status: 413, error: `Request payload exceeds ${maxBytes} bytes limit.` };
+  }
+  try {
+    return { ok: true, body: JSON.parse(rawText), rawText };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON payload." };
+  }
+}
+
+export function enforceBoundHost(auth, requestedHostId = "") {
+  const req = String(requestedHostId || "").trim();
+  if (auth?.role === "agent" && auth.boundHostId) {
+    if (req && req !== auth.boundHostId) {
+      return {
+        ok: false,
+        status: 403,
+        error: `REFUSED: Agent sub-key is bound to host '${auth.boundHostId}' and cannot act as '${req}'.`,
+      };
+    }
+    return { ok: true, hostId: auth.boundHostId };
+  }
+  return { ok: true, hostId: req || null };
+}
+
+export function resolveActor(auth, requestedActor = "", fallback = "licensed-client") {
+  const req = String(requestedActor || "").trim();
+  if (auth?.role === "agent") {
+    const prefix = `agent:${auth.subkeyLabel || auth.subkeyId || "subkey"}`;
+    if (!req || req === auth.subkeyLabel || req === auth.subkeyId) {
+      return prefix.slice(0, 64);
+    }
+    return `${prefix}/${req}`.slice(0, 64);
+  }
+  return (req || fallback).slice(0, 64);
 }
 
 export function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -34,6 +89,8 @@ export function jsonResponse(body, status = 200, extraHeaders = {}) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "X-Content-Type-Options": "nosniff",
       ...extraHeaders,
     },
   });
@@ -193,10 +250,14 @@ export function validateWebhookUrl(raw) {
     host.endsWith(".localhost") ||
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
+    host === "integrity.subnet.zp.ua" ||
+    host.endsWith(".integrity.subnet.zp.ua") ||
+    host === "integrity-harness.pages.dev" ||
+    host.endsWith(".integrity-harness.pages.dev") ||
     host.startsWith("[") ||
     /^(\d{1,3}\.){3}\d{1,3}$/.test(host)
   ) {
-    return { ok: false, error: "Webhook host must be a public HTTPS domain (IP/local hosts blocked)." };
+    return { ok: false, error: "Webhook host must be a public HTTPS domain (IP/local/self hosts blocked)." };
   }
   return { ok: true, url: parsed.toString(), host };
 }
@@ -239,13 +300,16 @@ export async function recordHostActivity(env, tenantId, patch, maxHosts = 9999) 
   }
 
   const prev = map[hostId] || { host_id: hostId, first_seen_utc: new Date().toISOString() };
+  const prevAgents = Array.isArray(prev.agents) ? prev.agents : [];
+  const patchAgents = Array.isArray(patch.agents)
+    ? patch.agents.map((a) => String(a).trim().slice(0, 32)).filter(Boolean)
+    : [];
+  const mergedAgents = [...new Set([...prevAgents, ...patchAgents])].slice(0, 12);
   const merged = {
     ...prev,
     host_id: hostId,
     os: patch.os ? String(patch.os).slice(0, 48) : prev.os || "unknown",
-    agents: Array.isArray(patch.agents)
-      ? patch.agents.map((a) => String(a).slice(0, 32)).slice(0, 12)
-      : prev.agents || [],
+    agents: mergedAgents,
     cli_version: patch.cli_version ? String(patch.cli_version).slice(0, 24) : prev.cli_version || null,
     witness_seq: typeof patch.witness_seq === "number" ? patch.witness_seq : prev.witness_seq || 0,
     last_event: patch.last_event ? String(patch.last_event).slice(0, 64) : prev.last_event || "heartbeat",
@@ -294,6 +358,8 @@ export async function sendTenantAlert(env, tenantId, eventKind, title, lines = [
       const resp = await fetcher(`https://api.telegram.org/bot${cfg.telegram_bot_token}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        redirect: "error",
+        signal: AbortSignal.timeout(4000),
         body: JSON.stringify({
           chat_id: cfg.telegram_chat_id,
           text,
@@ -313,6 +379,8 @@ export async function sendTenantAlert(env, tenantId, eventKind, title, lines = [
         const resp = await fetcher(check.url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          redirect: "error",
+          signal: AbortSignal.timeout(4000),
           body: JSON.stringify({ text, content: text }),
         });
         results.slack = resp && resp.ok ? "sent" : `http_${resp?.status || "err"}`;

@@ -11,6 +11,7 @@
 import {
   MAX_WITNESS_BYTES,
   authenticateLicense,
+  enforceBoundHost,
   hmacSha256Hex,
   jsonResponse,
   recordHostActivity,
@@ -34,7 +35,9 @@ export async function onRequestGet(context) {
   if (!env.WITNESS_KV) return jsonResponse({ ok: false, error: "WITNESS_KV binding is not configured." }, 503);
 
   const url = new URL(request.url);
-  const hostId = normalizeHost(url.searchParams.get("host_id") || "default-host");
+  const bound = enforceBoundHost(auth, url.searchParams.get("host_id"));
+  if (!bound.ok) return jsonResponse({ ok: false, error: bound.error }, bound.status);
+  const hostId = normalizeHost(bound.hostId || "default-host");
   if (!hostId) return jsonResponse({ ok: false, error: "Invalid host_id format." }, 400);
 
   const head = await env.WITNESS_KV.get(`chain:${auth.tenantId}:${hostId}`, { type: "json" });
@@ -53,7 +56,7 @@ export async function onRequestPost(context) {
   if (!env.WITNESS_KV) return jsonResponse({ ok: false, error: "WITNESS_KV binding is not configured." }, 503);
 
   const rawText = await request.text();
-  if (rawText.length > MAX_WITNESS_BYTES) {
+  if (new TextEncoder().encode(rawText).length > MAX_WITNESS_BYTES) {
     return jsonResponse(
       { ok: false, error: `Payload exceeds ${MAX_WITNESS_BYTES} bytes limit (hashes and metadata only).` },
       413
@@ -67,7 +70,10 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
   }
 
-  const hostId = normalizeHost(body?.host_id || auth.boundHostId);
+  const bound = enforceBoundHost(auth, body?.host_id);
+  if (!bound.ok) return jsonResponse({ ok: false, error: bound.error }, bound.status);
+
+  const hostId = normalizeHost(bound.hostId || "default-host");
   const agentId = String(body?.agent_id || "").trim();
   const turnId = String(body?.turn_id || "").trim();
   const eventSha = String(body?.event_sha256 || "").trim().toLowerCase();

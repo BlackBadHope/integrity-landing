@@ -7,13 +7,19 @@
  *   - Restoring access (`resume`, `on`, `scope-on`) REQUIRES a valid `X-Owner-Admin-Token`
  *     matching the tenant's `IHO-...` unlock token (when authenticated with primary license key)
  *     or platform `OWNER_ADMIN_SECRET`. Scoped `IHA-...` agent sub-keys can NEVER restore.
+ *   - Dedicated `ks_panic:<tenantId>` KV key prevents concurrent `off`/`scope-off` or stale
+ *     PoP reads from clobbering `master_panic: true` back to `false`.
  *   - Every change writes an immutable audit log entry and dispatches tenant Telegram/Slack alerts.
  */
 
 import {
+  MAX_BODY_BYTES,
   appendAuditEvent,
   authenticateLicense,
+  enforceBoundHost,
   jsonResponse,
+  readJsonBody,
+  resolveActor,
   sendTenantAlert,
   verifyTenantOwnerToken,
 } from "../../../_lib/control_plane.js";
@@ -35,6 +41,28 @@ export function defaultKillswitchState() {
   };
 }
 
+export async function readEffectiveKillswitchState(env, tenantId) {
+  if (!env?.KILLSWITCH_KV || !tenantId) return defaultKillswitchState();
+  const [stored, panicRec] = await Promise.all([
+    env.KILLSWITCH_KV.get(`ks:${tenantId}`, { type: "json" }),
+    env.KILLSWITCH_KV.get(`ks_panic:${tenantId}`, { type: "json" }),
+  ]);
+  const state =
+    stored && typeof stored === "object"
+      ? { ...defaultKillswitchState(), ...stored }
+      : defaultKillswitchState();
+  const panicActive = Boolean(state.master_panic || panicRec?.active);
+  state.master_panic = panicActive;
+  if (panicRec?.active && !stored?.master_panic) {
+    if (panicRec.reason) state.reason = panicRec.reason;
+    if (panicRec.updated_utc && (!state.updated_utc || panicRec.updated_utc > state.updated_utc)) {
+      state.updated_utc = panicRec.updated_utc;
+      if (panicRec.updated_by) state.updated_by = panicRec.updated_by;
+    }
+  }
+  return state;
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const auth = await authenticateLicense(request, env);
@@ -43,11 +71,11 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: false, error: "KILLSWITCH_KV binding is not configured." }, 503);
   }
 
-  const stored = await env.KILLSWITCH_KV.get(`ks:${auth.tenantId}`, { type: "json" });
+  const state = await readEffectiveKillswitchState(env, auth.tenantId);
   return jsonResponse({
     ok: true,
     tenant_id: auth.tenantId,
-    state: stored || defaultKillswitchState(),
+    state,
   });
 }
 
@@ -59,18 +87,18 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: "KILLSWITCH_KV binding is not configured." }, 503);
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
-  }
+  const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.body;
 
   const action = String(body?.action || "").trim().toLowerCase();
   const target = String(body?.target || "").trim().toLowerCase();
   const reason = String(body?.reason || "").trim().slice(0, 240);
-  const actor = String(body?.actor || auth.subkeyLabel || "licensed-client").trim().slice(0, 64);
-  const hostId = body?.host_id ? String(body.host_id).trim().slice(0, 64) : auth.boundHostId || null;
+  const actor = resolveActor(auth, body?.actor, "licensed-client");
+
+  const bound = enforceBoundHost(auth, body?.host_id);
+  if (!bound.ok) return jsonResponse({ ok: false, error: bound.error }, bound.status);
+  const hostId = bound.hostId ? bound.hostId.slice(0, 64) : null;
 
   if (!TIGHTEN_ACTIONS.has(action) && !RESTORE_ACTIONS.has(action)) {
     return jsonResponse(
@@ -104,16 +132,47 @@ export async function onRequestPost(context) {
   }
 
   const key = `ks:${auth.tenantId}`;
-  const state = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || defaultKillswitchState();
+  const panicKey = `ks_panic:${auth.tenantId}`;
+  const [stored, panicRec] = await Promise.all([
+    env.KILLSWITCH_KV.get(key, { type: "json" }),
+    env.KILLSWITCH_KV.get(panicKey, { type: "json" }),
+  ]);
+  const state =
+    stored && typeof stored === "object"
+      ? { ...defaultKillswitchState(), ...stored }
+      : defaultKillswitchState();
   const vendors = new Set(Array.isArray(state.disabled_vendors) ? state.disabled_vendors : []);
   const scopes = new Set(Array.isArray(state.disabled_scopes) ? state.disabled_scopes : []);
+  const now = new Date().toISOString();
+  const updatedBy = RESTORE_ACTIONS.has(action) ? `owner:${actor}` : actor;
+
+  // Always preserve active panic from dedicated ks_panic key unless owner-verified resume
+  state.master_panic = Boolean(state.master_panic || panicRec?.active);
 
   if (action === "panic") {
     state.master_panic = true;
     state.reason = reason || "Fleet panic triggered";
+    await env.KILLSWITCH_KV.put(
+      panicKey,
+      JSON.stringify({
+        active: true,
+        reason: state.reason,
+        updated_utc: now,
+        updated_by: updatedBy,
+      })
+    );
   } else if (action === "resume") {
     state.master_panic = false;
     state.reason = reason || "Cleared by owner";
+    await env.KILLSWITCH_KV.put(
+      panicKey,
+      JSON.stringify({
+        active: false,
+        reason: state.reason,
+        updated_utc: now,
+        updated_by: updatedBy,
+      })
+    );
   } else if (action === "off") {
     vendors.add(target);
   } else if (action === "on") {
@@ -127,8 +186,8 @@ export async function onRequestPost(context) {
   state.disabled_vendors = [...vendors].sort();
   state.disabled_scopes = [...scopes].sort();
   state.version = Number(state.version || 0) + 1;
-  state.updated_utc = new Date().toISOString();
-  state.updated_by = RESTORE_ACTIONS.has(action) ? `owner:${actor}` : actor;
+  state.updated_utc = now;
+  state.updated_by = updatedBy;
 
   await env.KILLSWITCH_KV.put(key, JSON.stringify(state));
 

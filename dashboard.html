@@ -60,12 +60,20 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      padding: 8px 0;
+      gap: 12px 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); flex-wrap: wrap; }
     .brand:hover { text-decoration: none; }
     .brand-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--green); box-shadow: 0 0 12px rgba(16,185,129,0.6); }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13.5px; color: var(--text-muted); }
-    .nav-links a { color: var(--text-muted); }
+    .nav-links { display: flex; align-items: center; gap: 14px 18px; font-size: 13.5px; color: var(--text-muted); flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); white-space: nowrap; }
     .nav-links a:hover, .nav-links a.active { color: var(--text); text-decoration: none; }
 
     main { flex: 1; padding: 32px 0 64px; }
@@ -122,6 +130,7 @@
     .btn.primary:hover:not(:disabled) { background: #14cc8f; }
     .btn.danger { background: var(--red-dark); border-color: var(--red); color: #fff; }
     .btn.danger:hover:not(:disabled) { background: var(--red); }
+    .btn.active-toggle { border-color: var(--green-border); color: var(--green); background: var(--green-bg); }
     .btn.panic-big {
       width: 100%;
       padding: 18px 24px;
@@ -153,7 +162,11 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-    @media (max-width: 900px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .nav { flex-direction: column; align-items: flex-start; padding: 10px 0; }
+      .nav-links { width: 100%; justify-content: flex-start; gap: 10px 14px; }
+    }
 
     .kpi {
       background: var(--bg-card);
@@ -190,6 +203,30 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
       50% { box-shadow: 0 0 0 6px rgba(239,68,68,0.0); }
     }
+
+    .unlock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--amber-border);
+    }
+    .unlock-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .unlock-bar input:focus { outline: none; border-color: var(--green); }
 
     .tabs {
       display: flex;
@@ -247,6 +284,46 @@
       word-break: break-all;
     }
 
+    .seg-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--bg-elev); color: var(--green); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--red-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h3 { color: var(--red); font-size: 18px; margin-bottom: 10px; }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -286,6 +363,7 @@
         <a href="/">Home</a>
         <a href="/activate.html">Activate Key</a>
         <a href="/dashboard.html" class="active">Dashboard</a>
+        <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Billing / Cancel</a>
         <a href="/privacy.html">Privacy</a>
       </nav>
     </div>
@@ -299,7 +377,7 @@
           <div class="badge green" style="margin-bottom: 12px;">Zero Source-Code Upload · HMAC-Signed Control Plane</div>
           <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px;">Sign In to Your Fleet Control Plane</h1>
           <p class="muted" style="margin-bottom: 20px;">
-            Enter your <code>IH-...</code> License Key (from <a href="/activate.html">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, and configure Telegram/Slack alerts.
+            Enter your <code>IH-...</code> License Key (from <a href="/activate.html">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, remove hosts, and configure Telegram/Slack alerts.
           </p>
 
           <form id="login-form">
@@ -324,10 +402,10 @@
           <p class="muted" style="margin-bottom: 14px;">Everything included in Pro ($19/mo), Team ($49/mo), and Enterprise ($149/mo):</p>
           <ul style="list-style: none; display: grid; gap: 10px; font-size: 13.5px; color: var(--text-muted);">
             <li><strong style="color: var(--text);">Big Red Fleet PANIC Button:</strong> Halt every connected machine &amp; CI runner across your org in 1 click, with per-vendor &amp; per-scope toggles.</li>
-            <li><strong style="color: var(--text);">Connected Hosts &amp; Heartbeats:</strong> Live online/stale status, OS, active agents, Witness chain height, and plan seat usage.</li>
-            <li><strong style="color: var(--text);">Cloud Witness SHA-256 History:</strong> Tamper-evident HMAC-signed notarization receipts (hashes &amp; metadata only, max 16 KB).</li>
-            <li><strong style="color: var(--text);">Scoped Team Sub-Keys (<code>IHA-...</code>):</strong> Issue per-host/per-dev agent keys that can tighten/notarize but can NEVER un-trip Panic; revoke in 1 click.</li>
-            <li><strong style="color: var(--text);">Instant Telegram &amp; Slack Alerts:</strong> Real-time webhook alerts on Panic, Owner Resume, and Blocked Agent Actions.</li>
+            <li><strong style="color: var(--text);">Connected Hosts &amp; Heartbeats:</strong> Live online/stale status, OS, active agents, Witness chain height, seat usage, and 1-click host removal.</li>
+            <li><strong style="color: var(--text);">Cloud Witness SHA-256 History:</strong> Tamper-evident HMAC-signed notarization receipts (hashes &amp; metadata only, max 16 KB) with JSON export.</li>
+            <li><strong style="color: var(--text);">Scoped Team Sub-Keys (<code>IHA-...</code>):</strong> Issue host-bound agent keys that can tighten/notarize but can NEVER un-trip Panic; revoke in 1 click.</li>
+            <li><strong style="color: var(--text);">Instant Telegram &amp; Slack Alerts:</strong> Real-time webhook alerts on Panic, Owner Resume, and Blocked Agent Actions, plus JSON/CSV audit export.</li>
           </ul>
           <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px;" class="muted">
             Just completed checkout on Creem.io? <a href="/activate.html">Claim your IH-... &amp; IHO-... keys here &rarr;</a>
@@ -360,10 +438,20 @@
         </div>
         <div class="row">
           <button type="button" id="btn-unlock-inline" class="btn sm hidden">Unlock Owner Controls</button>
+          <button type="button" id="btn-auto-refresh" class="btn sm" aria-pressed="false">Auto-Refresh 30s: OFF</button>
           <button type="button" id="btn-refresh" class="btn sm">Refresh</button>
+          <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer" class="btn sm">Billing / Cancel</a>
           <button type="button" id="btn-signout" class="btn sm">Sign Out</button>
         </div>
       </div>
+
+      <!-- INLINE MASKED OWNER UNLOCK BAR (replaces window.prompt) -->
+      <form id="unlock-bar" class="unlock-bar hidden" autocomplete="off">
+        <label for="in-unlock-token" style="font-family: var(--mono); font-size: 12px; color: var(--amber); font-weight: 600;">OWNER UNLOCK:</label>
+        <input id="in-unlock-token" type="password" placeholder="Paste your IHO-... Owner Unlock Token" autocomplete="off" required />
+        <button type="submit" class="btn primary sm">Unlock</button>
+        <button type="button" id="btn-unlock-cancel" class="btn sm">Cancel</button>
+      </form>
 
       <!-- KPI STRIP -->
       <div class="grid-4">
@@ -451,18 +539,25 @@
                   <th>Witness Seq</th>
                   <th>Last Event</th>
                   <th>Last Seen (UTC)</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="hosts-tbody">
-                <tr><td colspan="7" class="muted">No hosts connected yet.</td></tr>
+                <tr><td colspan="8" class="muted">No hosts connected yet.</td></tr>
               </tbody>
             </table>
           </div>
           <div style="margin-top: 16px;">
-            <h3>Connect a New Machine in 10 Seconds</h3>
-            <div class="code-box" id="cli-connect-snippet">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
-export INTEGRITY_LICENSE_KEY="IHA-your-scoped-agent-key"
-python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
+            <div class="row" style="margin-bottom: 8px;">
+              <h3 style="margin-bottom: 0;">Connect a New Machine in 10 Seconds</h3>
+              <div class="spacer"></div>
+              <div class="seg-tabs" role="tablist" aria-label="CLI Shell">
+                <button type="button" class="seg-btn active" data-cli-shell="bash">Linux / macOS</button>
+                <button type="button" class="seg-btn" data-cli-shell="pwsh">Windows pwsh 7</button>
+              </div>
+              <button type="button" id="btn-copy-cli" class="btn sm">Copy Snippet</button>
+            </div>
+            <div class="code-box" id="cli-connect-snippet"></div>
           </div>
         </div>
       </div>
@@ -470,8 +565,14 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
       <!-- TAB 3: WITNESS -->
       <div id="tab-witness" class="panel">
         <div class="card">
-          <h2>Cloud Witness SHA-256 Receipt Chain</h2>
-          <p class="muted" style="margin-bottom: 14px;">Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.</p>
+          <div class="row" style="margin-bottom: 12px;">
+            <div>
+              <h2>Cloud Witness SHA-256 Receipt Chain</h2>
+              <p class="muted">Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.</p>
+            </div>
+            <div class="spacer"></div>
+            <button type="button" id="btn-export-witness-json" class="btn sm">Export Witness JSON</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -501,15 +602,17 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
           <div class="row" style="margin-bottom: 12px;">
             <div>
               <h2>Block &amp; Control-Plane Audit Timeline</h2>
-              <p class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, key lifecycle, and alert changes.</p>
+              <p class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, host lifecycle, key lifecycle, and alert changes.</p>
             </div>
             <div class="spacer"></div>
             <select id="audit-filter" style="background: var(--bg-code); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px;">
               <option value="all">All Events</option>
               <option value="block">Blocked Actions</option>
               <option value="panic">Panic &amp; Resume</option>
-              <option value="keys">Keys &amp; Alerts</option>
+              <option value="keys">Keys, Hosts &amp; Alerts</option>
             </select>
+            <button type="button" id="btn-export-audit-json" class="btn sm">Export JSON</button>
+            <button type="button" id="btn-export-audit-csv" class="btn sm">Export CSV</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -554,7 +657,14 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
               <button type="submit" class="btn primary sm" style="margin-top: 10px;">Issue Scoped Agent Key (Owner)</button>
             </form>
 
-            <div id="minted-key-box" class="code-box hidden" style="border-color: var(--green-border); margin-bottom: 14px;"></div>
+            <div id="minted-key-wrap" class="hidden" style="margin-bottom: 14px;">
+              <div class="row" style="margin-bottom: 6px;">
+                <span class="badge green">SHOWN ONCE — COPY NOW</span>
+                <div class="spacer"></div>
+                <button type="button" id="btn-copy-minted-key" class="btn primary sm">Copy Agent Key</button>
+              </div>
+              <div id="minted-key-box" class="code-box" style="border-color: var(--green-border);"></div>
+            </div>
 
             <div class="table-wrap">
               <table>
@@ -605,6 +715,8 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
               <div class="row">
                 <button type="submit" class="btn primary sm">Save Alert Settings (Owner)</button>
                 <button type="button" id="btn-test-alert" class="btn sm">Send Test Alert</button>
+                <button type="button" id="btn-clear-tg" class="btn sm danger">Clear Telegram</button>
+                <button type="button" id="btn-clear-slack" class="btn sm danger">Clear Slack</button>
               </div>
             </form>
           </div>
@@ -613,10 +725,26 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
     </section>
   </main>
 
+  <!-- PANIC CONFIRMATION MODAL -->
+  <div id="panic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="panic-modal-title">
+    <div class="modal-card">
+      <h3 id="panic-modal-title">Confirm Fleet Master PANIC</h3>
+      <p class="muted" style="margin-bottom: 12px;">
+        This will immediately activate <strong>Master Panic</strong> across all connected hosts and dispatch configured Telegram/Slack alerts. Agents cannot clear Panic — restoring access requires your <code>IHO-...</code> Owner Unlock Token.
+      </p>
+      <div class="code-box" id="panic-modal-reason" style="margin-bottom: 16px; border-color: var(--red-border);"></div>
+      <div class="row" style="justify-content: flex-end;">
+        <button type="button" id="btn-panic-cancel" class="btn">Cancel</button>
+        <button type="button" id="btn-panic-confirm" class="btn danger">CONFIRM MASTER PANIC</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="container row">
       <span>Integrity Harness Cloud Control Plane · Zero Source-Code Architecture</span>
       <div class="spacer"></div>
+      <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing / Cancel</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/api/v1/health">API Health</a>
@@ -627,7 +755,7 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
 
   <script>
     (function () {
-      const VENDORS = ["claude", "codex", "cursor", "antigravity", "copilot", "aider", "cline", "windsurf", "gemini"];
+      const VENDORS = ["claude", "codex", "cursor", "antigravity", "copilot", "aider", "cline", "windsurf", "gemini", "grok"];
       const SCOPES = ["deploy", "db_write", "git_push", "ssh", "secrets"];
 
       const state = {
@@ -635,6 +763,9 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         licenseKey: "",
         ownerToken: "",
         data: null,
+        cliShell: "bash",
+        lastMintedKey: "",
+        autoRefreshTimer: null,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -674,6 +805,87 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         return '<span class="badge">offline</span>';
       }
 
+      async function copyText(text, btn, defaultLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+          if (btn) {
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
+          }
+          toast("Copied to clipboard", "ok");
+        } catch {
+          toast("Copy failed — select and copy manually", "err");
+        }
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function csvEscape(val) {
+        const s = String(val == null ? "" : val);
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function renderCliSnippet() {
+        const baseUrl =
+          window.location.protocol === "http:" || window.location.protocol === "https:"
+            ? window.location.origin
+            : "https://integrity.subnet.zp.ua";
+        if (state.cliShell === "pwsh") {
+          $("cli-connect-snippet").textContent = [
+            `Invoke-WebRequest -Uri "${baseUrl}/clients/integrity_cloud_cli.py" -OutFile "integrity_cloud_cli.py"`,
+            `$env:INTEGRITY_LICENSE_KEY = "IHA-your-scoped-agent-key"`,
+            `python integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
+          ].join("\n");
+        } else {
+          $("cli-connect-snippet").textContent = [
+            `curl -fsSL -A "integrity-harness-cli/1.2" -O ${baseUrl}/clients/integrity_cloud_cli.py`,
+            `export INTEGRITY_LICENSE_KEY="IHA-your-scoped-agent-key"`,
+            `python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity`,
+          ].join("\n");
+        }
+      }
+
+      function stopAutoRefresh() {
+        if (state.autoRefreshTimer) {
+          clearInterval(state.autoRefreshTimer);
+          state.autoRefreshTimer = null;
+        }
+        const btn = $("btn-auto-refresh");
+        if (btn) {
+          btn.textContent = "Auto-Refresh 30s: OFF";
+          btn.classList.remove("active-toggle");
+          btn.setAttribute("aria-pressed", "false");
+        }
+      }
+
+      function toggleAutoRefresh() {
+        if (state.autoRefreshTimer) {
+          stopAutoRefresh();
+          toast("Auto-refresh disabled", "ok");
+          return;
+        }
+        const btn = $("btn-auto-refresh");
+        btn.textContent = "Auto-Refresh 30s: ON";
+        btn.classList.add("active-toggle");
+        btn.setAttribute("aria-pressed", "true");
+        state.autoRefreshTimer = setInterval(() => {
+          if (!state.demo && state.licenseKey) {
+            loadOverview().catch(() => {});
+          }
+        }, 30000);
+        toast("Auto-refresh enabled (every 30s)", "ok");
+      }
+
       function makeDemoData() {
         const now = Date.now();
         const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
@@ -685,9 +897,9 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
           license: {
             plan: "Team ($49/mo)",
             product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
-            email: "cto@acme-demo.dev",
+            email: "c***@acme-demo.dev",
             status: "active",
-            order_id: "ord_demo_team_01",
+            order_ref: "...m_01",
             limits: { tier: "team", label: "Team", max_hosts: 15, max_subkeys: 30 },
           },
           killswitch: {
@@ -759,7 +971,8 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         $("banner-title").textContent = panic
           ? "MASTER PANIC ACTIVE — ALL AI AGENTS HALTED"
           : "FLEET ARMED — NORMAL OPERATION";
-        $("banner-sub").textContent = `Tenant ${d.tenant_id} · Killswitch v${ks.version || 0} · Updated ${fmtTime(ks.updated_utc)} by ${ks.updated_by || "—"}`;
+        const orderSuffix = d.license?.order_ref ? ` · Order ${d.license.order_ref}` : "";
+        $("banner-sub").textContent = `Tenant ${d.tenant_id}${orderSuffix} · Killswitch v${ks.version || 0} · Updated ${fmtTime(ks.updated_utc)} by ${ks.updated_by || "—"}`;
 
         const limits = (d.license && d.license.limits) || { label: "Pro", max_hosts: 3, max_subkeys: 5 };
         $("badge-plan").textContent = `${limits.label} · ${d.license?.email || ""}`;
@@ -768,6 +981,7 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
           ownerBadge.className = "badge green";
           ownerBadge.textContent = "Owner Unlocked";
           $("btn-unlock-inline").classList.add("hidden");
+          $("unlock-bar").classList.add("hidden");
         } else {
           ownerBadge.className = "badge amber";
           ownerBadge.textContent = d.role === "agent" ? "Scoped Agent Key (Tighten-Only)" : "Read + Panic Only";
@@ -798,11 +1012,13 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         const alList = [al.telegram_configured ? "Telegram" : "", al.slack_configured ? "Slack" : ""].filter(Boolean);
         $("kpi-audit-sub").textContent = alList.length ? `Alerts active: ${alList.join(" + ")}` : "Telegram/Slack alerts: off";
 
-        // Resume button state
+        // Resume & alert-clear buttons state
         $("btn-resume").disabled = !d.owner_unlocked;
         $("btn-resume").textContent = d.owner_unlocked
           ? "RESUME FLEET (Clear Master Panic)"
           : "RESUME FLEET (Owner Unlock Token Required)";
+        $("btn-clear-tg").disabled = !d.owner_unlocked;
+        $("btn-clear-slack").disabled = !d.owner_unlocked;
 
         // Vendors & Scopes grids
         $("vendor-grid").innerHTML = VENDORS.map((v) => {
@@ -825,7 +1041,7 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
           </div>`;
         }).join("");
 
-        // Hosts table
+        // Hosts table (with Owner-only Remove Host button)
         $("hosts-tbody").innerHTML = hosts.length
           ? hosts.map((h) => `<tr>
               <td><code>${esc(h.host_id)}</code></td>
@@ -835,8 +1051,11 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
               <td><code>#${Number(h.witness_seq || 0)}</code></td>
               <td><code>${esc(h.last_event || "—")}</code></td>
               <td><code>${esc(fmtTime(h.last_seen_utc))}</code></td>
+              <td><button type="button" class="btn sm danger" data-remove-host="${esc(h.host_id)}" ${!d.owner_unlocked ? "disabled" : ""}>Remove</button></td>
             </tr>`).join("")
-          : '<tr><td colspan="7" class="muted">No hosts connected yet. Run the heartbeat command below from any machine.</td></tr>';
+          : '<tr><td colspan="8" class="muted">No hosts connected yet. Run the heartbeat command below from any machine.</td></tr>';
+
+        renderCliSnippet();
 
         // Witness table
         $("witness-tbody").innerHTML = wit.length
@@ -882,18 +1101,22 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         $("ev-block").checked = evs.includes("block");
       }
 
-      function renderAudit() {
+      function getFilteredAuditLogs() {
         const logs = Array.isArray(state.data?.audit_logs) ? state.data.audit_logs : [];
         const f = $("audit-filter").value;
-        const filtered = logs.filter((ev) => {
+        return logs.filter((ev) => {
           if (f === "block") return ev.type === "block" || ev.type === "restore_denied";
           if (f === "panic") return ["panic", "resume", "vendor_off", "vendor_on", "scope-off", "scope-on"].includes(ev.type);
-          if (f === "keys") return ["key_created", "key_revoked", "alert_updated"].includes(ev.type);
+          if (f === "keys") return ["key_created", "key_revoked", "host_removed", "alert_updated"].includes(ev.type);
           return true;
         });
+      }
+
+      function renderAudit() {
+        const filtered = getFilteredAuditLogs();
         $("audit-tbody").innerHTML = filtered.length
           ? filtered.map((ev) => {
-              const cls = ["panic", "block", "restore_denied", "vendor_off", "scope-off", "key_revoked"].includes(ev.type)
+              const cls = ["panic", "block", "restore_denied", "vendor_off", "scope-off", "key_revoked", "host_removed"].includes(ev.type)
                 ? "red"
                 : ["resume", "vendor_on", "scope-on", "key_created"].includes(ev.type)
                   ? "green"
@@ -980,6 +1203,7 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
       });
 
       $("btn-demo").addEventListener("click", () => {
+        stopAutoRefresh();
         state.demo = true;
         state.data = makeDemoData();
         render();
@@ -987,6 +1211,7 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
       });
 
       $("btn-exit-demo").addEventListener("click", () => {
+        stopAutoRefresh();
         state.demo = false;
         state.data = null;
         $("app-section").classList.add("hidden");
@@ -994,38 +1219,124 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
       });
 
       $("btn-signout").addEventListener("click", () => {
+        stopAutoRefresh();
         sessionStorage.removeItem("ih_lic");
         sessionStorage.removeItem("ih_own");
         state.demo = false;
         state.licenseKey = "";
         state.ownerToken = "";
         state.data = null;
+        state.lastMintedKey = "";
         $("in-license").value = "";
         $("in-owner").value = "";
+        $("in-unlock-token").value = "";
+        $("unlock-bar").classList.add("hidden");
+        $("minted-key-wrap").classList.add("hidden");
         $("app-section").classList.add("hidden");
         $("auth-section").classList.remove("hidden");
         toast("Signed out and cleared session keys", "ok");
       });
 
-      $("btn-unlock-inline").addEventListener("click", async () => {
-        const tok = prompt("Enter your IHO-... Owner Unlock Token:");
-        if (!tok || !tok.trim()) return;
-        state.ownerToken = tok.trim();
+      // Clean inline masked password unlock bar (replaces window.prompt)
+      $("btn-unlock-inline").addEventListener("click", () => {
+        $("unlock-bar").classList.toggle("hidden");
+        if (!$("unlock-bar").classList.contains("hidden")) {
+          $("in-unlock-token").focus();
+        }
+      });
+
+      $("btn-unlock-cancel").addEventListener("click", () => {
+        $("in-unlock-token").value = "";
+        $("unlock-bar").classList.add("hidden");
+      });
+
+      $("unlock-bar").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const tok = $("in-unlock-token").value.trim();
+        if (!tok) return;
+        state.ownerToken = tok;
         sessionStorage.setItem("ih_own", state.ownerToken);
+        $("in-unlock-token").value = "";
         try {
           await loadOverview();
-          toast(state.data?.owner_unlocked ? "Owner controls unlocked!" : "Owner token did not match this license.", state.data?.owner_unlocked ? "ok" : "err");
+          toast(
+            state.data?.owner_unlocked ? "Owner controls unlocked!" : "Owner token did not match this license.",
+            state.data?.owner_unlocked ? "ok" : "err"
+          );
         } catch (err) {
           toast(err.message, "err");
         }
       });
 
+      $("btn-auto-refresh").addEventListener("click", toggleAutoRefresh);
+
       $("btn-refresh").addEventListener("click", async () => {
         try { await loadOverview(); toast("Dashboard refreshed", "ok"); } catch (e) { toast(e.message, "err"); }
       });
 
-      $("btn-panic").addEventListener("click", () => runKillswitch("panic"));
+      // Big Red PANIC confirmation modal
+      $("btn-panic").addEventListener("click", () => {
+        const reason = $("panic-reason").value.trim() || "Fleet panic triggered from Cloud Dashboard";
+        $("panic-modal-reason").textContent = `Reason: ${reason}`;
+        $("panic-modal").classList.remove("hidden");
+      });
+      $("btn-panic-cancel").addEventListener("click", () => {
+        $("panic-modal").classList.add("hidden");
+      });
+      $("panic-modal").addEventListener("click", (e) => {
+        if (e.target === $("panic-modal")) $("panic-modal").classList.add("hidden");
+      });
+      $("btn-panic-confirm").addEventListener("click", async () => {
+        $("panic-modal").classList.add("hidden");
+        await runKillswitch("panic");
+      });
+
       $("btn-resume").addEventListener("click", () => runKillswitch("resume"));
+
+      // CLI snippet shell toggle & copy
+      $("btn-copy-cli").addEventListener("click", () => {
+        copyText($("cli-connect-snippet").textContent || "", $("btn-copy-cli"), "Copy Snippet");
+      });
+      $("btn-copy-minted-key").addEventListener("click", () => {
+        if (state.lastMintedKey) {
+          copyText(state.lastMintedKey, $("btn-copy-minted-key"), "Copy Agent Key");
+        }
+      });
+
+      // Export Witness JSON & Audit JSON/CSV
+      $("btn-export-witness-json").addEventListener("click", () => {
+        const wit = Array.isArray(state.data?.recent_witness) ? state.data.recent_witness : [];
+        downloadFile(
+          `integrity-witness-${state.data?.tenant_id || "fleet"}.json`,
+          JSON.stringify(wit, null, 2),
+          "application/json;charset=utf-8"
+        );
+        toast(`Exported ${wit.length} Witness receipts (JSON)`, "ok");
+      });
+
+      $("btn-export-audit-json").addEventListener("click", () => {
+        const logs = getFilteredAuditLogs();
+        downloadFile(
+          `integrity-audit-${state.data?.tenant_id || "fleet"}.json`,
+          JSON.stringify(logs, null, 2),
+          "application/json;charset=utf-8"
+        );
+        toast(`Exported ${logs.length} audit events (JSON)`, "ok");
+      });
+
+      $("btn-export-audit-csv").addEventListener("click", () => {
+        const logs = getFilteredAuditLogs();
+        const header = ["ts_utc", "type", "actor", "host_id", "target", "detail"].join(",");
+        const rows = logs.map((ev) =>
+          [ev.ts_utc, ev.type, ev.actor, ev.host_id || "", ev.target || "", ev.detail || ""].map(csvEscape).join(",")
+        );
+        downloadFile(
+          `integrity-audit-${state.data?.tenant_id || "fleet"}.csv`,
+          [header, ...rows].join("\n"),
+          "text/csv;charset=utf-8"
+        );
+        toast(`Exported ${logs.length} audit events (CSV)`, "ok");
+      });
 
       document.addEventListener("click", async (e) => {
         const tabBtn = e.target.closest(".tab");
@@ -1036,9 +1347,42 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
           $(tabBtn.dataset.tab).classList.add("active");
           return;
         }
+        const shellBtn = e.target.closest("[data-cli-shell]");
+        if (shellBtn) {
+          state.cliShell = shellBtn.dataset.cliShell || "bash";
+          document.querySelectorAll("[data-cli-shell]").forEach((b) => {
+            b.classList.toggle("active", b === shellBtn);
+          });
+          renderCliSnippet();
+          return;
+        }
         const ksBtn = e.target.closest("[data-ks-action]");
         if (ksBtn) {
           await runKillswitch(ksBtn.dataset.ksAction, ksBtn.dataset.ksTarget);
+          return;
+        }
+        const rmHostBtn = e.target.closest("[data-remove-host]");
+        if (rmHostBtn) {
+          const hostId = rmHostBtn.dataset.removeHost;
+          if (!confirm(`Remove host '${hostId}' from Connected Hosts? This frees 1 plan host slot.`)) return;
+          if (state.demo) {
+            state.data.hosts = state.data.hosts.filter((h) => h.host_id !== hostId);
+            state.data.audit_logs.unshift({
+              ts_utc: new Date().toISOString(),
+              type: "host_removed",
+              actor: "owner:demo",
+              host_id: hostId,
+              target: hostId,
+              detail: `Removed host '${hostId}' from connected fleet`,
+            });
+            render();
+            toast(`Demo: removed host ${hostId}`, "ok");
+            return;
+          }
+          const res = await api(`/api/v1/hosts/heartbeat?host_id=${encodeURIComponent(hostId)}`, { method: "DELETE" });
+          if (!res.ok) { toast(res.data?.error || "Host removal failed", "err"); return; }
+          toast(`Removed host ${hostId}`, "ok");
+          await loadOverview();
           return;
         }
         const revBtn = e.target.closest("[data-revoke-key]");
@@ -1069,9 +1413,10 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         if (!label) return;
         if (state.demo) {
           const fake = "IHA-DEMO-7A2F-91C0-44B8-E112-8801-33FA-9012";
+          state.lastMintedKey = fake;
           state.data.subkeys.unshift({ subkey_id: "sk_demo_" + Date.now().toString(36), label, host_id: hostId, prefix: "IHA-DEMO-7A...9012", status: "active", created_utc: new Date().toISOString() });
           $("minted-key-box").textContent = `NEW DEMO AGENT KEY (shown once):\n${fake}`;
-          $("minted-key-box").classList.remove("hidden");
+          $("minted-key-wrap").classList.remove("hidden");
           $("new-key-label").value = "";
           $("new-key-host").value = "";
           render();
@@ -1080,8 +1425,9 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         }
         const res = await api("/api/v1/keys/manage", { method: "POST", body: { label, host_id: hostId } });
         if (!res.ok) { toast(res.data?.error || "Key creation failed", "err"); return; }
+        state.lastMintedKey = String(res.data.agent_key || "");
         $("minted-key-box").textContent = `COPY NOW — SHOWN ONCE ONLY (${res.data.label}):\n${res.data.agent_key}\n\nexport INTEGRITY_LICENSE_KEY="${res.data.agent_key}"`;
-        $("minted-key-box").classList.remove("hidden");
+        $("minted-key-wrap").classList.remove("hidden");
         $("new-key-label").value = "";
         $("new-key-host").value = "";
         toast("Issued scoped agent sub-key!", "ok");
@@ -1118,12 +1464,62 @@ python3 integrity_cloud_cli.py heartbeat --agents claude,codex,antigravity</div>
         await loadOverview();
       });
 
+      $("btn-clear-tg").addEventListener("click", async () => {
+        if (!confirm("Clear saved Telegram bot token and chat ID?")) return;
+        if (state.demo) {
+          state.data.alerts.telegram_configured = false;
+          state.data.alerts.telegram_chat_id = "";
+          $("al-tg-token").value = "";
+          $("al-tg-chat").value = "";
+          render();
+          toast("Demo: Telegram alert credentials cleared", "ok");
+          return;
+        }
+        const res = await api("/api/v1/alerts/config", {
+          method: "POST",
+          body: { telegram_bot_token: "", telegram_chat_id: "" },
+        });
+        if (!res.ok) { toast(res.data?.error || "Failed to clear Telegram", "err"); return; }
+        $("al-tg-token").value = "";
+        $("al-tg-chat").value = "";
+        toast("Telegram alert credentials cleared", "ok");
+        await loadOverview();
+      });
+
+      $("btn-clear-slack").addEventListener("click", async () => {
+        if (!confirm("Clear saved Slack / Discord webhook URL?")) return;
+        if (state.demo) {
+          state.data.alerts.slack_configured = false;
+          state.data.alerts.slack_host = "";
+          $("al-slack-url").value = "";
+          render();
+          toast("Demo: Slack/Webhook URL cleared", "ok");
+          return;
+        }
+        const res = await api("/api/v1/alerts/config", {
+          method: "POST",
+          body: { slack_webhook_url: "" },
+        });
+        if (!res.ok) { toast(res.data?.error || "Failed to clear Slack webhook", "err"); return; }
+        $("al-slack-url").value = "";
+        toast("Slack / Discord webhook URL cleared", "ok");
+        await loadOverview();
+      });
+
       $("btn-test-alert").addEventListener("click", async () => {
         if (state.demo) { toast("Demo: test alert simulated (Telegram: sent, Slack: sent)", "ok"); return; }
         const res = await api("/api/v1/alerts/config", { method: "POST", body: { action: "test" } });
         if (!res.ok) { toast(res.data?.error || "Test alert failed", "err"); return; }
         const r = res.data.test_result || {};
-        toast(`Test alert dispatched — Telegram: ${r.telegram || "skipped"}, Slack: ${r.slack || "skipped"}`, "ok");
+        const tg = r.telegram || "skipped";
+        const sl = r.slack || "skipped";
+        const isErr =
+          tg === "error" ||
+          sl === "error" ||
+          String(tg).startsWith("http_") ||
+          String(sl).startsWith("http_") ||
+          (tg === "skipped" && sl === "skipped");
+        toast(`Test alert — Telegram: ${tg}, Slack: ${sl}`, isErr ? "err" : "ok");
       });
 
       // Restore session if present or open demo via ?demo=1

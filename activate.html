@@ -389,10 +389,11 @@
         <span>Integrity Harness</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="/dashboard.html">Dashboard</a>
         <a href="/#pricing">Pricing</a>
         <a href="/#faq">FAQ</a>
         <a href="/clients/integrity_cloud_cli.py" download>Download CLI</a>
-        <a href="/terms">Terms</a>
+        <a href="/terms.html">Terms</a>
       </nav>
     </div>
   </header>
@@ -462,12 +463,15 @@
 
         <div id="owner-token-wrap" style="display:none; margin-top: 12px;">
           <div style="font-size:12px; color:var(--text-muted); font-family:var(--mono); margin-bottom:6px;">
-            OWNER UNLOCK TOKEN (keep human-only — unlocks Dashboard Resume, Team Sub-Keys &amp; Telegram/Slack Alerts)
+            ONE-TIME OWNER UNLOCK TOKEN (save now — shown once and burned after claim; unlocks Dashboard Resume, Team Sub-Keys &amp; Alerts)
           </div>
           <div class="key-box">
             <span id="owner-token-text" class="key-value"></span>
             <button id="copy-owner-btn" type="button" class="btn btn-secondary btn-sm">Copy Owner Token</button>
           </div>
+        </div>
+        <div id="owner-token-claimed-note" style="display:none; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); font-family: var(--mono);">
+          Note: The one-time IHO- Owner Unlock Token was already claimed earlier and burned from server storage for security.
         </div>
 
         <div style="margin: 14px 0 18px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -512,7 +516,7 @@
             <h3>Billing, Refunds &amp; Security</h3>
             <p>
               All subscriptions include a 14-day money-back guarantee and 1-click cancellation via Creem.io.
-              See <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+              See <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a>.
             </p>
           </div>
         </div>
@@ -525,8 +529,9 @@
       <span>&copy; 2026 Integrity Harness &middot; Local-First AI Agent Control Plane</span>
       <div class="footer-links">
         <a href="/">Home</a>
-        <a href="/terms">Terms &amp; Refunds</a>
-        <a href="/privacy">Privacy</a>
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/terms.html">Terms &amp; Refunds</a>
+        <a href="/privacy.html">Privacy</a>
         <a href="mailto:dirl2030@gmail.com">Support: dirl2030@gmail.com</a>
       </div>
     </div>
@@ -542,6 +547,7 @@
       const resultPanel = document.getElementById("result-panel");
       const keyText = document.getElementById("license-key-text");
       const ownerWrap = document.getElementById("owner-token-wrap");
+      const ownerClaimedNote = document.getElementById("owner-token-claimed-note");
       const ownerText = document.getElementById("owner-token-text");
       const copyOwnerBtn = document.getElementById("copy-owner-btn");
       const openDashBtn = document.getElementById("open-dashboard-btn");
@@ -562,10 +568,13 @@
           ? window.location.origin
           : "https://integrity.subnet.zp.ua";
 
-      // Support optional Creem redirect query params (?order_id=...&email=...)
+      // Support optional Creem redirect query params (?order_id=...&email=...) and strip from URL bar immediately
       const params = new URLSearchParams(window.location.search);
       if (params.get("order_id")) orderInput.value = params.get("order_id").trim();
       if (params.get("email")) emailInput.value = params.get("email").trim();
+      if (window.location.search && window.history && typeof history.replaceState === "function") {
+        history.replaceState({}, "", location.pathname);
+      }
 
       function showAlert(kind, htmlMessage) {
         alertBox.className = "alert show " + (kind === "ok" ? "alert-ok" : "alert-err");
@@ -605,7 +614,7 @@
         }
         return [
           "# 1. Download 1-file stdlib CLI (Python 3.10+)",
-          `curl -fsSL -A "integrity-harness-cli/1.0" "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
+          `curl -fsSL -A "integrity-harness-cli/1.2" "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
           "",
           "# 2. Export your Bearer license key",
           `export INTEGRITY_BASE_URL="${baseUrl}"`,
@@ -691,8 +700,10 @@
             if (claimedOwnerToken) {
               ownerText.textContent = claimedOwnerToken;
               ownerWrap.style.display = "block";
+              ownerClaimedNote.style.display = "none";
             } else {
               ownerWrap.style.display = "none";
+              ownerClaimedNote.style.display = data.owner_token_already_claimed ? "block" : "none";
             }
             statusBadge.textContent = "STATUS: " + String(data.status || "active").toUpperCase();
             metaOrder.textContent = String(data.order_id || orderId);

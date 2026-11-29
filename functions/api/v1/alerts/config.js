@@ -5,9 +5,11 @@
  */
 
 import {
+  MAX_BODY_BYTES,
   appendAuditEvent,
   authenticateLicense,
   jsonResponse,
+  readJsonBody,
   sendTenantAlert,
   validateWebhookUrl,
   verifyTenantOwnerToken,
@@ -55,12 +57,9 @@ export async function onRequestPost(context) {
     );
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
-  }
+  const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.body;
 
   const key = `alerts:${auth.tenantId}`;
   const current = (await env.KILLSWITCH_KV.get(key, { type: "json" })) || {};

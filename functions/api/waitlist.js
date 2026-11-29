@@ -8,36 +8,27 @@
  *   - TELEGRAM_CHAT_ID    (Encrypted secret — owner's Telegram chat id)
  */
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+import { MAX_BODY_BYTES, jsonResponse, readJsonBody } from "../_lib/control_plane.js";
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
-}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  let payload;
-  try {
-    payload = await request.json();
-  } catch {
-    return json({ ok: false, error: "Invalid JSON payload." }, 400);
+  const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+  if (!parsed.ok) {
+    return jsonResponse({ ok: false, error: parsed.error }, parsed.status);
   }
+  const payload = parsed.body;
 
   // Honeypot spam trap — silently pretend success for bots.
   if (payload && String(payload.website_hp || "").trim() !== "") {
-    return json({ ok: true });
+    return jsonResponse({ ok: true });
   }
 
   const email = String(payload?.email || "").trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) {
-    return json({ ok: false, error: "Please enter a valid email address." }, 400);
+    return jsonResponse({ ok: false, error: "Please enter a valid email address." }, 400);
   }
 
   const plan = String(payload?.plan || "unknown").slice(0, 64);
@@ -78,6 +69,8 @@ export async function onRequestPost(context) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          redirect: "error",
+          signal: AbortSignal.timeout(4000),
           body: JSON.stringify({
             chat_id: env.TELEGRAM_CHAT_ID,
             text,
@@ -90,5 +83,5 @@ export async function onRequestPost(context) {
     }
   }
 
-  return json({ ok: true });
+  return jsonResponse({ ok: true });
 }

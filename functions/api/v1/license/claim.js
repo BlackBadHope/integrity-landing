@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function: POST /api/v1/license/claim
- * Self-serve license key & owner unlock token retrieval for paying Creem.io customers.
+ * Self-serve license key & one-time owner unlock token retrieval for paying Creem.io customers.
  */
 
 import { jsonResponse, resolvePlanLimits, timingSafeEqualStr } from "../../../_lib/control_plane.js";
@@ -8,6 +8,7 @@ import { jsonResponse, resolvePlanLimits, timingSafeEqualStr } from "../../../_l
 const MAX_CLAIM_BYTES = 4096;
 const ORDER_ID_RE = /^[A-Za-z0-9._:-]{3,128}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CLAIM_DENIED_ERROR = "Order not found or email does not match checkout receipt.";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -17,7 +18,7 @@ export async function onRequestPost(context) {
   }
 
   const rawText = await request.text();
-  if (rawText.length > MAX_CLAIM_BYTES) {
+  if (new TextEncoder().encode(rawText).length > MAX_CLAIM_BYTES) {
     return jsonResponse({ ok: false, error: "Request payload too large." }, 413);
   }
 
@@ -41,32 +42,35 @@ export async function onRequestPost(context) {
   const record = await env.LICENSES_KV.get(`lic:${orderId}`, { type: "json" });
   const storedEmail = String(record?.email || "").trim().toLowerCase();
 
-  if (!record || typeof record !== "object" || !storedEmail || storedEmail === "unknown") {
-    return jsonResponse(
-      { ok: false, error: "Order not found or email does not match checkout receipt." },
-      403
-    );
+  if (
+    !record ||
+    typeof record !== "object" ||
+    !storedEmail ||
+    storedEmail === "unknown" ||
+    !timingSafeEqualStr(email, storedEmail) ||
+    record.status !== "active" ||
+    !record.license_key
+  ) {
+    return jsonResponse({ ok: false, error: CLAIM_DENIED_ERROR }, 403);
   }
 
-  if (!timingSafeEqualStr(email, storedEmail)) {
-    return jsonResponse(
-      { ok: false, error: "Order not found or email does not match checkout receipt." },
-      403
-    );
-  }
-
-  if (record.status !== "active" || !record.license_key) {
-    return jsonResponse(
-      { ok: false, error: `License is not active (status=${record.status || "unknown"}).` },
-      403
-    );
+  // Burn owner_token on first successful claim so IHO-... can NEVER be re-harvested
+  let ownerToken = null;
+  let ownerTokenAlreadyClaimed = true;
+  if (record.owner_token) {
+    ownerToken = String(record.owner_token).trim();
+    ownerTokenAlreadyClaimed = false;
+    const updated = { ...record, owner_token_claimed_utc: new Date().toISOString() };
+    delete updated.owner_token;
+    await env.LICENSES_KV.put(`lic:${orderId}`, JSON.stringify(updated));
   }
 
   return jsonResponse(
     {
       ok: true,
       license_key: record.license_key,
-      owner_token: record.owner_token || null,
+      owner_token: ownerToken,
+      owner_token_already_claimed: ownerTokenAlreadyClaimed,
       status: record.status,
       product_id: record.product_id || "unknown",
       plan: record.plan || record.product_id || "unknown",

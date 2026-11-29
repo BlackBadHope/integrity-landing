@@ -11,10 +11,12 @@
  */
 
 import {
+  MAX_BODY_BYTES,
   appendAuditEvent,
   authenticateLicense,
   generatePrefixedKey,
   jsonResponse,
+  readJsonBody,
   sha256Hex,
   verifyTenantOwnerToken,
 } from "../../../_lib/control_plane.js";
@@ -59,12 +61,9 @@ export async function onRequestPost(context) {
     );
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
-  }
+  const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status);
+  const body = parsed.body;
 
   const label = String(body?.label || "").trim().slice(0, 64);
   const hostId = body?.host_id ? String(body.host_id).trim() : null;
@@ -149,11 +148,12 @@ export async function onRequestDelete(context) {
   const url = new URL(request.url);
   let subkeyId = String(url.searchParams.get("subkey_id") || "").trim();
   if (!subkeyId) {
-    try {
-      const body = await request.json();
-      subkeyId = String(body?.subkey_id || "").trim();
-    } catch {
-      // ignore
+    const parsed = await readJsonBody(request, MAX_BODY_BYTES);
+    if (!parsed.ok && parsed.status === 413) {
+      return jsonResponse({ ok: false, error: parsed.error }, 413);
+    }
+    if (parsed.ok) {
+      subkeyId = String(parsed.body?.subkey_id || "").trim();
     }
   }
   if (!subkeyId) return jsonResponse({ ok: false, error: "Missing subkey_id." }, 400);

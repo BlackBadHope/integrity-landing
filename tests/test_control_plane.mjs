@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
-import { hmacSha256Hex } from "../functions/_lib/control_plane.js";
+import {
+  hmacSha256Hex,
+  resolvePlanLimits,
+  sha256Hex,
+  validateWebhookUrl,
+} from "../functions/_lib/control_plane.js";
 import { onRequestPost as creemWebhook } from "../functions/api/creem-webhook.js";
 import {
   onRequestGet as alertsGet,
@@ -9,7 +17,10 @@ import {
 } from "../functions/api/v1/alerts/config.js";
 import { onRequestGet as dashboardOverview } from "../functions/api/v1/dashboard/overview.js";
 import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
-import { onRequestPost as hostHeartbeat } from "../functions/api/v1/hosts/heartbeat.js";
+import {
+  onRequestDelete as hostDelete,
+  onRequestPost as hostHeartbeat,
+} from "../functions/api/v1/hosts/heartbeat.js";
 import {
   onRequestDelete as keysDelete,
   onRequestGet as keysGet,
@@ -601,4 +612,572 @@ test("Cloud Dashboard v1.2: per-tenant IHO owner token, scoped IHA team keys, ho
     env,
   });
   assert.equal(revokedAgentTry.status, 403);
+});
+
+test("[P0-1] IHA- agent key cannot read order_id/email, owner_token burns after 1st claim, no status oracle, no plaintext key in key:<hash>", async () => {
+  const env = makeEnv();
+  const masterKey = await issueActiveLicense(env, "ord_p01_9876", "Lead.Owner@Acme.DEV", {
+    product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
+    plan: "Team",
+  });
+
+  // key:<hash> must NEVER store plaintext license_key or owner_token
+  const keyHash = await sha256Hex(masterKey);
+  const keyRec = await env.LICENSES_KV.get(`key:${keyHash}`, { type: "json" });
+  assert.ok(keyRec);
+  assert.equal("license_key" in keyRec, false);
+  assert.equal("owner_token" in keyRec, false);
+
+  // 1st claim returns owner_token and burns it from KV
+  const c1 = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_p01_9876", email: "lead.owner@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(c1.status, 200);
+  const d1 = await c1.json();
+  assert.equal(d1.license_key, masterKey);
+  assert.ok(d1.owner_token && d1.owner_token.startsWith("IHO-"));
+  assert.equal(d1.owner_token_already_claimed, false);
+  const ownerToken = d1.owner_token;
+
+  // Verify burned in KV
+  const licStored = await env.LICENSES_KV.get("lic:ord_p01_9876", { type: "json" });
+  assert.equal("owner_token" in licStored, false);
+  assert.ok(licStored.owner_token_claimed_utc);
+
+  // 2nd claim still returns license_key, NEVER re-issues owner_token
+  const c2 = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_p01_9876", email: "lead.owner@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(c2.status, 200);
+  const d2 = await c2.json();
+  assert.equal(d2.license_key, masterKey);
+  assert.equal(d2.owner_token, null);
+  assert.equal(d2.owner_token_already_claimed, true);
+
+  // Mint scoped agent key
+  const mkKey = await keysPost({
+    request: new Request("https://example.pages.dev/api/v1/keys/manage", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ label: "ci-box", host_id: "ci-box-1" }),
+    }),
+    env,
+  });
+  assert.equal(mkKey.status, 201);
+  const { agent_key: agentKey } = await mkKey.json();
+
+  // Overview for primary license: masked email + masked order_ref (...9876), NEVER raw order_id or raw email
+  const ovLicRes = await dashboardOverview({
+    request: new Request("https://example.pages.dev/api/v1/dashboard/overview", {
+      headers: { authorization: `Bearer ${masterKey}` },
+    }),
+    env,
+  });
+  const ovLic = await ovLicRes.json();
+  assert.equal(ovLic.license.email, "l***@acme.dev");
+  assert.equal(ovLic.license.order_ref, "...9876");
+  assert.equal("order_id" in ovLic.license, false);
+  assert.equal(JSON.stringify(ovLic).includes("ord_p01_9876"), false);
+  assert.equal(JSON.stringify(ovLic).includes("lead.owner@acme.dev"), false);
+
+  // Overview for scoped agent key: masked email, order_ref OMITTED completely
+  const ovAgentRes = await dashboardOverview({
+    request: new Request("https://example.pages.dev/api/v1/dashboard/overview", {
+      headers: { authorization: `Bearer ${agentKey}` },
+    }),
+    env,
+  });
+  const ovAgent = await ovAgentRes.json();
+  assert.equal(ovAgent.license.email, "l***@acme.dev");
+  assert.equal("order_ref" in ovAgent.license, false);
+  assert.equal("order_id" in ovAgent.license, false);
+
+  // No status oracle: identical 403 error message for missing order, wrong email, and revoked order
+  const errMissing = await (
+    await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_id: "ord_missing_xyz", email: "lead.owner@acme.dev" }),
+      }),
+      env,
+    })
+  ).json();
+  const errMismatch = await (
+    await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_id: "ord_p01_9876", email: "wrong@acme.dev" }),
+      }),
+      env,
+    })
+  ).json();
+
+  const refBody = JSON.stringify({ eventType: "refund.created", object: { order_id: "ord_p01_9876" } });
+  const refSig = await hmacSha256Hex(refBody, env.CREEM_WEBHOOK_SECRET);
+  await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": refSig },
+      body: refBody,
+    }),
+    env,
+  });
+
+  const errRevokedRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_p01_9876", email: "lead.owner@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(errRevokedRes.status, 403);
+  const errRevoked = await errRevokedRes.json();
+  assert.equal(errMissing.error, errMismatch.error);
+  assert.equal(errMismatch.error, errRevoked.error);
+});
+
+test("[P0-3] Creem sub_id cancel revokes license and replay after refund/cancel never resurrects", async () => {
+  const env = makeEnv();
+
+  // Oversized Creem webhook (>32 KB) -> 413
+  const hugeRes = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": "abc" },
+      body: "x".repeat(33 * 1024),
+    }),
+    env,
+  });
+  assert.equal(hugeRes.status, 413);
+
+  // 1. checkout.completed with order_id + subscription_id
+  const checkoutPayload = JSON.stringify({
+    id: "evt_001",
+    eventType: "checkout.completed",
+    object: {
+      order_id: "ord_sub_1",
+      subscription_id: "sub_live_999",
+      product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+      customer: { email: "ops@acme.dev" },
+    },
+  });
+  const checkoutSig = await hmacSha256Hex(checkoutPayload, env.CREEM_WEBHOOK_SECRET);
+  const rCheckout = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": checkoutSig },
+      body: checkoutPayload,
+    }),
+    env,
+  });
+  assert.equal(rCheckout.status, 200);
+  const lic1 = await env.LICENSES_KV.get("lic:ord_sub_1", { type: "json" });
+  const key = lic1.license_key;
+
+  // Claim once to burn owner_token
+  const claimRes = await licenseClaim({
+    request: new Request("https://example.pages.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_sub_1", email: "ops@acme.dev" }),
+    }),
+    env,
+  });
+  assert.equal(claimRes.status, 200);
+
+  // 2. subscription.active carrying ONLY object.id = "sub_live_999" reuses existing license & keeps owner_token burned
+  const activePayload = JSON.stringify({
+    id: "evt_002",
+    eventType: "subscription.active",
+    object: { id: "sub_live_999", product_id: "prod_5bmtq9jfGJRYYdafSPO0N3" },
+  });
+  const activeSig = await hmacSha256Hex(activePayload, env.CREEM_WEBHOOK_SECRET);
+  const rActive = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": activeSig },
+      body: activePayload,
+    }),
+    env,
+  });
+  assert.equal(rActive.status, 200);
+  const licAfterActive = await env.LICENSES_KV.get("lic:ord_sub_1", { type: "json" });
+  assert.equal(licAfterActive.license_key, key);
+  assert.equal("owner_token" in licAfterActive, false);
+  assert.equal(await env.LICENSES_KV.get("lic:sub_live_999", { type: "json" }), null);
+
+  // 3. subscription.canceled carrying ONLY object.id = "sub_live_999" (no order_id) revokes the license!
+  const cancelPayload = JSON.stringify({
+    id: "evt_003",
+    eventType: "subscription.canceled",
+    object: { id: "sub_live_999" },
+  });
+  const cancelSig = await hmacSha256Hex(cancelPayload, env.CREEM_WEBHOOK_SECRET);
+  const rCancel = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": cancelSig },
+      body: cancelPayload,
+    }),
+    env,
+  });
+  assert.equal(rCancel.status, 200);
+
+  const authAfterCancel = await ksGet({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      headers: { authorization: `Bearer ${key}` },
+    }),
+    env,
+  });
+  assert.equal(authAfterCancel.status, 403);
+
+  // 4. Replay of old signed checkout.completed MUST NOT resurrect!
+  const replayRes = await creemWebhook({
+    request: new Request("https://example.pages.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": checkoutSig },
+      body: checkoutPayload,
+    }),
+    env,
+  });
+  assert.equal(replayRes.status, 200);
+  assert.equal((await replayRes.json()).ignored, "revoked");
+
+  const authAfterReplay = await ksGet({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      headers: { authorization: `Bearer ${key}` },
+    }),
+    env,
+  });
+  assert.equal(authAfterReplay.status, 403);
+});
+
+test("[P0-5] DELETE /api/v1/hosts/heartbeat removes host (owner-only), frees quota slot, and writes audit", async () => {
+  const env = makeEnv();
+  const masterKey = await issueActiveLicense(env, "ord_host_del", "ops@acme.dev", {
+    product_id: "prod_5bmtq9jfGJRYYdafSPO0N3",
+    plan: "Pro Solo",
+  });
+  const claim = await (
+    await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_id: "ord_host_del", email: "ops@acme.dev" }),
+      }),
+      env,
+    })
+  ).json();
+  const ownerToken = claim.owner_token;
+
+  for (const h of ["h1", "h2", "h3"]) {
+    const r = await hostHeartbeat({
+      request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+        method: "POST",
+        headers: { authorization: `Bearer ${masterKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ host_id: h, os: "Linux", agents: ["claude"] }),
+      }),
+      env,
+    });
+    assert.equal(r.status, 200);
+  }
+
+  // Delete without owner token -> 403
+  const delNoOwner = await hostDelete({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat?host_id=h1", {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${masterKey}` },
+    }),
+    env,
+  });
+  assert.equal(delNoOwner.status, 403);
+
+  // Delete with owner token -> 200, frees slot for h4
+  const delOk = await hostDelete({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat?host_id=h1", {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${masterKey}`, "x-owner-admin-token": ownerToken },
+    }),
+    env,
+  });
+  assert.equal(delOk.status, 200);
+  assert.equal((await delOk.json()).host_count, 2);
+
+  const hb4 = await hostHeartbeat({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+      method: "POST",
+      headers: { authorization: `Bearer ${masterKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ host_id: "h4", os: "Linux", agents: ["codex"] }),
+    }),
+    env,
+  });
+  assert.equal(hb4.status, 200);
+
+  // Audit contains host_removed
+  const ov = await (
+    await dashboardOverview({
+      request: new Request("https://example.pages.dev/api/v1/dashboard/overview", {
+        headers: { authorization: `Bearer ${masterKey}` },
+      }),
+      env,
+    })
+  ).json();
+  assert.ok(ov.audit_logs.some((e) => e.type === "host_removed" && e.host_id === "h1"));
+});
+
+test("[P1-1] boundHostId and actor enforcement + recordHostActivity merges agents as union", async () => {
+  const env = makeEnv();
+  const masterKey = await issueActiveLicense(env, "ord_bound", "ops@acme.dev", {
+    product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
+  });
+  const claim = await (
+    await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_id: "ord_bound", email: "ops@acme.dev" }),
+      }),
+      env,
+    })
+  ).json();
+  const ownerToken = claim.owner_token;
+
+  const mkKey = await keysPost({
+    request: new Request("https://example.pages.dev/api/v1/keys/manage", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ label: "runner-alpha", host_id: "host-alpha" }),
+    }),
+    env,
+  });
+  const { agent_key: agentKey } = await mkKey.json();
+
+  // Mismatched host_id rejected with 403 across heartbeat, witness (GET & POST), and killswitch
+  const badHb = await hostHeartbeat({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ host_id: "host-victim", os: "Linux", agents: ["claude"] }),
+    }),
+    env,
+  });
+  assert.equal(badHb.status, 403);
+
+  const badWitPost = await witnessPost({
+    request: new Request("https://example.pages.dev/api/v1/witness/notarize", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        host_id: "host-victim",
+        agent_id: "claude",
+        turn_id: "t1",
+        event_sha256: "a".repeat(64),
+      }),
+    }),
+    env,
+  });
+  assert.equal(badWitPost.status, 403);
+
+  const badWitGet = await witnessGet({
+    request: new Request("https://example.pages.dev/api/v1/witness/notarize?host_id=host-victim", {
+      headers: { authorization: `Bearer ${agentKey}` },
+    }),
+    env,
+  });
+  assert.equal(badWitGet.status, 403);
+
+  const badKs = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "off", target: "claude", host_id: "host-victim", actor: "owner:spoof" }),
+    }),
+    env,
+  });
+  assert.equal(badKs.status, 403);
+
+  // Omitted host_id forces auth.boundHostId; actor prefixed with agent:runner-alpha; agents merged as union
+  const okHb = await hostHeartbeat({
+    request: new Request("https://example.pages.dev/api/v1/hosts/heartbeat", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ os: "Linux", agents: ["claude", "codex"] }),
+    }),
+    env,
+  });
+  assert.equal(okHb.status, 200);
+  assert.equal((await okHb.json()).host.host_id, "host-alpha");
+
+  const okWit = await witnessPost({
+    request: new Request("https://example.pages.dev/api/v1/witness/notarize", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ agent_id: "cursor", turn_id: "t2", event_sha256: "b".repeat(64) }),
+    }),
+    env,
+  });
+  assert.equal(okWit.status, 201);
+  assert.equal((await okWit.json()).receipt.host_id, "host-alpha");
+
+  const okKs = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "off", target: "grok", actor: "spoofed-owner" }),
+    }),
+    env,
+  });
+  assert.equal(okKs.status, 200);
+  const ksData = await okKs.json();
+  assert.ok(ksData.state.updated_by.startsWith("agent:runner-alpha"));
+
+  const ov = await (
+    await dashboardOverview({
+      request: new Request("https://example.pages.dev/api/v1/dashboard/overview", {
+        headers: { authorization: `Bearer ${masterKey}` },
+      }),
+      env,
+    })
+  ).json();
+  const alphaHost = ov.hosts.find((h) => h.host_id === "host-alpha");
+  assert.deepEqual([...alphaHost.agents].sort(), ["claude", "codex", "cursor"]);
+});
+
+test("[P0-7 + P1-4 + P2] ks_panic survives stale ks overwrite, anti-SSRF self-block, exact plan limits, body caps, HSTS + nosniff", async () => {
+  const env = makeEnv();
+  const key = await issueActiveLicense(env, "ord_panic_kv", "ops@acme.dev", {
+    product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
+  });
+  const claim = await (
+    await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_id: "ord_panic_kv", email: "ops@acme.dev" }),
+      }),
+      env,
+    })
+  ).json();
+  const ownerToken = claim.owner_token;
+
+  // Trigger panic -> writes ks_panic:<tenantId>
+  const pRes = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "panic", reason: "emergency halt" }),
+    }),
+    env,
+  });
+  assert.equal(pRes.status, 200);
+  // Verify HSTS & X-Content-Type-Options headers on API response
+  assert.equal(pRes.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains");
+  assert.equal(pRes.headers.get("x-content-type-options"), "nosniff");
+
+  const { tenant_id: tenantId } = await pRes.json();
+
+  // Simulate stale KV PoP overwriting ks:<tenantId> with master_panic: false
+  const staleKs = await env.KILLSWITCH_KV.get(`ks:${tenantId}`, { type: "json" });
+  staleKs.master_panic = false;
+  await env.KILLSWITCH_KV.put(`ks:${tenantId}`, JSON.stringify(staleKs));
+
+  // Concurrent `off` MUST NOT clear panic — merges ks_panic:<tenantId>
+  const offRes = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "off", target: "claude" }),
+    }),
+    env,
+  });
+  assert.equal(offRes.status, 200);
+  assert.equal((await offRes.json()).state.master_panic, true);
+
+  // GET also sees master_panic: true
+  const getRes = await ksGet({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      headers: { authorization: `Bearer ${key}` },
+    }),
+    env,
+  });
+  assert.equal((await getRes.json()).state.master_panic, true);
+
+  // Owner-verified resume clears ks_panic:<tenantId>
+  const resRes = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${key}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ action: "resume", reason: "all clear" }),
+    }),
+    env,
+  });
+  assert.equal(resRes.status, 200);
+  assert.equal((await resRes.json()).state.master_panic, false);
+
+  // Anti-SSRF blocks self-referential control plane domains
+  assert.equal(validateWebhookUrl("https://integrity.subnet.zp.ua/api/waitlist").ok, false);
+  assert.equal(validateWebhookUrl("https://integrity-harness.pages.dev/api/waitlist").ok, false);
+
+  // Exact plan limits (no substring "49"/"149" traps)
+  assert.equal(resolvePlanLimits("prod_abc49xyz", "").tier, "pro");
+  assert.equal(resolvePlanLimits("prod_abc149xyz", "").tier, "pro");
+  assert.equal(resolvePlanLimits("prod_steam_user", "steam").tier, "pro");
+  assert.equal(resolvePlanLimits("prod_4Wxomxb6RNjMzwblxKPkNe", "").tier, "team");
+  assert.equal(resolvePlanLimits("prod_22iLsWuuHUdHmTNwYABzs5", "").tier, "enterprise");
+  assert.equal(resolvePlanLimits("", "Team Plan").tier, "team");
+  assert.equal(resolvePlanLimits("", "Enterprise Plan").tier, "enterprise");
+
+  // Body size caps (>16 KB -> 413)
+  const bigBody = JSON.stringify({ pad: "a".repeat(17 * 1024) });
+  const bigWl = await waitlistPost({
+    request: new Request("https://example.pages.dev/api/waitlist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: bigBody,
+    }),
+    env,
+  });
+  assert.equal(bigWl.status, 413);
+  assert.equal(bigWl.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains");
+
+  const bigKs = await ksPost({
+    request: new Request("https://example.pages.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: bigBody,
+    }),
+    env,
+  });
+  assert.equal(bigKs.status, 413);
+
+  // Verify _headers file includes HSTS & nosniff
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const headersFile = fs.readFileSync(path.resolve(__dirname, "..", "_headers"), "utf-8");
+  assert.match(headersFile, /Strict-Transport-Security:\s*max-age=31536000;\s*includeSubDomains/i);
+  assert.match(headersFile, /X-Content-Type-Options:\s*nosniff/i);
 });
