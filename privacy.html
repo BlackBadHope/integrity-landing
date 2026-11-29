@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Integrity Harness</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #121722;
+      --border: #1e2736;
+      --text: #e6edf3;
+      --muted: #9ba7b4;
+      --accent: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      padding: 40px 20px 80px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 36px 32px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .back { display: inline-block; margin-bottom: 20px; font-size: 14px; }
+    h1 { font-size: 28px; margin-bottom: 6px; }
+    .updated { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    h2 { font-size: 18px; margin: 24px 0 10px; color: var(--green); }
+    p, li { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+    ul { padding-left: 20px; margin-bottom: 12px; }
+    strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" href="/">&larr; Back to Integrity Harness</a>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Effective date: November 29, 2026 &middot; Operator: Integrity Harness (BlackBadHope)</p>
+
+    <h2>1. Local-First Principle (Zero Source Code Upload)</h2>
+    <p>
+      Integrity Harness is architected with a strict separation between the <strong>Local Data Plane</strong> and the
+      <strong>Cloud Control Plane</strong>. Your source code, local files, credentials, environment variables, and
+      terminal transcripts stay on your machine and are <strong>never uploaded</strong> to our servers.
+    </p>
+
+    <h2>2. Information We Collect</h2>
+    <ul>
+      <li><strong>Waitlist &amp; Support Inquiries:</strong> Email address, selected target plan, and optional tool preferences submitted through the waitlist form or emailed to <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a>.</li>
+      <li><strong>Billing &amp; Subscription Metadata:</strong> Payments, tax/VAT collection, and invoicing are processed by our Merchant of Record, <strong>Creem.io</strong>. We do not store raw payment card details. Creem sends signed webhook events containing order ID, subscription status, product ID, and customer email so we can issue and manage tenant license keys.</li>
+      <li><strong>Control Plane Telemetry (Paid Plans Only):</strong> SHA-256 cryptographic digest hashes, timestamps, host identifiers, and killswitch state flags submitted explicitly via your authenticated Bearer license key (strictly capped at 16 KB metadata payloads).</li>
+    </ul>
+
+    <h2>3. How We Use Information</h2>
+    <ul>
+      <li>Provision, authenticate, and revoke paid Cloud Control Plane license keys.</li>
+      <li>Provide SHA-256 Cloud Witness notarization and central fleet killswitch state sync.</li>
+      <li>Respond to customer support, cancellation, and refund requests.</li>
+    </ul>
+
+    <h2>4. Data Storage &amp; Subprocessors</h2>
+    <ul>
+      <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, encrypted license hashes, and witness/killswitch state.</li>
+      <li><strong>Creem.io:</strong> Merchant of Record for subscription checkout, billing, receipts, and tax compliance.</li>
+    </ul>
+
+    <h2>5. Data Retention &amp; Deletion</h2>
+    <p>
+      We retain license and waitlist records only for as long as needed to operate your subscription or fulfill legal
+      accounting obligations. You may request export or deletion of your email and tenant metadata at any time by
+      emailing <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a>. We process deletion requests within 14 days.
+    </p>
+
+    <h2>6. Contact</h2>
+    <p>
+      For privacy questions or data deletion requests, contact us at
+      <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a>.
+    </p>
+  </main>
+</body>
+</html>
