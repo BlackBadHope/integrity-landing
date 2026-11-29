@@ -541,7 +541,7 @@
       const baseUrl =
         window.location.protocol === "http:" || window.location.protocol === "https:"
           ? window.location.origin
-          : "https://integrity-harness.pages.dev";
+          : "https://integrity.subnet.zp.ua";
 
       // Support optional Creem redirect query params (?order_id=...&email=...)
       const params = new URLSearchParams(window.location.search);
@@ -586,7 +586,7 @@
         }
         return [
           "# 1. Download 1-file stdlib CLI (Python 3.10+)",
-          `curl -fsSL "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
+          `curl -fsSL -A "integrity-harness-cli/1.0" "${baseUrl}/clients/integrity_cloud_cli.py" -o integrity_cloud_cli.py`,
           "",
           "# 2. Export your Bearer license key",
           `export INTEGRITY_BASE_URL="${baseUrl}"`,

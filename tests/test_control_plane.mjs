@@ -76,6 +76,8 @@ test("GET /api/v1/health reports active bindings and endpoints including license
   assert.equal(data.bindings.witness_kv, true);
   assert.equal(data.bindings.killswitch_kv, true);
   assert.equal(data.bindings.witness_signing_configured, true);
+  assert.equal(data.bindings.owner_admin_configured, true);
+  assert.equal(data.bindings.creem_webhook_configured, true);
 });
 
 test("POST /api/waitlist persists valid lead and traps honeypot bots", async () => {

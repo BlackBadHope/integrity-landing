@@ -1225,7 +1225,7 @@
           Have an <code>IH-…</code> license key? Download our 1-file Python stdlib client (<a href="/clients/integrity_cloud_cli.py" style="color: var(--accent);">clients/integrity_cloud_cli.py</a>) — hashes stay local, source code is never uploaded:
         </p>
         <div class="code-box">
-          <code>curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity-harness.pages.dev/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
+          <code>curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
           Also available as <strong>6 Live 1-click MCP Skill Packs</strong> on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi (BadBlackHope)</a>:
@@ -1369,7 +1369,7 @@ python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
           <summary>8. Why does curl or Python urllib get HTTP 403 on *.pages.dev?</summary>
           <div class="faq-body">
             <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.0</code> automatically:</p>
-            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity-harness.pages.dev/clients/integrity_cloud_cli.py
+            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.0" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
 python3 integrity_cloud_cli.py health</code>
           </div>
         </details>

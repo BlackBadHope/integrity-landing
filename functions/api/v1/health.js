@@ -27,6 +27,7 @@ export async function onRequestGet(context) {
       killswitch_kv: Boolean(env.KILLSWITCH_KV),
       witness_signing_configured: Boolean(env.WITNESS_SIGNING_SECRET),
       owner_admin_configured: Boolean(env.OWNER_ADMIN_SECRET),
+      creem_webhook_configured: Boolean(env.CREEM_WEBHOOK_SECRET),
     },
   });
 }
