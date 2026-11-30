@@ -36,6 +36,8 @@ import {
   onRequestPost as witnessPost,
 } from "../functions/api/v1/witness/notarize.js";
 import { onRequestPost as waitlistPost } from "../functions/api/waitlist.js";
+import { onRequest as v2ApiProxy } from "../functions/api/v2/[[path]].js";
+import { onRequestGet as v2JwksProxy } from "../functions/.well-known/jwks.json.js";
 
 class MemoryKV {
   constructor() {
@@ -1419,4 +1421,86 @@ test("[STRANGLER v2] Creem webhook syncs plan provisioning and suspension to Pla
   assert.equal(captured[1].tenant, "tenant-sub_v2_bridge_1");
   assert.equal(captured[1].body.plan_tier, "suspended");
   assert.equal(captured[1].body.max_hosts, 0);
+});
+
+test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwks.json via V2_CONTROL_PLANE binding", async () => {
+  const seen = [];
+  const env = {
+    ...makeEnv(),
+    V2_CONTROL_PLANE: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        const bodyText = req.method === "GET" || req.method === "OPTIONS" ? "" : await req.text();
+        seen.push({
+          method: req.method,
+          pathname: u.pathname,
+          search: u.search,
+          auth: req.headers.get("Authorization"),
+          contentType: req.headers.get("Content-Type"),
+          tenant: req.headers.get("X-Integrity-Tenant"),
+          bootstrap: req.headers.get("X-Bootstrap-Secret"),
+          origin: req.headers.get("Origin"),
+          ip: req.headers.get("CF-Connecting-IP"),
+          bodyText,
+        });
+        if (u.pathname === "/.well-known/jwks.json") {
+          return new Response(
+            JSON.stringify({ keys: [{ kty: "OKP", crv: "Ed25519", kid: "witness-staging-2026-11-30", x: "pubX" }] }),
+            { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } },
+          );
+        }
+        return new Response(JSON.stringify({ ok: true, proxied: u.pathname }), {
+          status: 201,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        });
+      },
+    },
+  };
+
+  // 1. POST /api/v2/go/issue with auth + tenant + origin + IP + JSON body
+  const postRes = await v2ApiProxy({
+    request: new Request("https://integrity.subnet.zp.ua/api/v2/go/issue?strict=1", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer intg_v2_test_token_1234",
+        "Content-Type": "application/json",
+        "X-Integrity-Tenant": "tenant-acme-prod",
+        "X-Bootstrap-Secret": "boot_test_secret",
+        Origin: "https://integrity.subnet.zp.ua",
+        "CF-Connecting-IP": "203.0.113.42",
+      },
+      body: JSON.stringify({ category: "deploy", ttl_seconds: 300 }),
+    }),
+    env,
+  });
+  assert.equal(postRes.status, 201);
+  assert.deepEqual(await postRes.json(), { ok: true, proxied: "/api/v2/go/issue" });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].method, "POST");
+  assert.equal(seen[0].pathname, "/api/v2/go/issue");
+  assert.equal(seen[0].search, "?strict=1");
+  assert.equal(seen[0].auth, "Bearer intg_v2_test_token_1234");
+  assert.equal(seen[0].contentType, "application/json");
+  assert.equal(seen[0].tenant, "tenant-acme-prod");
+  assert.equal(seen[0].bootstrap, "boot_test_secret");
+  assert.equal(seen[0].origin, "https://integrity.subnet.zp.ua");
+  assert.equal(seen[0].ip, "203.0.113.42");
+  assert.deepEqual(JSON.parse(seen[0].bodyText), { category: "deploy", ttl_seconds: 300 });
+
+  // 2. GET /.well-known/jwks.json
+  const jwksRes = await v2JwksProxy({
+    request: new Request("https://integrity.subnet.zp.ua/.well-known/jwks.json", {
+      method: "GET",
+      headers: { Origin: "https://integrity.subnet.zp.ua", "CF-Connecting-IP": "203.0.113.42" },
+    }),
+    env,
+  });
+  assert.equal(jwksRes.status, 200);
+  const jwksData = await jwksRes.json();
+  assert.equal(jwksData.keys.length, 1);
+  assert.equal(jwksData.keys[0].kid, "witness-staging-2026-11-30");
+  assert.equal(seen.length, 2);
+  assert.equal(seen[1].method, "GET");
+  assert.equal(seen[1].pathname, "/.well-known/jwks.json");
+  assert.equal(seen[1].origin, "https://integrity.subnet.zp.ua");
 });

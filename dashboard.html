@@ -323,6 +323,83 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
     .modal-card h3 { color: var(--red); font-size: 18px; margin-bottom: 10px; }
+    .modal-card.go-modal {
+      border-color: var(--green-border);
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card.go-modal h3 { color: var(--green); }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: var(--bg-elev);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) { .tier-grid { grid-template-columns: 1fr; } }
+    .tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 13px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+    .tier-btn:hover:not(:disabled) { border-color: var(--accent); background: #141a26; }
+    .tier-btn:active:not(:disabled) { transform: translateY(1px); }
+    .tier-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tier-btn .tier-name { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+    .tier-btn .tier-desc { font-size: 12px; color: var(--text-muted); }
+    .tier-btn.tier-open.active-tier { border-color: var(--green); background: var(--green-bg); }
+    .tier-btn.tier-readonly.active-tier { border-color: var(--accent); background: var(--blue-bg); }
+    .tier-btn.tier-lockdown.active-tier { border-color: var(--amber); background: var(--amber-bg); }
+    .tier-btn.tier-kill { border-color: var(--red-border); }
+    .tier-btn.tier-kill.active-tier { border-color: var(--red); background: var(--red-bg); }
+
+    .banner.warn {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+    .banner.readonly {
+      border-color: rgba(59, 130, 246, 0.4);
+      background: var(--blue-bg);
+    }
 
     .toast {
       position: fixed;
@@ -363,6 +440,7 @@
         <a href="/">Home</a>
         <a href="/activate.html">Activate Key</a>
         <a href="/dashboard.html" class="active">Dashboard</a>
+        <a href="/security.html">Security &amp; DPA</a>
         <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Billing / Cancel</a>
         <a href="/privacy.html">Privacy</a>
       </nav>
@@ -374,23 +452,50 @@
     <section id="auth-section">
       <div class="grid-2" style="align-items: start; margin-top: 16px;">
         <div class="card">
-          <div class="badge green" style="margin-bottom: 12px;">Zero Source-Code Upload · HMAC-Signed Control Plane</div>
+          <div id="signin-arch-badge" class="badge green" style="margin-bottom: 12px;">Zero Source-Code Upload · HMAC-Signed Control Plane</div>
           <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px;">Sign In to Your Fleet Control Plane</h1>
-          <p class="muted" style="margin-bottom: 20px;">
+
+          <div class="mode-switch" role="tablist" aria-label="Control Plane API Mode">
+            <button type="button" id="mode-btn-v1" class="mode-btn active" data-auth-mode="v1" role="tab" aria-selected="true">v1.3 KV</button>
+            <button type="button" id="mode-btn-v2" class="mode-btn" data-auth-mode="v2" role="tab" aria-selected="false">v2.0 Platform DO + Ed25519</button>
+          </div>
+
+          <p id="signin-desc-v1" class="muted" style="margin-bottom: 20px;">
             Enter your <code>IH-...</code> License Key (from <a href="/activate.html">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, remove hosts, and configure Telegram/Slack alerts.
+          </p>
+          <p id="signin-desc-v2" class="muted hidden" style="margin-bottom: 20px;">
+            Connect to the <strong>Platform 2.0</strong> linearizable SQLite Durable Object control plane with asymmetric <strong>Ed25519 JWKS</strong> witness verification, 4-tier CAS killswitch, single-use JIT GO-Tokens, and streaming OCSF v1.3 NDJSON SIEM export.
           </p>
 
           <form id="login-form">
-            <div class="field">
-              <label for="in-license">LICENSE KEY (IH-... or scoped agent key IHA-...)</label>
-              <input id="in-license" type="password" placeholder="IH-XXXX-XXXX-XXXX-XXXX-..." autocomplete="off" required />
+            <div id="login-fields-v1">
+              <div class="field">
+                <label for="in-license">LICENSE KEY (IH-... or scoped agent key IHA-...)</label>
+                <input id="in-license" type="password" placeholder="IH-XXXX-XXXX-XXXX-XXXX-... (paste intg_v2_ to auto-switch)" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="in-owner">OWNER UNLOCK TOKEN (IHO-... — optional, required for Resume / Team Keys / Alerts)</label>
+                <input id="in-owner" type="password" placeholder="IHO-XXXX-XXXX-XXXX-... (leave blank for Read + Panic mode)" autocomplete="off" />
+              </div>
             </div>
-            <div class="field">
-              <label for="in-owner">OWNER UNLOCK TOKEN (IHO-... — optional, required for Resume / Team Keys / Alerts)</label>
-              <input id="in-owner" type="password" placeholder="IHO-XXXX-XXXX-XXXX-... (leave blank for Read + Panic mode)" autocomplete="off" />
+
+            <div id="login-fields-v2" class="hidden">
+              <div class="field">
+                <label for="in-v2-tenant">TENANT ID (X-Integrity-Tenant)</label>
+                <input id="in-v2-tenant" type="text" placeholder="e.g. tenant-acme-prod" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="in-v2-token">BEARER TOKEN (intg_v2_...)</label>
+                <input id="in-v2-token" type="password" placeholder="intg_v2_..." autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="in-v2-base">v2 API BASE URL (optional — defaults to current origin)</label>
+                <input id="in-v2-base" type="url" placeholder="https://integrity.subnet.zp.ua" autocomplete="off" />
+              </div>
             </div>
+
             <div class="row" style="margin-top: 16px;">
-              <button type="submit" class="btn primary">Connect to Control Plane</button>
+              <button type="submit" id="btn-connect" class="btn primary">Connect to Control Plane</button>
               <button type="button" id="btn-demo" class="btn">Preview Interactive Demo Fleet</button>
             </div>
             <p id="login-err" class="dim" style="color: var(--red); margin-top: 10px;"></p>
@@ -433,10 +538,12 @@
             <strong id="banner-title" style="font-size: 16px;">FLEET ARMED — NORMAL OPERATION</strong>
             <span id="badge-plan" class="badge blue">Pro Solo</span>
             <span id="badge-owner" class="badge amber">Read + Panic Only</span>
+            <span id="badge-jwks-header" class="badge green hidden">Ed25519 JWKS Verified</span>
           </div>
           <div id="banner-sub" class="muted">Tenant — · Killswitch v0 · Last updated —</div>
         </div>
         <div class="row">
+          <button type="button" id="btn-open-go-modal" class="btn primary sm hidden">Mint JIT GO-Token</button>
           <button type="button" id="btn-unlock-inline" class="btn sm hidden">Unlock Owner Controls</button>
           <button type="button" id="btn-auto-refresh" class="btn sm" aria-pressed="false">Auto-Refresh 30s: OFF</button>
           <button type="button" id="btn-refresh" class="btn sm">Refresh</button>
@@ -488,7 +595,8 @@
 
       <!-- TAB 1: KILLSWITCH -->
       <div id="tab-killswitch" class="panel active">
-        <div class="grid-2">
+        <!-- v1.3 KV KILLSWITCH UI (100% preserved) -->
+        <div id="ks-panel-v1" class="grid-2">
           <div class="card" style="border-color: var(--red-border);">
             <h2>Emergency Fleet Killswitch</h2>
             <p class="muted" style="margin-bottom: 14px;">
@@ -515,6 +623,64 @@
             <div id="scope-grid" class="toggle-grid"></div>
           </div>
         </div>
+
+        <!-- v2.0 PLATFORM DO 4-TIER CAS KILLSWITCH + JIT GO-TOKENS -->
+        <div id="ks-panel-v2" class="grid-2 hidden">
+          <div class="card" style="border-color: var(--red-border);">
+            <div class="row" style="margin-bottom: 8px;">
+              <h2 style="margin-bottom: 0;">4-Tier Linearizable CAS Killswitch</h2>
+              <div class="spacer"></div>
+              <span id="v2-ks-version-badge" class="badge blue">CAS v1</span>
+            </div>
+            <p class="muted" style="margin-bottom: 14px;">
+              Backed by per-tenant SQLite Durable Object with optimistic <code>expectedVersion</code> CAS. Agent/operator keys may only tighten severity; loosening requires <code>tenant_owner</code>. Zero vendor backdoor.
+            </p>
+            <div class="field">
+              <label for="v2-ks-reason">TRANSITION REASON (required, &ge; 3 chars)</label>
+              <input id="v2-ks-reason" type="text" placeholder="e.g. Incident triage — halting writes across prod fleet" maxlength="200" />
+            </div>
+            <div class="tier-grid">
+              <button type="button" class="tier-btn tier-open" data-v2-mode="OPEN">
+                <span class="tier-name" style="color: var(--green);">0 · OPEN</span>
+                <span class="tier-desc">Normal operation — policy rules &amp; evidence gates enforced.</span>
+              </button>
+              <button type="button" class="tier-btn tier-readonly" data-v2-mode="READ_ONLY">
+                <span class="tier-name" style="color: var(--accent);">1 · READ_ONLY</span>
+                <span class="tier-desc">Block all mutating writes, deploys, and shell modifications.</span>
+              </button>
+              <button type="button" class="tier-btn tier-lockdown" data-v2-mode="LOCKDOWN">
+                <span class="tier-name" style="color: var(--amber);">2 · LOCKDOWN</span>
+                <span class="tier-desc">Require single-use Ed25519 JIT GO-Token for privileged ops.</span>
+              </button>
+              <button type="button" class="tier-btn tier-kill" data-v2-mode="KILL">
+                <span class="tier-name" style="color: var(--red);">3 · KILL (PANIC)</span>
+                <span class="tier-desc">Immediate hard halt across every connected Go daemon.</span>
+              </button>
+            </div>
+            <button id="btn-v2-panic" type="button" class="btn panic-big" style="margin-top: 14px;">
+              TRIGGER FLEET KILL (CAS PANIC)
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="row" style="margin-bottom: 8px;">
+              <h2 style="margin-bottom: 0;">Single-Use Ed25519 JIT GO-Tokens</h2>
+              <div class="spacer"></div>
+              <span class="badge green">IGOT+jwt · EdDSA</span>
+            </div>
+            <p class="muted" style="margin-bottom: 14px;">
+              Mint short-lived (60–900s), single-use Ed25519 GO-Tokens scoped to <code>ssh</code>, <code>deploy</code>, <code>terraform</code>, or <code>db_write</code>, with optional exact command SHA-256 binding. Nonces are atomically burned in TenantDO SQLite to block replay.
+            </p>
+            <div class="row" style="margin-bottom: 16px;">
+              <button type="button" id="btn-open-go-modal-card" class="btn primary">Mint JIT GO-Token</button>
+              <button type="button" id="btn-v2-export-ocsf-quick" class="btn">Download OCSF v1.3 NDJSON</button>
+            </div>
+            <div style="padding-top: 14px; border-top: 1px solid var(--border);">
+              <h3>Current Killswitch Telemetry</h3>
+              <div id="v2-ks-meta" class="code-box" style="font-size: 12px;">Mode: OPEN · CAS Version: v1</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 2: HOSTS -->
@@ -535,9 +701,9 @@
                   <th>Host ID</th>
                   <th>Status</th>
                   <th>OS</th>
-                  <th>Agents</th>
-                  <th>Witness Seq</th>
-                  <th>Last Event</th>
+                  <th id="th-hosts-col4">Agents</th>
+                  <th id="th-hosts-col5">Witness Seq</th>
+                  <th id="th-hosts-col6">Last Event</th>
                   <th>Last Seen (UTC)</th>
                   <th>Action</th>
                 </tr>
@@ -549,7 +715,7 @@
           </div>
           <div style="margin-top: 16px;">
             <div class="row" style="margin-bottom: 8px;">
-              <h3 style="margin-bottom: 0;">Connect a New Machine to Big Red PANIC (2-Line Workflow)</h3>
+              <h3 id="cli-snippet-title" style="margin-bottom: 0;">Connect a New Machine to Big Red PANIC (2-Line Workflow)</h3>
               <div class="spacer"></div>
               <div class="seg-tabs" role="tablist" aria-label="CLI Shell">
                 <button type="button" class="seg-btn active" data-cli-shell="bash">Linux / macOS</button>
@@ -567,10 +733,14 @@
         <div class="card">
           <div class="row" style="margin-bottom: 12px;">
             <div>
-              <h2>Cloud Witness SHA-256 Receipt Chain</h2>
-              <p class="muted">Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.</p>
+              <div class="row" style="gap: 8px; margin-bottom: 4px;">
+                <h2 style="margin-bottom: 0;">Cloud Witness SHA-256 Receipt Chain</h2>
+                <span id="badge-jwks-witness" class="badge green hidden">Ed25519 JWKS Verified</span>
+              </div>
+              <p id="witness-card-desc" class="muted">Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.</p>
             </div>
             <div class="spacer"></div>
+            <a id="btn-view-jwks" href="/.well-known/jwks.json" target="_blank" rel="noopener noreferrer" class="btn sm hidden">View Public JWKS</a>
             <button type="button" id="btn-export-witness-json" class="btn sm">Export Witness JSON</button>
           </div>
           <div class="table-wrap">
@@ -579,12 +749,12 @@
                 <tr>
                   <th>Seq</th>
                   <th>Host</th>
-                  <th>Agent</th>
-                  <th>Turn ID</th>
+                  <th id="th-wit-col3">Agent</th>
+                  <th id="th-wit-col4">Turn ID</th>
                   <th>Event SHA-256</th>
                   <th>Receipt SHA-256</th>
                   <th>Signature</th>
-                  <th>Tools / Tokens</th>
+                  <th id="th-wit-col8">Tools / Tokens</th>
                   <th>Notarized (UTC)</th>
                 </tr>
               </thead>
@@ -602,7 +772,7 @@
           <div class="row" style="margin-bottom: 12px;">
             <div>
               <h2>Block &amp; Control-Plane Audit Timeline</h2>
-              <p class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, host lifecycle, key lifecycle, and alert changes.</p>
+              <p id="audit-card-desc" class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, host lifecycle, key lifecycle, and alert changes.</p>
             </div>
             <div class="spacer"></div>
             <select id="audit-filter" style="background: var(--bg-code); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px;">
@@ -611,6 +781,7 @@
               <option value="panic">Panic &amp; Resume</option>
               <option value="keys">Keys, Hosts &amp; Alerts</option>
             </select>
+            <button type="button" id="btn-export-ocsf-ndjson" class="btn primary sm hidden">Download OCSF v1.3 NDJSON</button>
             <button type="button" id="btn-export-audit-json" class="btn sm">Export JSON</button>
             <button type="button" id="btn-export-audit-csv" class="btn sm">Export CSV</button>
           </div>
@@ -621,7 +792,7 @@
                   <th>Time (UTC)</th>
                   <th>Event</th>
                   <th>Actor</th>
-                  <th>Host</th>
+                  <th id="th-audit-col4">Host</th>
                   <th>Target</th>
                   <th>Detail</th>
                 </tr>
@@ -639,8 +810,8 @@
         <div class="grid-2">
           <!-- TEAM KEYS -->
           <div class="card">
-            <h2>Team Scoped Agent Sub-Keys (<code>IHA-...</code>)</h2>
-            <p class="muted" style="margin-bottom: 14px;">
+            <h2 id="keys-card-title">Team Scoped Agent Sub-Keys (<code>IHA-...</code>)</h2>
+            <p id="keys-card-desc" class="muted" style="margin-bottom: 14px;">
               Give each developer laptop or CI runner its own scoped <code>IHA-...</code> key. Agent sub-keys can send heartbeats, notarize Witness digests, and trigger Panic — but can <strong>never</strong> resume or modify settings. Revoke any stolen key in 1 click.
             </p>
             <form id="create-key-form" style="margin-bottom: 14px;">
@@ -649,12 +820,22 @@
                   <label for="new-key-label">LABEL / TEAMMATE</label>
                   <input id="new-key-label" type="text" placeholder="e.g. alex-macbook or ci-runner-01" required maxlength="64" />
                 </div>
-                <div class="field" style="margin-bottom: 0;">
+                <div id="wrap-key-host-v1" class="field" style="margin-bottom: 0;">
                   <label for="new-key-host">BOUND HOST ID (optional)</label>
                   <input id="new-key-host" type="text" placeholder="e.g. ci-runner-01" maxlength="64" />
                 </div>
+                <div id="wrap-key-role-v2" class="field hidden" style="margin-bottom: 0;">
+                  <label for="new-key-role">SUBKEY ROLE (RBAC + SCOPES)</label>
+                  <select id="new-key-role">
+                    <option value="daemon">daemon (heartbeat, witness, tighten, go:verify)</option>
+                    <option value="agent">agent (witness, killswitch:tighten)</option>
+                    <option value="operator">operator (overview, hosts, tighten, go:issue)</option>
+                    <option value="auditor">auditor (read-only + OCSF audit export)</option>
+                    <option value="tenant_owner">tenant_owner (full tenant authority)</option>
+                  </select>
+                </div>
               </div>
-              <button type="submit" class="btn primary sm" style="margin-top: 10px;">Issue Scoped Agent Key (Owner)</button>
+              <button type="submit" id="btn-create-key" class="btn primary sm" style="margin-top: 10px;">Issue Scoped Agent Key (Owner)</button>
             </form>
 
             <div id="minted-key-wrap" class="hidden" style="margin-bottom: 14px;">
@@ -671,8 +852,8 @@
                 <thead>
                   <tr>
                     <th>Label</th>
-                    <th>Key Prefix</th>
-                    <th>Host</th>
+                    <th id="th-keys-col2">Key Prefix</th>
+                    <th id="th-keys-col3">Host</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -684,8 +865,8 @@
             </div>
           </div>
 
-          <!-- TELEGRAM & SLACK ALERTS -->
-          <div class="card">
+          <!-- TELEGRAM & SLACK ALERTS (v1.3) -->
+          <div id="alerts-card-v1" class="card">
             <h2>Telegram &amp; Slack / Discord Alerts</h2>
             <p class="muted" style="margin-bottom: 14px;">
               Receive instant push notifications whenever Panic is triggered, cleared, or an AI agent action is blocked. Secrets are stored write-only in Cloudflare KV and never sent back to the browser.
@@ -720,6 +901,24 @@
               </div>
             </form>
           </div>
+
+          <!-- PLATFORM 2.0 CRYPTOGRAPHIC TRUST ROOT & SIEM EXPORT CARD (v2.0) -->
+          <div id="v2-trust-card" class="card hidden">
+            <h2>Ed25519 JWKS Trust Root &amp; OCSF SIEM Export</h2>
+            <p class="muted" style="margin-bottom: 14px;">
+              Platform 2.0 signs every Witness receipt and JIT GO-Token with asymmetric Ed25519 keys published via <code>/.well-known/jwks.json</code>. Third-party auditors verify receipts 100% offline with zero shared secrets.
+            </p>
+            <div class="row" style="margin-bottom: 12px;">
+              <span id="badge-jwks-keys" class="badge green">Ed25519 JWKS Verified</span>
+              <span id="badge-v2-plan-tier" class="badge blue">SQLite DO</span>
+            </div>
+            <div id="v2-jwks-summary" class="code-box" style="margin-bottom: 14px; font-size: 12px;">Loading JWKS metadata...</div>
+            <div class="row">
+              <button type="button" id="btn-v2-export-ocsf-keys" class="btn primary sm">Download OCSF v1.3 NDJSON</button>
+              <a id="link-v2-jwks-card" href="/.well-known/jwks.json" target="_blank" rel="noopener noreferrer" class="btn sm">Open JWKS JSON</a>
+              <a href="/security.html" class="btn sm">Security &amp; DPA Docs</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -729,7 +928,7 @@
   <div id="panic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="panic-modal-title">
     <div class="modal-card">
       <h3 id="panic-modal-title">Confirm Fleet Master PANIC</h3>
-      <p class="muted" style="margin-bottom: 12px;">
+      <p id="panic-modal-desc" class="muted" style="margin-bottom: 12px;">
         This will immediately activate <strong>Master Panic</strong> across all connected hosts and dispatch configured Telegram/Slack alerts. Agents cannot clear Panic — restoring access requires your <code>IHO-...</code> Owner Unlock Token.
       </p>
       <div class="code-box" id="panic-modal-reason" style="margin-bottom: 16px; border-color: var(--red-border);"></div>
@@ -740,14 +939,78 @@
     </div>
   </div>
 
+  <!-- MINT JIT GO-TOKEN MODAL (v2.0) -->
+  <div id="go-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="go-modal-title">
+    <div class="modal-card go-modal">
+      <div class="row" style="margin-bottom: 8px;">
+        <h3 id="go-modal-title" style="margin-bottom: 0;">Mint Single-Use JIT GO-Token</h3>
+        <div class="spacer"></div>
+        <span class="badge green">Ed25519 · IGOT+jwt</span>
+      </div>
+      <p class="muted" style="margin-bottom: 14px;">
+        Issue a short-lived cryptographic GO-Token via <code>POST /api/v2/go/issue</code>. If you enter a command below, its SHA-256 digest is computed locally in your browser — the raw command never leaves your device.
+      </p>
+      <form id="go-mint-form">
+        <div class="grid-2" style="gap: 10px;">
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="go-category">SCOPE CATEGORY</label>
+            <select id="go-category" required>
+              <option value="ssh">ssh</option>
+              <option value="deploy">deploy</option>
+              <option value="terraform">terraform</option>
+              <option value="db_write">db_write</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="go-ttl">TTL SECONDS (60..900)</label>
+            <input id="go-ttl" type="number" min="60" max="900" step="10" value="300" required />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="go-command">OPTIONAL COMMAND SHA-256 BINDING (hashed locally — never uploaded)</label>
+          <input id="go-command" type="text" placeholder="e.g. terraform apply -target=module.vpc" autocomplete="off" />
+          <div id="go-cmd-hash-preview" class="dim" style="font-family: var(--mono); margin-top: 5px;">No command binding (valid for any command in selected category)</div>
+        </div>
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="go-issued-to">ISSUED TO (optional operator/session label)</label>
+          <input id="go-issued-to" type="text" placeholder="e.g. claude-code or prod-release-ops" maxlength="64" autocomplete="off" />
+        </div>
+        <p id="go-mint-err" class="dim" style="color: var(--red); margin-bottom: 10px;"></p>
+        <div class="row" style="justify-content: flex-end; margin-bottom: 14px;">
+          <button type="button" id="btn-go-cancel" class="btn">Close</button>
+          <button type="submit" id="btn-go-submit" class="btn primary">Mint Ed25519 GO-Token</button>
+        </div>
+      </form>
+
+      <div id="go-mint-result" class="hidden" style="padding-top: 14px; border-top: 1px solid var(--border);">
+        <div class="row" style="margin-bottom: 8px;">
+          <span class="badge green">SINGLE-USE IGOT+jwt MINTED</span>
+          <span id="go-result-meta" class="dim" style="font-family: var(--mono);"></span>
+          <div class="spacer"></div>
+          <button type="button" id="btn-copy-go-token" class="btn primary sm">Copy Token</button>
+        </div>
+        <div id="go-token-box" class="code-box" style="border-color: var(--green-border); margin-bottom: 12px; font-size: 11.5px;"></div>
+
+        <div class="row" style="margin-bottom: 6px;">
+          <span style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);">EXACT CLI COMMAND</span>
+          <div class="spacer"></div>
+          <button type="button" id="btn-copy-go-cmd" class="btn sm">Copy Command</button>
+        </div>
+        <div id="go-cmd-box" class="code-box" style="font-size: 11.5px;"></div>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="container row">
       <span>Integrity Harness Cloud Control Plane · Zero Source-Code Architecture</span>
       <div class="spacer"></div>
+      <a href="/security.html">Security &amp; DPA</a>
       <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing / Cancel</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/api/v1/health">API Health</a>
+      <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
     </div>
   </footer>
 
@@ -757,14 +1020,41 @@
     (function () {
       const VENDORS = ["claude", "codex", "cursor", "antigravity", "copilot", "aider", "cline", "windsurf", "gemini", "grok"];
       const SCOPES = ["deploy", "db_write", "git_push", "ssh", "secrets"];
+      const V2_ROLE_SCOPES = {
+        daemon: ["hosts:heartbeat", "hosts:read", "witness:notarize", "killswitch:read", "killswitch:tighten", "go:verify"],
+        agent: ["witness:notarize", "killswitch:read", "killswitch:tighten"],
+        operator: ["hosts:read", "hosts:heartbeat", "hosts:delete", "overview:read", "witness:notarize", "killswitch:read", "killswitch:tighten", "go:issue", "go:verify"],
+        auditor: ["hosts:read", "overview:read", "killswitch:read", "keys:read", "audit:export"],
+        tenant_owner: ["*"],
+      };
+
+      function defaultV2Base() {
+        return window.location.protocol === "http:" || window.location.protocol === "https:"
+          ? window.location.origin
+          : "https://integrity.subnet.zp.ua";
+      }
+
+      function normalizeBaseUrl(raw) {
+        const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+        return cleaned || defaultV2Base();
+      }
 
       const state = {
+        mode: "v1",
         demo: false,
         licenseKey: "",
         ownerToken: "",
+        v2Tenant: "",
+        v2Token: "",
+        v2Base: defaultV2Base(),
+        v2Jwks: null,
+        v2Keys: [],
+        v2KeysDenied: false,
         data: null,
         cliShell: "bash",
         lastMintedKey: "",
+        lastMintedGoToken: "",
+        lastMintedGoCmd: "",
         autoRefreshTimer: null,
       };
 
@@ -795,6 +1085,14 @@
       function fmtTime(iso) {
         if (!iso) return "—";
         return String(iso).replace("T", " ").replace(/\.\d+Z$/, "Z");
+      }
+
+      async function sha256HexBrowser(text) {
+        const bytes = new TextEncoder().encode(String(text || "").trim());
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
       }
 
       function hostStatusBadge(lastSeenIso) {
@@ -835,11 +1133,62 @@
         return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       }
 
+      function setAuthMode(mode) {
+        const isV2 = mode === "v2";
+        state.mode = isV2 ? "v2" : "v1";
+        $("mode-btn-v1").classList.toggle("active", !isV2);
+        $("mode-btn-v2").classList.toggle("active", isV2);
+        $("mode-btn-v1").setAttribute("aria-selected", String(!isV2));
+        $("mode-btn-v2").setAttribute("aria-selected", String(isV2));
+        $("login-fields-v1").classList.toggle("hidden", isV2);
+        $("login-fields-v2").classList.toggle("hidden", !isV2);
+        $("signin-desc-v1").classList.toggle("hidden", isV2);
+        $("signin-desc-v2").classList.toggle("hidden", !isV2);
+        $("in-license").required = !isV2;
+        $("in-v2-tenant").required = isV2;
+        $("in-v2-token").required = isV2;
+        $("in-v2-base").placeholder = defaultV2Base();
+        $("signin-arch-badge").textContent = isV2
+          ? "Zero Source-Code Upload · SQLite DO + Ed25519 JWKS"
+          : "Zero Source-Code Upload · HMAC-Signed Control Plane";
+        $("btn-connect").textContent = isV2 ? "Connect to Platform 2.0" : "Connect to Control Plane";
+        $("login-err").textContent = "";
+      }
+
       function renderCliSnippet() {
         const baseUrl =
-          window.location.protocol === "http:" || window.location.protocol === "https:"
-            ? window.location.origin
-            : "https://integrityharness.dev";
+          state.mode === "v2"
+            ? state.v2Base || defaultV2Base()
+            : window.location.protocol === "http:" || window.location.protocol === "https:"
+              ? window.location.origin
+              : "https://integrityharness.dev";
+
+        if (state.mode === "v2") {
+          const tenantId = state.v2Tenant || state.data?.tenant_id || "tenant-acme-prod";
+          $("cli-snippet-title").textContent = "Connect a New Machine with Platform 2.0 Go Daemon (integrityd + integrity)";
+          if (state.cliShell === "pwsh") {
+            $("cli-connect-snippet").textContent = [
+              `# 1. Install local IDE/CLI hooks for all supported agents`,
+              `integrity install-hooks --all`,
+              ``,
+              `# 2. Start integrityd connected to your TenantDO + Ed25519 JWKS`,
+              `$env:INTEGRITY_BEARER_TOKEN = "intg_v2_your_daemon_subkey"`,
+              `integrityd --control-plane "${baseUrl}" --tenant "${tenantId}" --jwks-url "${baseUrl}/.well-known/jwks.json"`,
+            ].join("\n");
+          } else {
+            $("cli-connect-snippet").textContent = [
+              `# 1. Install local IDE/CLI hooks for all supported agents`,
+              `integrity install-hooks --all`,
+              ``,
+              `# 2. Start integrityd connected to your TenantDO + Ed25519 JWKS`,
+              `export INTEGRITY_BEARER_TOKEN="intg_v2_your_daemon_subkey"`,
+              `integrityd --control-plane "${baseUrl}" --tenant "${tenantId}" --jwks-url "${baseUrl}/.well-known/jwks.json"`,
+            ].join("\n");
+          }
+          return;
+        }
+
+        $("cli-snippet-title").textContent = "Connect a New Machine to Big Red PANIC (2-Line Workflow)";
         if (state.cliShell === "pwsh") {
           $("cli-connect-snippet").textContent = [
             `# 1. Wire all AI coding agents to the Big Red PANIC button`,
@@ -891,7 +1240,8 @@
         btn.classList.add("active-toggle");
         btn.setAttribute("aria-pressed", "true");
         state.autoRefreshTimer = setInterval(() => {
-          if (!state.demo && state.licenseKey) {
+          const hasAuth = state.mode === "v2" ? Boolean(state.v2Token && state.v2Tenant) : Boolean(state.licenseKey);
+          if (!state.demo && hasAuth) {
             loadOverview().catch(() => {});
           }
         }, 30000);
@@ -954,6 +1304,49 @@
         };
       }
 
+      function makeV2DemoData() {
+        const now = Date.now();
+        const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
+        return {
+          overview: {
+            tenant_id: "tenant-acme-prod",
+            plan: { configured: true, plan_tier: "enterprise", max_hosts: 500, subscription_id: "sub_demo_v2", reason: "design_partner", updated_at: iso(120) },
+            killswitch: {
+              tenant_id: "tenant-acme-prod",
+              mode: "OPEN",
+              severity: 0,
+              version: 4,
+              reason: "Post-drill normal operation verified",
+              updated_by: "tenant_owner:key_00aa11bb",
+              updated_at: iso(12),
+              expires_at: null,
+            },
+            host_count: 2,
+            hosts: [
+              { host_id: "prod-eu-k8s-01", hostname: "prod-eu-k8s-01.internal", os: "linux", arch: "amd64", daemon_version: "2.0.0", agent_count: 3, status: "online", policy_sha256: "9a4c1e8b2f018842aa10bb22cc33dd44ee55ff6600112233445566778899aabb", first_seen_at: iso(400), last_seen_at: iso(1), metadata: {} },
+              { host_id: "dev-mac-sec-02", hostname: "sec-lead.local", os: "darwin", arch: "arm64", daemon_version: "2.0.0", agent_count: 2, status: "online", policy_sha256: "9a4c1e8b2f018842aa10bb22cc33dd44ee55ff6600112233445566778899aabb", first_seen_at: iso(300), last_seen_at: iso(2), metadata: {} },
+            ],
+            recent_witness: [
+              { version: "2.0", tenant_id: "tenant-acme-prod", host_id: "prod-eu-k8s-01", seq: 14, event_sha256: "7f4e91a2c3d8b01928374655a91bcde201928374655a91bcde201928374655ab", prev_receipt_sha256: "3c1a88e0b942d71234567890abcdef1234567890abcdef1234567890abcdef12", notarized_at: iso(1), kid: "witness-staging-2026-11-30", signature: "ed25519_demo_sig_verified", receipt_sha256: "e1928374655a91bcde201928374655ab7f4e91a2c3d8b01928374655a91bcde2" },
+              { version: "2.0", tenant_id: "tenant-acme-prod", host_id: "dev-mac-sec-02", seq: 9, event_sha256: "3c1a88e0b942d71234567890abcdef1234567890abcdef1234567890abcdef12", prev_receipt_sha256: "0000000000000000000000000000000000000000000000000000000000000000", notarized_at: iso(8), kid: "witness-staging-2026-11-30", signature: "ed25519_demo_sig_verified", receipt_sha256: "9b8a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b" },
+            ],
+            recent_audit: [
+              { seq: 41, event_id: "evt_demo_0041", ts: iso(2), actor_type: "tenant_owner", actor_id: "key_00aa11bb", action: "go_token.issue", target: "go_nonce_8a7b...", outcome: "success", ocsf_class_uid: 3002, severity_id: 2, details: { category: "terraform", ttl_seconds: 300, kid: "witness-staging-2026-11-30" } },
+              { seq: 40, event_id: "evt_demo_0040", ts: iso(9), actor_type: "daemon", actor_id: "prod-eu-k8s-01", action: "witness.notarize", target: "prod-eu-k8s-01#14", outcome: "success", ocsf_class_uid: 6003, severity_id: 1, details: { seq: 14, kid: "witness-staging-2026-11-30" } },
+              { seq: 39, event_id: "evt_demo_0039", ts: iso(12), actor_type: "tenant_owner", actor_id: "key_00aa11bb", action: "killswitch.loosen", target: "killswitch", outcome: "success", ocsf_class_uid: 3004, severity_id: 2, details: { previous_mode: "LOCKDOWN", new_mode: "OPEN", new_version: 4 } },
+              { seq: 38, event_id: "evt_demo_0038", ts: iso(25), actor_type: "agent", actor_id: "ci-bot", action: "go_nonce.replay_blocked", target: "go_nonce_11cc...", outcome: "denied", ocsf_class_uid: 2001, severity_id: 4, details: { scope: "deploy" } },
+            ],
+          },
+          jwks: {
+            keys: [{ kty: "OKP", crv: "Ed25519", kid: "witness-staging-2026-11-30", use: "sig", alg: "EdDSA", x: "demoPublicKeyBase64Url" }],
+          },
+          keys: [
+            { key_id: "key_00aa11bb", label: "ciso-owner-key", role: "tenant_owner", scopes: ["*"], created_by: "system:one-time-bootstrap", created_at: iso(500), revoked_at: null, expires_at: null },
+            { key_id: "key_22cc33dd", label: "prod-eu-k8s-01-daemon", role: "daemon", scopes: V2_ROLE_SCOPES.daemon, created_by: "key_00aa11bb", created_at: iso(400), revoked_at: null, expires_at: null },
+          ],
+        };
+      }
+
       async function api(path, opts = {}) {
         const headers = { Accept: "application/json", ...(opts.headers || {}) };
         if (state.licenseKey) headers["Authorization"] = "Bearer " + state.licenseKey;
@@ -968,13 +1361,67 @@
         return { status: resp.status, ok: resp.ok && data.ok !== false, data };
       }
 
-      function render() {
+      async function apiV2(path, opts = {}) {
+        const headers = { Accept: opts.rawText ? "application/x-ndjson, text/plain" : "application/json", ...(opts.headers || {}) };
+        if (!opts.public) {
+          if (state.v2Token) headers["Authorization"] = "Bearer " + state.v2Token;
+          if (state.v2Tenant) headers["X-Integrity-Tenant"] = state.v2Tenant;
+        }
+        if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+        const url = `${normalizeBaseUrl(state.v2Base)}${path}`;
+        const resp = await fetch(url, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        });
+        if (opts.rawText) {
+          const text = await resp.text();
+          return { status: resp.status, ok: resp.ok, text, data: null };
+        }
+        const data = await resp.json().catch(() => ({ error: "INVALID_JSON", message: "Invalid JSON response" }));
+        return { status: resp.status, ok: resp.ok && !data.error, data };
+      }
+
+      function resolvePrimaryJwksKid() {
+        const keys = Array.isArray(state.v2Jwks?.keys) ? state.v2Jwks.keys : [];
+        const edKeys = keys.filter((k) => k && k.kty === "OKP" && k.crv === "Ed25519" && k.kid);
+        if (!edKeys.length) return null;
+        const latestWitKid = state.data?.recent_witness?.[0]?.kid;
+        if (latestWitKid && edKeys.some((k) => k.kid === latestWitKid)) return latestWitKid;
+        return edKeys[0].kid;
+      }
+
+      function renderV1() {
         const d = state.data;
         if (!d) return;
 
-        $("auth-section").classList.add("hidden");
-        $("app-section").classList.remove("hidden");
-        $("demo-banner").classList.toggle("hidden", !state.demo);
+        // Show v1.3 panels, hide v2.0-only panels
+        $("ks-panel-v1").classList.remove("hidden");
+        $("ks-panel-v2").classList.add("hidden");
+        $("badge-jwks-header").classList.add("hidden");
+        $("badge-jwks-witness").classList.add("hidden");
+        $("btn-open-go-modal").classList.add("hidden");
+        $("btn-view-jwks").classList.add("hidden");
+        $("btn-export-ocsf-ndjson").classList.add("hidden");
+        $("wrap-key-host-v1").classList.remove("hidden");
+        $("wrap-key-role-v2").classList.add("hidden");
+        $("alerts-card-v1").classList.remove("hidden");
+        $("v2-trust-card").classList.add("hidden");
+
+        $("th-hosts-col4").textContent = "Agents";
+        $("th-hosts-col5").textContent = "Witness Seq";
+        $("th-hosts-col6").textContent = "Last Event";
+        $("th-wit-col3").textContent = "Agent";
+        $("th-wit-col4").textContent = "Turn ID";
+        $("th-wit-col8").textContent = "Tools / Tokens";
+        $("th-audit-col4").textContent = "Host";
+        $("th-keys-col2").textContent = "Key Prefix";
+        $("th-keys-col3").textContent = "Host";
+        $("keys-card-title").innerHTML = 'Team Scoped Agent Sub-Keys (<code>IHA-...</code>)';
+        $("keys-card-desc").innerHTML = 'Give each developer laptop or CI runner its own scoped <code>IHA-...</code> key. Agent sub-keys can send heartbeats, notarize Witness digests, and trigger Panic — but can <strong>never</strong> resume or modify settings. Revoke any stolen key in 1 click.';
+        $("btn-create-key").textContent = "Issue Scoped Agent Key (Owner)";
+        $("audit-card-desc").textContent = "Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, host lifecycle, key lifecycle, and alert changes.";
+        $("witness-card-desc").textContent = "Immutable hash-only receipts notarized from your machines. Source code and credentials never leave your hosts.";
 
         const ks = d.killswitch || {};
         const panic = Boolean(ks.master_panic);
@@ -1113,9 +1560,195 @@
         $("ev-block").checked = evs.includes("block");
       }
 
+      function renderV2() {
+        const d = state.data;
+        if (!d) return;
+
+        // Show v2.0 panels, hide v1.3-only panels
+        $("ks-panel-v1").classList.add("hidden");
+        $("ks-panel-v2").classList.remove("hidden");
+        $("badge-jwks-header").classList.remove("hidden");
+        $("badge-jwks-witness").classList.remove("hidden");
+        $("btn-open-go-modal").classList.remove("hidden");
+        $("btn-view-jwks").classList.remove("hidden");
+        $("btn-export-ocsf-ndjson").classList.remove("hidden");
+        $("btn-unlock-inline").classList.add("hidden");
+        $("unlock-bar").classList.add("hidden");
+        $("wrap-key-host-v1").classList.add("hidden");
+        $("wrap-key-role-v2").classList.remove("hidden");
+        $("alerts-card-v1").classList.add("hidden");
+        $("v2-trust-card").classList.remove("hidden");
+
+        $("th-hosts-col4").textContent = "Daemon / Agents";
+        $("th-hosts-col5").textContent = "Policy SHA-256";
+        $("th-hosts-col6").textContent = "Hostname";
+        $("th-wit-col3").textContent = "Tenant";
+        $("th-wit-col4").textContent = "Key ID (kid)";
+        $("th-wit-col8").textContent = "Prev Receipt";
+        $("th-audit-col4").textContent = "OCSF Class";
+        $("th-keys-col2").textContent = "Key ID";
+        $("th-keys-col3").textContent = "Role & Scopes";
+        $("keys-card-title").innerHTML = 'Platform 2.0 Scoped Sub-Keys (<code>intg_v2_...</code>)';
+        $("keys-card-desc").innerHTML = 'Issue role-scoped Bearer tokens stored strictly as SHA-256 hashes inside TenantDO SQLite. Non-owner keys can tighten killswitch severity or notarize hashes, never loosen. Revoke any key immediately.';
+        $("btn-create-key").textContent = "Issue Platform 2.0 Key";
+        $("audit-card-desc").textContent = "Unlimited linearizable SQLite DO audit log (latest 25 previewed below). Download the complete OCSF v1.3 NDJSON stream in 1 click for SIEM ingestion.";
+        $("witness-card-desc").textContent = "Strictly monotonic, Ed25519-signed SHA-256 hash chains persisted per host in TenantDO SQLite. Offline-verifiable via /.well-known/jwks.json.";
+
+        const ks = d.killswitch || { mode: "OPEN", severity: 0, version: 1 };
+        const ksMode = String(ks.mode || "OPEN").toUpperCase();
+        const banner = $("status-banner");
+        const modeMeta = {
+          OPEN: { cls: "", title: "PLATFORM 2.0 — OPEN (NORMAL OPERATION)", color: "var(--green)" },
+          READ_ONLY: { cls: " readonly", title: "READ_ONLY MODE — MUTATING AGENT WRITES BLOCKED", color: "var(--accent)" },
+          LOCKDOWN: { cls: " warn", title: "LOCKDOWN ACTIVE — SINGLE-USE JIT GO-TOKEN REQUIRED", color: "var(--amber)" },
+          KILL: { cls: " panic", title: "FLEET KILL ACTIVE — ALL CONNECTED DAEMONS HALTED", color: "var(--red)" },
+        };
+        const mm = modeMeta[ksMode] || modeMeta.OPEN;
+        banner.className = "banner" + mm.cls;
+        $("banner-title").textContent = mm.title;
+        $("banner-sub").textContent = `Tenant ${d.tenant_id || state.v2Tenant} · CAS v${ks.version || 1} (${ksMode}) · Updated ${fmtTime(ks.updated_at)} by ${ks.updated_by || "—"}`;
+
+        const plan = d.plan || { plan_tier: "default", max_hosts: 25 };
+        $("badge-plan").textContent = `v2.0 DO · ${plan.plan_tier || "default"}`;
+        $("badge-owner").className = "badge green";
+        $("badge-owner").textContent = "Platform 2.0 · Ed25519";
+
+        // JWKS verified badges
+        const primaryKid = resolvePrimaryJwksKid();
+        const jwksCount = Array.isArray(state.v2Jwks?.keys) ? state.v2Jwks.keys.length : 0;
+        const jwksLabel = primaryKid
+          ? `Ed25519 JWKS Verified · kid: ${primaryKid}`
+          : "Ed25519 JWKS Unavailable";
+        const jwksCls = primaryKid ? "badge green" : "badge amber";
+        for (const id of ["badge-jwks-header", "badge-jwks-witness", "badge-jwks-keys"]) {
+          $(id).className = jwksCls;
+          $(id).textContent = jwksLabel;
+        }
+        const jwksUrl = `${normalizeBaseUrl(state.v2Base)}/.well-known/jwks.json`;
+        $("btn-view-jwks").href = jwksUrl;
+        $("link-v2-jwks-card").href = jwksUrl;
+        $("badge-v2-plan-tier").textContent = `Plan: ${plan.plan_tier || "default"} (${plan.max_hosts || 25} hosts)`;
+        $("v2-jwks-summary").textContent = primaryKid
+          ? [
+              `JWKS Endpoint: ${jwksUrl}`,
+              `Active Ed25519 Key ID: ${primaryKid}`,
+              `Published Public Keys: ${jwksCount} (private key 'd' never exposed)`,
+              `Offline Verify CLI: node control-plane/cli/integrity-verify.mjs --chain witness.json --jwks jwks.json`,
+            ].join("\n")
+          : `JWKS endpoint (${jwksUrl}) returned 0 active Ed25519 keys. Signing fails closed until a key is active.`;
+
+        // KPIs
+        $("kpi-ks").textContent = ksMode;
+        $("kpi-ks").style.color = mm.color;
+        $("kpi-ks-sub").textContent = `CAS v${ks.version || 1} · severity ${ks.severity ?? 0}/3`;
+
+        const hosts = Array.isArray(d.hosts) ? d.hosts : [];
+        const onlineCount = hosts.filter((h) => h.last_seen_at && (Date.now() - Date.parse(h.last_seen_at)) < 300000).length;
+        const maxH = plan.max_hosts >= 9999 ? "∞" : (plan.max_hosts ?? 25);
+        $("kpi-hosts").textContent = `${hosts.length} / ${maxH}`;
+        $("kpi-hosts-sub").textContent = `${onlineCount} online (<5m)`;
+        $("host-quota-badge").textContent = `${hosts.length} / ${maxH} hosts`;
+
+        const wit = Array.isArray(d.recent_witness) ? d.recent_witness : [];
+        $("kpi-witness").textContent = String(wit.length);
+        $("kpi-witness-sub").textContent = wit.length
+          ? `Latest #${wit[0].seq} · kid: ${wit[0].kid}`
+          : (primaryKid ? `Ed25519 · kid: ${primaryKid}` : "No receipts yet");
+
+        const logs = Array.isArray(d.recent_audit) ? d.recent_audit : [];
+        $("kpi-audit").textContent = String(logs.length);
+        $("kpi-audit-sub").textContent = "OCSF v1.3 · streaming SQLite DO";
+
+        // 4-tier CAS Killswitch UI
+        $("v2-ks-version-badge").textContent = `CAS v${ks.version || 1} · ${ksMode}`;
+        document.querySelectorAll("[data-v2-mode]").forEach((btn) => {
+          btn.classList.toggle("active-tier", btn.dataset.v2Mode === ksMode);
+        });
+        $("v2-ks-meta").textContent = [
+          `Current Mode: ${ksMode} (severity ${ks.severity ?? 0}/3)`,
+          `CAS Version:  v${ks.version || 1}`,
+          `Updated By:   ${ks.updated_by || "—"}`,
+          `Updated At:   ${fmtTime(ks.updated_at)}`,
+          `Reason:       ${ks.reason || "—"}`,
+        ].join("\n");
+
+        // Hosts table
+        $("hosts-tbody").innerHTML = hosts.length
+          ? hosts.map((h) => `<tr>
+              <td><code>${esc(h.host_id)}</code></td>
+              <td>${hostStatusBadge(h.last_seen_at)}</td>
+              <td>${esc(h.os || "unknown")} / ${esc(h.arch || "—")}</td>
+              <td><span class="badge blue">v${esc(h.daemon_version || "2.0.0")}</span> <span class="badge">${Number(h.agent_count || 0)} agents</span></td>
+              <td><code title="${esc(h.policy_sha256 || "")}">${esc(shortHash(h.policy_sha256))}</code></td>
+              <td><code>${esc(h.hostname || h.host_id)}</code></td>
+              <td><code>${esc(fmtTime(h.last_seen_at))}</code></td>
+              <td><button type="button" class="btn sm danger" data-remove-host="${esc(h.host_id)}">Remove</button></td>
+            </tr>`).join("")
+          : '<tr><td colspan="8" class="muted">No Platform 2.0 daemons connected yet. Run <code>integrityd</code> with the snippet below.</td></tr>';
+
+        renderCliSnippet();
+
+        // Witness table
+        $("witness-tbody").innerHTML = wit.length
+          ? wit.map((w) => `<tr>
+              <td><code>#${esc(w.seq)}</code></td>
+              <td><code>${esc(w.host_id)}</code></td>
+              <td><code>${esc(w.tenant_id || d.tenant_id)}</code></td>
+              <td><code>${esc(w.kid || "—")}</code></td>
+              <td><code title="${esc(w.event_sha256)}">${esc(shortHash(w.event_sha256))}</code></td>
+              <td><code title="${esc(w.receipt_sha256)}">${esc(shortHash(w.receipt_sha256))}</code></td>
+              <td><span class="badge green" title="${esc(w.signature || "")}">Ed25519</span></td>
+              <td><code title="${esc(w.prev_receipt_sha256)}">${esc(shortHash(w.prev_receipt_sha256))}</code></td>
+              <td><code>${esc(fmtTime(w.notarized_at))}</code></td>
+            </tr>`).join("")
+          : '<tr><td colspan="9" class="muted">No Ed25519 Witness receipts notarized yet.</td></tr>';
+
+        // Audit table
+        renderAudit();
+
+        // Keys table
+        const keys = Array.isArray(state.v2Keys) ? state.v2Keys : [];
+        $("keys-tbody").innerHTML = state.v2KeysDenied
+          ? '<tr><td colspan="5" class="muted">Current token lacks <code>keys:read</code> scope (sign in with <code>tenant_owner</code> or <code>auditor</code> key to inspect sub-keys).</td></tr>'
+          : keys.length
+            ? keys.map((k) => {
+                const active = !k.revoked_at;
+                const scopePreview = Array.isArray(k.scopes) ? k.scopes.slice(0, 3).join(", ") + (k.scopes.length > 3 ? ` (+${k.scopes.length - 3})` : "") : "";
+                return `<tr>
+                  <td>${esc(k.label)}</td>
+                  <td><code>${esc(k.key_id)}</code></td>
+                  <td><span class="badge blue">${esc(k.role)}</span> <span class="dim" title="${esc((k.scopes || []).join(", "))}">${esc(scopePreview)}</span></td>
+                  <td><span class="badge ${active ? "green" : "red"}">${active ? "active" : "revoked"}</span></td>
+                  <td>${active
+                    ? `<button type="button" class="btn sm danger" data-revoke-key="${esc(k.key_id)}">Revoke</button>`
+                    : '<span class="dim">revoked</span>'}</td>
+                </tr>`;
+              }).join("")
+            : '<tr><td colspan="5" class="muted">No sub-keys returned for this tenant.</td></tr>';
+      }
+
+      function render() {
+        if (!state.data) return;
+        $("auth-section").classList.add("hidden");
+        $("app-section").classList.remove("hidden");
+        $("demo-banner").classList.toggle("hidden", !state.demo);
+        if (state.mode === "v2") renderV2();
+        else renderV1();
+      }
+
       function getFilteredAuditLogs() {
-        const logs = Array.isArray(state.data?.audit_logs) ? state.data.audit_logs : [];
         const f = $("audit-filter").value;
+        if (state.mode === "v2") {
+          const logs = Array.isArray(state.data?.recent_audit) ? state.data.recent_audit : [];
+          return logs.filter((ev) => {
+            const act = String(ev.action || "");
+            if (f === "block") return ev.outcome === "denied" || act.includes("block") || act.includes("rejected") || act.includes("violation");
+            if (f === "panic") return act.startsWith("killswitch.");
+            if (f === "keys") return act.startsWith("subkey.") || act.startsWith("host.") || act.startsWith("tenant.") || act.startsWith("go_token.") || act.startsWith("billing.");
+            return true;
+          });
+        }
+        const logs = Array.isArray(state.data?.audit_logs) ? state.data.audit_logs : [];
         return logs.filter((ev) => {
           if (f === "block") return ev.type === "block" || ev.type === "restore_denied";
           if (f === "panic") return ["panic", "resume", "vendor_off", "vendor_on", "scope-off", "scope-on"].includes(ev.type);
@@ -1126,6 +1759,27 @@
 
       function renderAudit() {
         const filtered = getFilteredAuditLogs();
+        if (state.mode === "v2") {
+          $("audit-tbody").innerHTML = filtered.length
+            ? filtered.map((ev) => {
+                const isErr = ev.outcome === "denied" || ev.outcome === "conflict" || String(ev.action || "").includes("revoke") || String(ev.action || "").includes("delete");
+                const isOk = ev.outcome === "success" && (String(ev.action || "").includes("issue") || String(ev.action || "").includes("loosen") || String(ev.action || "").includes("create"));
+                const cls = isErr ? "red" : isOk ? "green" : "blue";
+                const detailStr = ev.details && typeof ev.details === "object"
+                  ? Object.entries(ev.details).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ")
+                  : "";
+                return `<tr>
+                  <td><code>${esc(fmtTime(ev.ts))}</code></td>
+                  <td><span class="badge ${cls}">${esc(ev.action)}</span> <span class="dim">${esc(ev.outcome || "")}</span></td>
+                  <td><code>${esc(ev.actor_type)}:${esc(ev.actor_id)}</code></td>
+                  <td><code>OCSF ${esc(ev.ocsf_class_uid)} (sev ${esc(ev.severity_id)})</code></td>
+                  <td><code>${esc(ev.target || "—")}</code></td>
+                  <td style="font-size: 12px;">${esc(detailStr || "—")}</td>
+                </tr>`;
+              }).join("")
+            : '<tr><td colspan="6" class="muted">No matching OCSF audit events.</td></tr>';
+          return;
+        }
         $("audit-tbody").innerHTML = filtered.length
           ? filtered.map((ev) => {
               const cls = ["panic", "block", "restore_denied", "vendor_off", "scope-off", "key_revoked", "host_removed"].includes(ev.type)
@@ -1147,6 +1801,22 @@
 
       async function loadOverview() {
         if (state.demo) { render(); return; }
+        if (state.mode === "v2") {
+          const [ovRes, jwksRes, keysRes] = await Promise.all([
+            apiV2("/api/v2/overview"),
+            apiV2("/.well-known/jwks.json", { public: true }).catch(() => ({ ok: false, data: null })),
+            apiV2("/api/v2/keys").catch(() => ({ ok: false, status: 0, data: null })),
+          ]);
+          if (!ovRes.ok) {
+            throw new Error(ovRes.data?.message || ovRes.data?.error || `HTTP ${ovRes.status}`);
+          }
+          state.data = ovRes.data;
+          state.v2Jwks = jwksRes && jwksRes.ok && Array.isArray(jwksRes.data?.keys) ? jwksRes.data : null;
+          state.v2Keys = keysRes && keysRes.ok && Array.isArray(keysRes.data?.keys) ? keysRes.data.keys : [];
+          state.v2KeysDenied = Boolean(keysRes && keysRes.status === 403);
+          render();
+          return;
+        }
         const res = await api("/api/v1/dashboard/overview");
         if (!res.ok) {
           throw new Error(res.data?.error || `HTTP ${res.status}`);
@@ -1196,15 +1866,161 @@
         await loadOverview();
       }
 
+      async function runV2Killswitch(targetMode) {
+        const currentKs = state.data?.killswitch || { mode: "OPEN", version: 1, severity: 0 };
+        const expectedVersion = Number(currentKs.version || 1);
+        const rawReason = $("v2-ks-reason").value.trim();
+        const reason = rawReason.length >= 3 ? rawReason : `Dashboard CAS transition to ${targetMode}`;
+        const sevMap = { OPEN: 0, READ_ONLY: 1, LOCKDOWN: 2, KILL: 3 };
+
+        if (state.demo) {
+          const prevMode = currentKs.mode;
+          currentKs.mode = targetMode;
+          currentKs.severity = sevMap[targetMode] ?? 0;
+          currentKs.version = expectedVersion + 1;
+          currentKs.reason = reason;
+          currentKs.updated_at = new Date().toISOString();
+          currentKs.updated_by = "tenant_owner:demo";
+          state.data.recent_audit.unshift({
+            seq: (state.data.recent_audit[0]?.seq || 1) + 1,
+            event_id: "evt_demo_" + Date.now().toString(36),
+            ts: currentKs.updated_at,
+            actor_type: "tenant_owner",
+            actor_id: "demo",
+            action: (sevMap[targetMode] ?? 0) > (sevMap[prevMode] ?? 0) ? "killswitch.tighten" : "killswitch.loosen",
+            target: "killswitch",
+            outcome: "success",
+            ocsf_class_uid: 3004,
+            severity_id: targetMode === "KILL" ? 4 : 2,
+            details: { previous_mode: prevMode, new_mode: targetMode, new_version: currentKs.version, reason },
+          });
+          render();
+          toast(`Demo v2.0: Killswitch -> ${targetMode} (CAS v${currentKs.version})`, "ok");
+          return;
+        }
+
+        const res = await apiV2("/api/v2/killswitch", {
+          method: "POST",
+          body: { mode: targetMode, expectedVersion, reason },
+        });
+        if (!res.ok) {
+          const msg = res.data?.message || res.data?.error || `CAS update failed (HTTP ${res.status})`;
+          toast(msg, "err");
+          if (res.status === 409) {
+            await loadOverview().catch(() => {});
+          }
+          return;
+        }
+        toast(`Killswitch -> ${res.data.mode} (CAS v${res.data.version})`, "ok");
+        await loadOverview();
+      }
+
+      async function downloadV2OcsfAudit() {
+        const tenantId = state.data?.tenant_id || state.v2Tenant || "tenant";
+        if (state.demo) {
+          const rows = Array.isArray(state.data?.recent_audit) ? state.data.recent_audit : [];
+          const ndjson = rows.map((r) => JSON.stringify({
+            ocsf_version: "1.3.0",
+            class_uid: r.ocsf_class_uid,
+            category_uid: Math.floor(r.ocsf_class_uid / 1000),
+            severity_id: r.severity_id,
+            time: r.ts,
+            seq: r.seq,
+            metadata: { uid: r.event_id, product: { name: "Integrity Platform", vendor_name: "Integrity", version: "2.0.0" }, tenant_uid: tenantId },
+            actor: { type: r.actor_type, uid: r.actor_id },
+            activity_name: r.action,
+            target: r.target,
+            status: r.outcome,
+            unmapped: r.details || {},
+          })).join("\n") + "\n";
+          downloadFile(`integrity-ocsf-v1.3-${tenantId}.ndjson`, ndjson, "application/x-ndjson;charset=utf-8");
+          toast(`Demo: downloaded ${rows.length} OCSF v1.3 NDJSON events`, "ok");
+          return;
+        }
+        const res = await apiV2("/api/v2/audit/export", { rawText: true });
+        if (!res.ok) {
+          toast(`OCSF export failed (HTTP ${res.status})`, "err");
+          return;
+        }
+        const lineCount = res.text ? res.text.trim().split(/\r?\n/).filter(Boolean).length : 0;
+        downloadFile(`integrity-ocsf-v1.3-${tenantId}.ndjson`, res.text || "", "application/x-ndjson;charset=utf-8");
+        toast(`Downloaded OCSF v1.3 NDJSON (${lineCount} events)`, "ok");
+      }
+
+      function openGoModal() {
+        $("go-mint-err").textContent = "";
+        $("go-mint-result").classList.add("hidden");
+        $("go-modal").classList.remove("hidden");
+        $("go-category").focus();
+      }
+
+      function closeGoModal() {
+        $("go-modal").classList.add("hidden");
+      }
+
+      // Sign-in mode toggle & auto-switch on intg_v2_ paste
+      document.querySelectorAll("[data-auth-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode));
+      });
+
+      $("in-license").addEventListener("input", () => {
+        const val = $("in-license").value.trim();
+        if (val.startsWith("intg_v2_")) {
+          setAuthMode("v2");
+          $("in-v2-token").value = val;
+          $("in-license").value = "";
+          $("in-v2-tenant").focus();
+          toast("Detected Platform 2.0 token (intg_v2_...) — switched to v2.0 Ed25519 mode", "ok");
+        }
+      });
+
+      // Live SHA-256 preview in Mint JIT GO-Token modal
+      $("go-command").addEventListener("input", async () => {
+        const cmd = $("go-command").value.trim();
+        if (!cmd) {
+          $("go-cmd-hash-preview").textContent = "No command binding (valid for any command in selected category)";
+          return;
+        }
+        try {
+          const hex = await sha256HexBrowser(cmd);
+          $("go-cmd-hash-preview").textContent = `Local command_sha256: ${hex}`;
+        } catch {
+          $("go-cmd-hash-preview").textContent = "Web Crypto SHA-256 unavailable in this context";
+        }
+      });
+
       // Event listeners
       $("login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         $("login-err").textContent = "";
         state.demo = false;
+
+        if (state.mode === "v2") {
+          state.v2Tenant = $("in-v2-tenant").value.trim();
+          state.v2Token = $("in-v2-token").value.trim();
+          state.v2Base = normalizeBaseUrl($("in-v2-base").value);
+          if (!state.v2Tenant || !state.v2Token) {
+            $("login-err").textContent = "Tenant ID and Bearer Token (intg_v2_...) are required.";
+            return;
+          }
+          try {
+            await loadOverview();
+            sessionStorage.setItem("ih_mode", "v2");
+            sessionStorage.setItem("ih_v2_tenant", state.v2Tenant);
+            sessionStorage.setItem("ih_v2_token", state.v2Token);
+            sessionStorage.setItem("ih_v2_base", state.v2Base);
+            toast("Connected to Platform 2.0 (SQLite DO + Ed25519)", "ok");
+          } catch (err) {
+            $("login-err").textContent = err.message;
+          }
+          return;
+        }
+
         state.licenseKey = $("in-license").value.trim();
         state.ownerToken = $("in-owner").value.trim();
         try {
           await loadOverview();
+          sessionStorage.setItem("ih_mode", "v1");
           sessionStorage.setItem("ih_lic", state.licenseKey);
           if (state.ownerToken) sessionStorage.setItem("ih_own", state.ownerToken);
           else sessionStorage.removeItem("ih_own");
@@ -1217,9 +2033,21 @@
       $("btn-demo").addEventListener("click", () => {
         stopAutoRefresh();
         state.demo = true;
-        state.data = makeDemoData();
-        render();
-        toast("Demo Mode active — all controls work locally", "ok");
+        if (state.mode === "v2") {
+          const demoV2 = makeV2DemoData();
+          state.v2Tenant = demoV2.overview.tenant_id;
+          state.v2Base = defaultV2Base();
+          state.v2Jwks = demoV2.jwks;
+          state.v2Keys = demoV2.keys;
+          state.v2KeysDenied = false;
+          state.data = demoV2.overview;
+          render();
+          toast("Platform 2.0 Demo Mode active — 4-tier CAS, Ed25519 JWKS & JIT GO-Tokens work locally", "ok");
+        } else {
+          state.data = makeDemoData();
+          render();
+          toast("Demo Mode active — all controls work locally", "ok");
+        }
       });
 
       $("btn-exit-demo").addEventListener("click", () => {
@@ -1232,18 +2060,33 @@
 
       $("btn-signout").addEventListener("click", () => {
         stopAutoRefresh();
+        sessionStorage.removeItem("ih_mode");
         sessionStorage.removeItem("ih_lic");
         sessionStorage.removeItem("ih_own");
+        sessionStorage.removeItem("ih_v2_tenant");
+        sessionStorage.removeItem("ih_v2_token");
+        sessionStorage.removeItem("ih_v2_base");
         state.demo = false;
         state.licenseKey = "";
         state.ownerToken = "";
+        state.v2Tenant = "";
+        state.v2Token = "";
+        state.v2Jwks = null;
+        state.v2Keys = [];
+        state.v2KeysDenied = false;
         state.data = null;
         state.lastMintedKey = "";
+        state.lastMintedGoToken = "";
+        state.lastMintedGoCmd = "";
         $("in-license").value = "";
         $("in-owner").value = "";
+        $("in-v2-tenant").value = "";
+        $("in-v2-token").value = "";
+        $("in-v2-base").value = "";
         $("in-unlock-token").value = "";
         $("unlock-bar").classList.add("hidden");
         $("minted-key-wrap").classList.add("hidden");
+        $("go-modal").classList.add("hidden");
         $("app-section").classList.add("hidden");
         $("auth-section").classList.remove("hidden");
         toast("Signed out and cleared session keys", "ok");
@@ -1286,12 +2129,23 @@
         try { await loadOverview(); toast("Dashboard refreshed", "ok"); } catch (e) { toast(e.message, "err"); }
       });
 
-      // Big Red PANIC confirmation modal
-      $("btn-panic").addEventListener("click", () => {
-        const reason = $("panic-reason").value.trim() || "Fleet panic triggered from Cloud Dashboard";
+      // Big Red PANIC confirmation modal (works for both v1.3 Master Panic and v2.0 KILL CAS)
+      function openPanicConfirmModal() {
+        const isV2 = state.mode === "v2";
+        const reason = isV2
+          ? ($("v2-ks-reason").value.trim() || "Emergency fleet KILL triggered from Platform 2.0 Dashboard")
+          : ($("panic-reason").value.trim() || "Fleet panic triggered from Cloud Dashboard");
+        $("panic-modal-title").textContent = isV2 ? "Confirm Fleet KILL (CAS Panic)" : "Confirm Fleet Master PANIC";
+        $("panic-modal-desc").innerHTML = isV2
+          ? `This will immediately transition TenantDO killswitch to <strong>KILL</strong> (CAS v${Number(state.data?.killswitch?.version || 1)} &rarr; v${Number(state.data?.killswitch?.version || 1) + 1}). Agents and operators cannot loosen KILL — only a <code>tenant_owner</code> key can restore.`
+          : `This will immediately activate <strong>Master Panic</strong> across all connected hosts and dispatch configured Telegram/Slack alerts. Agents cannot clear Panic — restoring access requires your <code>IHO-...</code> Owner Unlock Token.`;
+        $("btn-panic-confirm").textContent = isV2 ? "CONFIRM FLEET KILL" : "CONFIRM MASTER PANIC";
         $("panic-modal-reason").textContent = `Reason: ${reason}`;
         $("panic-modal").classList.remove("hidden");
-      });
+      }
+
+      $("btn-panic").addEventListener("click", openPanicConfirmModal);
+      $("btn-v2-panic").addEventListener("click", openPanicConfirmModal);
       $("btn-panic-cancel").addEventListener("click", () => {
         $("panic-modal").classList.add("hidden");
       });
@@ -1300,10 +2154,96 @@
       });
       $("btn-panic-confirm").addEventListener("click", async () => {
         $("panic-modal").classList.add("hidden");
-        await runKillswitch("panic");
+        if (state.mode === "v2") await runV2Killswitch("KILL");
+        else await runKillswitch("panic");
       });
 
       $("btn-resume").addEventListener("click", () => runKillswitch("resume"));
+
+      // Mint JIT GO-Token modal triggers & form
+      $("btn-open-go-modal").addEventListener("click", openGoModal);
+      $("btn-open-go-modal-card").addEventListener("click", openGoModal);
+      $("btn-go-cancel").addEventListener("click", closeGoModal);
+      $("go-modal").addEventListener("click", (e) => {
+        if (e.target === $("go-modal")) closeGoModal();
+      });
+
+      $("go-mint-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("go-mint-err").textContent = "";
+        const category = $("go-category").value;
+        const rawTtl = Number($("go-ttl").value);
+        const ttl_seconds = Math.min(900, Math.max(60, Number.isFinite(rawTtl) ? Math.floor(rawTtl) : 300));
+        const rawCmd = $("go-command").value.trim();
+        const issued_to = $("go-issued-to").value.trim() || undefined;
+        let command_sha256;
+        if (rawCmd) {
+          command_sha256 = await sha256HexBrowser(rawCmd);
+        }
+
+        let issued;
+        if (state.demo) {
+          const fakeHeader = btoa(JSON.stringify({ alg: "EdDSA", typ: "IGOT+jwt", kid: "witness-staging-2026-11-30" })).replace(/=+$/, "");
+          const iat = Math.floor(Date.now() / 1000);
+          const exp = iat + ttl_seconds;
+          const nonce = "go_nonce_demo_" + Math.random().toString(16).slice(2, 18);
+          const fakePayload = btoa(JSON.stringify({ tenant_id: state.v2Tenant || "tenant-acme-prod", nonce, category, ...(command_sha256 ? { command_sha256 } : {}), iat, exp })).replace(/=+$/, "");
+          issued = {
+            token: `${fakeHeader}.${fakePayload}.DEMO_ED25519_SIG_PREVIEW_ONLY`,
+            kid: "witness-staging-2026-11-30",
+            nonce,
+            category,
+            ttl_seconds,
+            expires_at: new Date(exp * 1000).toISOString(),
+          };
+        } else {
+          const body = { category, ttl_seconds };
+          if (command_sha256) body.command_sha256 = command_sha256;
+          if (issued_to) body.issued_to = issued_to;
+          const res = await apiV2("/api/v2/go/issue", { method: "POST", body });
+          if (!res.ok) {
+            $("go-mint-err").textContent = res.data?.message || res.data?.error || `Mint failed (HTTP ${res.status})`;
+            return;
+          }
+          issued = res.data;
+        }
+
+        const tokenStr = String(issued.token || "");
+        const cmdArg = rawCmd ? rawCmd.replace(/"/g, '\\"') : `<your-${category}-command>`;
+        const cliCmd = [
+          `integrity hook --format claude --go-token "${tokenStr}" --command "${cmdArg}"`,
+          ``,
+          `# Or export for an active agent session (single-use nonce burned on 1st call):`,
+          `export INTEGRITY_GO_TOKEN="${tokenStr}"`,
+        ].join("\n");
+
+        state.lastMintedGoToken = tokenStr;
+        state.lastMintedGoCmd = `integrity hook --format claude --go-token "${tokenStr}" --command "${cmdArg}"`;
+        $("go-result-meta").textContent = `kid: ${issued.kid || "—"} · expires: ${fmtTime(issued.expires_at)}`;
+        $("go-token-box").textContent = tokenStr;
+        $("go-cmd-box").textContent = cliCmd;
+        $("go-mint-result").classList.remove("hidden");
+        toast(`Minted single-use ${category} JIT GO-Token (${issued.ttl_seconds || ttl_seconds}s)`, "ok");
+        if (!state.demo) {
+          loadOverview().catch(() => {});
+        }
+      });
+
+      $("btn-copy-go-token").addEventListener("click", () => {
+        if (state.lastMintedGoToken) {
+          copyText(state.lastMintedGoToken, $("btn-copy-go-token"), "Copy Token");
+        }
+      });
+      $("btn-copy-go-cmd").addEventListener("click", () => {
+        if (state.lastMintedGoCmd) {
+          copyText(state.lastMintedGoCmd, $("btn-copy-go-cmd"), "Copy Command");
+        }
+      });
+
+      // OCSF v1.3 NDJSON export buttons (v2.0)
+      $("btn-export-ocsf-ndjson").addEventListener("click", downloadV2OcsfAudit);
+      $("btn-v2-export-ocsf-quick").addEventListener("click", downloadV2OcsfAudit);
+      $("btn-v2-export-ocsf-keys").addEventListener("click", downloadV2OcsfAudit);
 
       // CLI snippet shell toggle & copy
       $("btn-copy-cli").addEventListener("click", () => {
@@ -1338,6 +2278,19 @@
 
       $("btn-export-audit-csv").addEventListener("click", () => {
         const logs = getFilteredAuditLogs();
+        if (state.mode === "v2") {
+          const header = ["ts", "action", "outcome", "actor_type", "actor_id", "ocsf_class_uid", "target", "details"].join(",");
+          const rows = logs.map((ev) =>
+            [ev.ts, ev.action, ev.outcome, ev.actor_type, ev.actor_id, ev.ocsf_class_uid, ev.target || "", JSON.stringify(ev.details || {})].map(csvEscape).join(",")
+          );
+          downloadFile(
+            `integrity-audit-${state.data?.tenant_id || "fleet"}.csv`,
+            [header, ...rows].join("\n"),
+            "text/csv;charset=utf-8"
+          );
+          toast(`Exported ${logs.length} audit events (CSV)`, "ok");
+          return;
+        }
         const header = ["ts_utc", "type", "actor", "host_id", "target", "detail"].join(",");
         const rows = logs.map((ev) =>
           [ev.ts_utc, ev.type, ev.actor, ev.host_id || "", ev.target || "", ev.detail || ""].map(csvEscape).join(",")
@@ -1368,6 +2321,16 @@
           renderCliSnippet();
           return;
         }
+        const v2ModeBtn = e.target.closest("[data-v2-mode]");
+        if (v2ModeBtn) {
+          const targetMode = v2ModeBtn.dataset.v2Mode;
+          if (targetMode === "KILL") {
+            openPanicConfirmModal();
+          } else {
+            await runV2Killswitch(targetMode);
+          }
+          return;
+        }
         const ksBtn = e.target.closest("[data-ks-action]");
         if (ksBtn) {
           await runKillswitch(ksBtn.dataset.ksAction, ksBtn.dataset.ksTarget);
@@ -1379,16 +2342,40 @@
           if (!confirm(`Remove host '${hostId}' from Connected Hosts? This frees 1 plan host slot.`)) return;
           if (state.demo) {
             state.data.hosts = state.data.hosts.filter((h) => h.host_id !== hostId);
-            state.data.audit_logs.unshift({
-              ts_utc: new Date().toISOString(),
-              type: "host_removed",
-              actor: "owner:demo",
-              host_id: hostId,
-              target: hostId,
-              detail: `Removed host '${hostId}' from connected fleet`,
-            });
+            if (state.mode === "v2") {
+              state.data.host_count = state.data.hosts.length;
+              state.data.recent_audit.unshift({
+                seq: (state.data.recent_audit[0]?.seq || 1) + 1,
+                event_id: "evt_demo_" + Date.now().toString(36),
+                ts: new Date().toISOString(),
+                actor_type: "tenant_owner",
+                actor_id: "demo",
+                action: "host.delete",
+                target: hostId,
+                outcome: "success",
+                ocsf_class_uid: 6003,
+                severity_id: 2,
+                details: {},
+              });
+            } else {
+              state.data.audit_logs.unshift({
+                ts_utc: new Date().toISOString(),
+                type: "host_removed",
+                actor: "owner:demo",
+                host_id: hostId,
+                target: hostId,
+                detail: `Removed host '${hostId}' from connected fleet`,
+              });
+            }
             render();
             toast(`Demo: removed host ${hostId}`, "ok");
+            return;
+          }
+          if (state.mode === "v2") {
+            const res = await apiV2(`/api/v2/hosts/${encodeURIComponent(hostId)}`, { method: "DELETE" });
+            if (!res.ok) { toast(res.data?.message || res.data?.error || "Host removal failed", "err"); return; }
+            toast(`Removed host ${hostId}`, "ok");
+            await loadOverview();
             return;
           }
           const res = await api(`/api/v1/hosts/heartbeat?host_id=${encodeURIComponent(hostId)}`, { method: "DELETE" });
@@ -1400,13 +2387,38 @@
         const revBtn = e.target.closest("[data-revoke-key]");
         if (revBtn) {
           const id = revBtn.dataset.revokeKey;
-          if (!confirm(`Revoke scoped agent sub-key ${id}? That machine will lose access immediately.`)) return;
+          if (!confirm(`Revoke scoped key ${id}? That machine or operator will lose access immediately.`)) return;
           if (state.demo) {
-            const k = state.data.subkeys.find((x) => x.subkey_id === id);
-            if (k) k.status = "revoked";
-            state.data.audit_logs.unshift({ ts_utc: new Date().toISOString(), type: "key_revoked", actor: "owner:demo", host_id: k?.host_id || null, target: id, detail: `Revoked ${k?.label}` });
+            if (state.mode === "v2") {
+              const k = state.v2Keys.find((x) => x.key_id === id);
+              if (k) k.revoked_at = new Date().toISOString();
+              state.data.recent_audit.unshift({
+                seq: (state.data.recent_audit[0]?.seq || 1) + 1,
+                event_id: "evt_demo_" + Date.now().toString(36),
+                ts: new Date().toISOString(),
+                actor_type: "tenant_owner",
+                actor_id: "demo",
+                action: "subkey.revoke",
+                target: id,
+                outcome: "success",
+                ocsf_class_uid: 3004,
+                severity_id: 3,
+                details: { label: k?.label },
+              });
+            } else {
+              const k = state.data.subkeys.find((x) => x.subkey_id === id);
+              if (k) k.status = "revoked";
+              state.data.audit_logs.unshift({ ts_utc: new Date().toISOString(), type: "key_revoked", actor: "owner:demo", host_id: k?.host_id || null, target: id, detail: `Revoked ${k?.label}` });
+            }
             render();
             toast(`Demo: revoked ${id}`, "ok");
+            return;
+          }
+          if (state.mode === "v2") {
+            const res = await apiV2(`/api/v2/keys/${encodeURIComponent(id)}`, { method: "DELETE" });
+            if (!res.ok) { toast(res.data?.message || res.data?.error || "Revoke failed", "err"); return; }
+            toast(`Revoked key ${id}`, "ok");
+            await loadOverview();
             return;
           }
           const res = await api(`/api/v1/keys/manage?subkey_id=${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -1416,13 +2428,55 @@
         }
       });
 
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          $("panic-modal").classList.add("hidden");
+          $("go-modal").classList.add("hidden");
+        }
+      });
+
       $("audit-filter").addEventListener("change", renderAudit);
 
       $("create-key-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const label = $("new-key-label").value.trim();
-        const hostId = $("new-key-host").value.trim() || null;
         if (!label) return;
+
+        if (state.mode === "v2") {
+          const role = $("new-key-role").value || "daemon";
+          const scopes = V2_ROLE_SCOPES[role] || V2_ROLE_SCOPES.daemon;
+          if (state.demo) {
+            const fake = "intg_v2_demo_" + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+            state.lastMintedKey = fake;
+            state.v2Keys.unshift({
+              key_id: "key_demo_" + Date.now().toString(36),
+              label,
+              role,
+              scopes,
+              created_by: "demo",
+              created_at: new Date().toISOString(),
+              revoked_at: null,
+              expires_at: null,
+            });
+            $("minted-key-box").textContent = `NEW DEMO PLATFORM 2.0 KEY (shown once · role=${role}):\n${fake}`;
+            $("minted-key-wrap").classList.remove("hidden");
+            $("new-key-label").value = "";
+            render();
+            toast(`Demo v2.0: issued ${role} key`, "ok");
+            return;
+          }
+          const res = await apiV2("/api/v2/keys", { method: "POST", body: { label, role, scopes } });
+          if (!res.ok) { toast(res.data?.message || res.data?.error || "Key creation failed", "err"); return; }
+          state.lastMintedKey = String(res.data.token || "");
+          $("minted-key-box").textContent = `COPY NOW — SHOWN ONCE ONLY (${res.data.label} · role=${res.data.role}):\n${res.data.token}\n\nexport INTEGRITY_BEARER_TOKEN="${res.data.token}"`;
+          $("minted-key-wrap").classList.remove("hidden");
+          $("new-key-label").value = "";
+          toast(`Issued Platform 2.0 ${res.data.role} key!`, "ok");
+          await loadOverview();
+          return;
+        }
+
+        const hostId = $("new-key-host").value.trim() || null;
         if (state.demo) {
           const fake = "IHA-DEMO-7A2F-91C0-44B8-E112-8801-33FA-9012";
           state.lastMintedKey = fake;
@@ -1534,11 +2588,29 @@
         toast(`Test alert — Telegram: ${tg}, Slack: ${sl}`, isErr ? "err" : "ok");
       });
 
-      // Restore session if present or open demo via ?demo=1
+      // Initialize default mode & restore session if present or open demo via ?demo=1
+      setAuthMode("v1");
       const params = new URLSearchParams(location.search);
+      const savedMode = sessionStorage.getItem("ih_mode");
       const savedLic = sessionStorage.getItem("ih_lic");
+      const savedV2Tok = sessionStorage.getItem("ih_v2_token");
+      const savedV2Ten = sessionStorage.getItem("ih_v2_tenant");
+      if (params.get("mode") === "v2") {
+        setAuthMode("v2");
+      }
       if (params.get("demo") === "1") {
         $("btn-demo").click();
+      } else if (savedMode === "v2" && savedV2Tok && savedV2Ten) {
+        setAuthMode("v2");
+        state.v2Tenant = savedV2Ten;
+        state.v2Token = savedV2Tok;
+        state.v2Base = normalizeBaseUrl(sessionStorage.getItem("ih_v2_base"));
+        loadOverview().catch(() => {
+          sessionStorage.removeItem("ih_mode");
+          sessionStorage.removeItem("ih_v2_tenant");
+          sessionStorage.removeItem("ih_v2_token");
+          sessionStorage.removeItem("ih_v2_base");
+        });
       } else if (savedLic) {
         state.licenseKey = savedLic;
         state.ownerToken = sessionStorage.getItem("ih_own") || "";

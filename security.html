@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Security, Architecture &amp; DPA — Integrity Harness</title>
+  <meta name="description" content="Zero-Code-Egress architecture, Asymmetric Ed25519 JWKS Witness, single-use JIT GO-Tokens, tighten-only killswitch with zero vendor backdoor, honest architecture matrix, and Standard DPA & Subprocessor Disclosure." />
+  <style>
+    :root {
+      --bg: #090b0f;
+      --bg-elev: #10141c;
+      --bg-card: #131822;
+      --bg-code: #0b0e14;
+      --border: #222a38;
+      --border-strong: #323e52;
+      --text: #e6edf5;
+      --text-muted: #8b97a8;
+      --text-dim: #5c6778;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --green-border: rgba(16, 185, 129, 0.35);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.12);
+      --accent: #60a5fa;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --radius: 8px;
+      --maxw: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--mono); }
+
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; width: 100%; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      padding: 8px 0;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--green); box-shadow: 0 0 12px rgba(16, 185, 129, 0.6); }
+    .nav-links { display: flex; align-items: center; gap: 16px 20px; font-size: 13.5px; color: var(--text-muted); flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); text-decoration: none; }
+
+    main { flex: 1; }
+    section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+
+    .hero { padding: 56px 0 48px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--green-border);
+      border-radius: 4px;
+      background: var(--green-bg);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .hero-sub { color: var(--text-muted); font-size: 16px; max-width: 760px; margin-bottom: 22px; }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    h2 { font-size: clamp(21px, 2.6vw, 27px); letter-spacing: -0.02em; margin-bottom: 10px; }
+    h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .section-desc { color: var(--text-muted); font-size: 14.5px; max-width: 780px; margin-bottom: 24px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+    }
+    .badge.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .badge.blue { background: var(--blue-bg); border-color: rgba(59, 130, 246, 0.35); color: var(--accent); }
+    .badge.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .badge.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); background: #171e2b; }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #05130d; }
+    .btn.primary:hover { background: #14cc8f; border-color: #14cc8f; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card.highlight { border-color: var(--green-border); }
+    .card p, .card li { color: var(--text-muted); font-size: 14px; }
+    .card ul { list-style: none; display: grid; gap: 9px; margin-top: 10px; }
+    .card li strong { color: var(--text); }
+
+    .check-list li { display: flex; gap: 9px; align-items: flex-start; }
+    .mark { font-family: var(--mono); font-weight: 700; color: var(--green); flex-shrink: 0; }
+    .mark-no { color: var(--red); }
+
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.2px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: var(--text); }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .toc a {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .toc a:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+
+    footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--text-dim); font-size: 13px; }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .foot-links a { color: var(--text-muted); }
+    .foot-links a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Integrity Harness</span>
+        <span class="badge green">Security &amp; DPA</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/security.html" class="active">Security &amp; DPA</a>
+        <a href="/activate.html">Activate Key</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">ENTERPRISE SECURITY ARCHITECTURE &amp; STANDARD DPA · ZERO SOURCE-CODE EGRESS</div>
+        <h1>Cryptographic Governance Without Uploading Your Code.</h1>
+        <p class="hero-sub">
+          Integrity Harness separates the <strong>Local Data Plane</strong> from the <strong>Cloud Control Plane</strong>.
+          Source files, diffs, <code>.env</code> secrets, and terminal stdout never leave your machines. Every security claim below maps directly to inspectable open-source and edge control-plane invariants.
+        </p>
+        <div class="row">
+          <a class="btn primary" href="/.well-known/jwks.json" target="_blank" rel="noopener noreferrer">Inspect Live Ed25519 JWKS &rarr;</a>
+          <a class="btn" href="/dashboard.html?mode=v2&amp;demo=1">Preview Platform 2.0 Dashboard</a>
+          <a class="btn" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%20Enterprise%20Security%20%26%20DPA%20Review">Request Security Review / DPA Countersign</a>
+        </div>
+        <div class="toc" aria-label="Page sections">
+          <a href="#zero-egress">1. Zero-Code-Egress</a>
+          <a href="#ed25519-jwks">2. Ed25519 JWKS Witness</a>
+          <a href="#jit-killswitch">3. JIT GO-Tokens &amp; Killswitch</a>
+          <a href="#architecture-matrix">4. Honest Architecture Matrix</a>
+          <a href="#dpa-subprocessors">5. Standard DPA &amp; Subprocessors</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- (a) ZERO-CODE-EGRESS ARCHITECTURE -->
+    <section id="zero-egress">
+      <div class="container">
+        <div class="section-tag">01 // Local Data Plane vs Cloud Control Plane</div>
+        <h2>Zero-Code-Egress Architecture</h2>
+        <p class="section-desc">
+          We never ask you to proxy IDE traffic, git repositories, or shell sessions through our cloud. Policy evaluation, secret redaction, and SHA-256 hashing run locally on your host; only compact cryptographic digests and operational metadata cross the wire.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge blue" style="margin-bottom: 10px;">STAYS STRICTLY ON YOUR HOST</span>
+            <h3>Never Uploaded (0 Bytes Egress)</h3>
+            <ul class="check-list">
+              <li><span class="mark mark-no">x</span><span><strong>Source Code &amp; Git Diffs:</strong> Full repository trees, patches, ASTs, and file contents never leave your workstation or CI runner.</span></li>
+              <li><span class="mark mark-no">x</span><span><strong>Secrets &amp; Credentials:</strong> <code>.env</code> files, SSH private keys, AWS/GCP tokens, and database passwords are never transmitted.</span></li>
+              <li><span class="mark mark-no">x</span><span><strong>Raw Prompts &amp; Terminal Output:</strong> LLM conversation transcripts and shell stdout remain strictly local; commands bound to JIT GO-Tokens are SHA-256 hashed client-side before issuance.</span></li>
+              <li><span class="mark mark-no">x</span><span><strong>Zero Inbound Ports:</strong> Both the Python CLI and Go daemon (<code>integrityd</code>) communicate strictly via outbound HTTPS (TLS 1.3).</span></li>
+            </ul>
+          </div>
+
+          <div class="card highlight">
+            <span class="badge green" style="margin-bottom: 10px;">EXPLICIT OUTBOUND METADATA ONLY</span>
+            <h3>What Crosses to the Control Plane</h3>
+            <ul class="check-list">
+              <li><span class="mark">+</span><span><strong>SHA-256 Event Digests:</strong> 64-character hex hashes of canonical local events notarized into tamper-evident per-host Witness chains.</span></li>
+              <li><span class="mark">+</span><span><strong>Host Heartbeat Metadata:</strong> Host ID, OS/arch, daemon version, active agent count, and policy bundle SHA-256 (hard-capped at &le;16 KB in v1.3).</span></li>
+              <li><span class="mark">+</span><span><strong>Killswitch &amp; Nonce State:</strong> Tenant killswitch severity tier, CAS version integer, operator reason string, and consumed GO-Token nonces.</span></li>
+              <li><span class="mark">+</span><span><strong>Hashed Credentials Only:</strong> Every API key (<code>IH-</code>, <code>IHA-</code>, <code>IHO-</code>, <code>intg_v2_</code>) is stored strictly as a SHA-256 digest and verified in constant time.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (b) ASYMMETRIC ED25519 JWKS WITNESS -->
+    <section id="ed25519-jwks">
+      <div class="container">
+        <div class="section-tag">02 // Non-Repudiation &amp; Offline Verification</div>
+        <h2>Asymmetric Ed25519 JWKS Witness</h2>
+        <p class="section-desc">
+          Platform 2.0 replaces shared symmetric HMAC secrets with asymmetric <strong>Ed25519 (EdDSA)</strong> signatures anchored to a public JSON Web Key Set. External auditors, customers, and CI pipelines verify entire Witness hash chains completely offline without trusting a live API call or holding a shared secret.
+        </p>
+
+        <div class="grid-2">
+          <div class="card highlight">
+            <h3>Public Trust Root (<code>/.well-known/jwks.json</code>)</h3>
+            <p>
+              Our live public Ed25519 verification keys are published with zero authentication at:
+            </p>
+            <div class="code-box">https://integrity.subnet.zp.ua/.well-known/jwks.json</div>
+            <ul class="check-list" style="margin-top: 14px;">
+              <li><span class="mark">+</span><span><strong>Public Keys Only:</strong> Exports strictly <code>kty: "OKP"</code>, <code>crv: "Ed25519"</code>, <code>kid</code>, <code>alg: "EdDSA"</code>, and public coordinate <code>x</code>. Private key parameter <code>d</code> is never serialized or served.</span></li>
+              <li><span class="mark">+</span><span><strong>Zero-Downtime Key Rotation:</strong> Retired public keys remain in JWKS so historical Witness receipts stay verifiable across rotation ceremonies.</span></li>
+              <li><span class="mark">+</span><span><strong>Fail-Closed Signing:</strong> If no active Ed25519 private signing key is loaded, notarization returns <code>503 SIGNING_KEY_UNAVAILABLE</code> and never emits <code>signature: null</code>.</span></li>
+              <li><span class="mark">+</span><span><strong>Unbroken Linearizable Chains:</strong> Each host's sequence number (<code>seq = 1, 2, 3...</code>) and <code>prev_receipt_sha256</code> link are serialized per host inside TenantDO SQLite.</span></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Offline Auditor CLI (<code>integrity-verify</code>)</h3>
+            <p>
+              Download the public JWKS document once and verify exported Witness receipt chains in an air-gapped environment with zero external dependencies (Node 24+ native Web Crypto):
+            </p>
+            <div class="code-box"># 1. Fetch public Ed25519 trust root once
+curl -fsSL https://integrity.subnet.zp.ua/.well-known/jwks.json -o jwks.json
+
+# 2. Verify a single receipt + parent link offline
+node control-plane/cli/integrity-verify.mjs \
+  --receipt receipt-42.json \
+  --prev-receipt receipt-41.json \
+  --jwks jwks.json
+
+# 3. Verify an entire host receipt chain offline (JSON or NDJSON)
+node control-plane/cli/integrity-verify.mjs \
+  --chain witness-chain.json \
+  --jwks jwks.json</div>
+            <p style="margin-top: 12px; font-size: 13px;">
+              Checks RFC 8785 canonical JSON payload digest, <code>receipt_sha256</code> binding, contiguous monotonic <code>seq</code> with zero gaps/forks, genesis anchor, and Ed25519 signature against the matching <code>kid</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (c) SINGLE-USE JIT GO-TOKENS & TIGHTEN-ONLY KILLSWITCH -->
+    <section id="jit-killswitch">
+      <div class="container">
+        <div class="section-tag">03 // Least Privilege &amp; Zero Vendor Backdoor</div>
+        <h2>Single-Use JIT GO-Tokens &amp; Tighten-Only Killswitch</h2>
+        <p class="section-desc">
+          Autonomous agents should never hold standing production write authority, and neither agents nor Integrity Harness staff should ever be able to silently disarm a tenant's emergency killswitch.
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge green" style="margin-bottom: 10px;">IGOT+jwt · 30–900s TTL</span>
+            <h3>Single-Use JIT GO-Tokens</h3>
+            <p>
+              High-risk operations (<code>ssh</code>, <code>deploy</code>, <code>terraform</code>, <code>db_write</code>) require an Ed25519-signed compact JWS (<code>typ: "IGOT+jwt"</code>) minted on demand via <code>POST /api/v2/go/issue</code> or the Dashboard modal.
+            </p>
+            <ul class="check-list">
+              <li><span class="mark">+</span><span><strong>Optional Command SHA-256 Binding:</strong> Lock approval to one exact trimmed command hash computed locally.</span></li>
+              <li><span class="mark">+</span><span><strong>Atomic Nonce Burn:</strong> <code>POST /api/v2/go/verify-nonce</code> persists each <code>go_nonce_...</code> in SQLite; any 2nd use fails closed with <code>409 NONCE_REPLAY_DETECTED</code>.</span></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge amber" style="margin-bottom: 10px;">4-TIER OPTIMISTIC CAS</span>
+            <h3>Tighten-Only Killswitch</h3>
+            <p>
+              Killswitch state transitions across <code>OPEN (0) &rarr; READ_ONLY (1) &rarr; LOCKDOWN (2) &rarr; KILL (3)</code> using strict optimistic concurrency (<code>expectedVersion</code>; stale writes rejected with <code>409 VERSION_CONFLICT</code>).
+            </p>
+            <ul class="check-list">
+              <li><span class="mark">+</span><span><strong>Agents Can Only Escalate:</strong> Daemon, agent, and operator keys can tighten severity during an incident, but loosening fails closed with <code>403 TIGHTEN_ONLY_VIOLATION</code>.</span></li>
+              <li><span class="mark">+</span><span><strong>Offline Lease Watchdog:</strong> If <code>integrityd</code> loses control-plane sync past <code>lease_ttl_seconds</code>, it automatically tightens to at least <code>READ_ONLY</code>.</span></li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-color: var(--red-border);">
+            <span class="badge red" style="margin-bottom: 10px;">HARD ARCHITECTURAL INVARIANT</span>
+            <h3>Zero Vendor Backdoor</h3>
+            <p>
+              Platform 2.0 contains <strong>zero</strong> global support override routes, god-mode headers, or vendor bypass tokens.
+            </p>
+            <ul class="check-list">
+              <li><span class="mark">+</span><span><strong>Explicit Role Denylist:</strong> <code>vendor</code>, <code>vendor_admin</code>, <code>vendor_support</code>, <code>platform_admin</code>, <code>superadmin</code>, and <code>god_mode</code> are hard-rejected with <code>403 VENDOR_BACKDOOR_FORBIDDEN</code> and logged as severity-5 OCSF findings.</span></li>
+              <li><span class="mark">+</span><span><strong>One-Time Tenant Bootstrap:</strong> First-boot owner provisioning permanently closes (<code>409 ALREADY_BOOTSTRAPPED</code>) the instant the first tenant key exists.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (d) HONEST ARCHITECTURE MATRIX -->
+    <section id="architecture-matrix">
+      <div class="container">
+        <div class="section-tag">04 // Full Engineering Transparency</div>
+        <h2>Honest Architecture Matrix</h2>
+        <p class="section-desc">
+          Enterprise security teams deserve exact facts about what is live in production today versus what is shipping in Platform 2.0 and what remains on our Enterprise Roadmap. No compliance theater or vaporware.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Live v1.3 Cloud (KV + Python CLI)</th>
+                <th>Platform 2.0 (SQLite DO + Go Daemon)</th>
+                <th>Enterprise Roadmap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>State &amp; Consistency</strong></td>
+                <td>Cloudflare Pages Functions + Workers KV (eventual consistency; bounded 100-item audit buffer).</td>
+                <td><strong>Per-tenant linearizable SQLite Durable Object (<code>TenantDO</code>)</strong> — atomic quota, monotonic seq, unlimited audit retention.</td>
+                <td>Multi-region active-passive DR replication &amp; customer-selected data residency (EU / US).</td>
+              </tr>
+              <tr>
+                <td><strong>Witness Cryptography</strong></td>
+                <td>Symmetric HMAC-SHA256 pin-chain (server-side signing secret).</td>
+                <td><strong>Asymmetric Ed25519 (EdDSA) + public <code>/.well-known/jwks.json</code></strong> + offline <code>integrity-verify</code> CLI (zero shared secret).</td>
+                <td>Customer-managed HSM / AWS KMS &amp; GCP KMS signing keys (BYOK) + R2 WORM Object Lock.</td>
+              </tr>
+              <tr>
+                <td><strong>Local Enforcement Engine</strong></td>
+                <td>Pure Python 3.10+ stdlib CLI (<code>agent-killswitch</code>, <code>evidence-gate</code>, <code>agent-token-forensics</code>; ~67 ms startup).</td>
+                <td><strong>Static Go daemon (<code>integrityd</code>) + &lt;2 ms IPC shim (<code>integrity</code>)</strong>, unified hooks (Claude, Cursor, Codex, Gemini, Antigravity), offline lease watchdog.</td>
+                <td>Signed OS packages (Homebrew, Winget, DEB/RPM) + optional Linux eBPF / macOS Endpoint Security telemetry.</td>
+              </tr>
+              <tr>
+                <td><strong>Killswitch Semantics</strong></td>
+                <td>Master Panic boolean + per-vendor &amp; per-scope toggles; one-time <code>IHO-...</code> Owner Unlock token.</td>
+                <td><strong>4-tier optimistic CAS (<code>OPEN|READ_ONLY|LOCKDOWN|KILL</code>)</strong>, tighten-only RBAC, zero vendor backdoor.</td>
+                <td>Hardware WebAuthn / FIDO2 Passkey + OIDC step-up approval for loosening <code>KILL</code> state.</td>
+              </tr>
+              <tr>
+                <td><strong>JIT Privileged Access</strong></td>
+                <td>Local HMAC GO-Token policy gate (<code>agent-governance-suite</code>).</td>
+                <td><strong>Ed25519 <code>IGOT+jwt</code> single-use JIT GO-Tokens</strong> with optional <code>command_sha256</code> binding + SQLite nonce replay guard.</td>
+                <td>Slack / Teams interactive 2-person approval workflows &amp; PagerDuty incident-scoped auto-grants.</td>
+              </tr>
+              <tr>
+                <td><strong>SIEM &amp; Compliance Exports</strong></td>
+                <td>Browser JSON &amp; CSV audit export + Telegram / Slack webhooks.</td>
+                <td><strong>Streaming OCSF v1.3 NDJSON</strong> (<code>GET /api/v2/audit/export</code>) ready for Splunk, Datadog, Sentinel, and Chronicle.</td>
+                <td>Direct S3 / GCS push sinks, SAML 2.0 / SCIM provisioning, and independent SOC 2 Type II attestation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- (e) STANDARD DPA & SUBPROCESSOR DISCLOSURE -->
+    <section id="dpa-subprocessors">
+      <div class="container">
+        <div class="section-tag">05 // Privacy, Compliance &amp; Data Processing</div>
+        <h2>Standard DPA &amp; Subprocessor Disclosure</h2>
+        <p class="section-desc">
+          Integrity Harness minimizes processed personal data by design. Because zero source code or repository content ever leaves your infrastructure, our Cloud Control Plane acts strictly as a processor of minimal operational metadata, SHA-256 hashes, and subscription billing identifiers.
+        </p>
+
+        <div class="table-wrap" style="margin-bottom: 20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Subprocessor</th>
+                <th>Purpose &amp; Role</th>
+                <th>Data Processed</th>
+                <th>Security &amp; Transport Controls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cloudflare, Inc.</strong></td>
+                <td>Edge compute, web hosting, KV (v1.3), and per-tenant SQLite Durable Objects (v2.0).</td>
+                <td>SHA-256 Witness digests, host IDs, killswitch state, OCSF audit events, hashed API tokens, and write-only alert webhook configuration.</td>
+                <td>TLS 1.3 in transit, HSTS (<code>max-age=31536000</code> / <code>63072000</code>), strict CSP, encryption at rest, isolated per-tenant Durable Object storage.</td>
+              </tr>
+              <tr>
+                <td><strong>Creem.io</strong></td>
+                <td>Merchant of Record (checkout, card processing, VAT/sales tax collection, PDF invoices).</td>
+                <td>Billing email, order/subscription ID, invoice/tax details (Integrity Harness never touches or stores payment card numbers).</td>
+                <td>HMAC-SHA256 signed billing webhooks; instant key revocation on subscription cancellation or refund.</td>
+              </tr>
+              <tr>
+                <td><strong>Analytics / Ad Trackers</strong></td>
+                <td><span class="badge green">NONE — ZERO TRACKING</span></td>
+                <td><strong>Zero third-party analytics scripts, zero advertising pixels, and zero tracking cookies.</strong></td>
+                <td>Enforced at HTTP layer via strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>; <code>frame-ancestors 'none'</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Standard Data Processing Commitments</h3>
+            <ul class="check-list">
+              <li><span class="mark">+</span><span><strong>Purpose Limitation:</strong> Operational metadata and hashes are processed solely to deliver killswitch enforcement, Witness notarization, and audit exports — never used to train AI models or sold to third parties.</span></li>
+              <li><span class="mark">+</span><span><strong>Tenant Isolation:</strong> Platform 2.0 isolates each tenant into a dedicated SQLite Durable Object namespace keyed by explicit <code>X-Integrity-Tenant</code>, preventing cross-tenant queries by construction.</span></li>
+              <li><span class="mark">+</span><span><strong>Data Deletion &amp; Export SLA:</strong> Export your complete OCSF v1.3 NDJSON audit trail and Witness JSON anytime from the Dashboard; request full tenant metadata deletion within <strong>14 calendar days</strong> via <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</span></li>
+              <li><span class="mark">+</span><span><strong>Security Incident Notification:</strong> Material control-plane security incidents affecting tenant metadata are communicated within <strong>72 hours</strong> of confirmation.</span></li>
+            </ul>
+          </div>
+
+          <div class="card highlight">
+            <h3>Need a Countersigned Enterprise DPA or Security Pilot?</h3>
+            <p style="margin-bottom: 14px;">
+              For Design Partner and Enterprise deployments, we execute our Standard DPA (incorporating EU SCCs where applicable), provide architecture review sessions with the core engineer, and support invoice billing.
+            </p>
+            <div class="code-box" style="margin-bottom: 14px;">Security &amp; DPA Contact:  support@integrityharness.dev
+Live Public Ed25519 JWKS: https://integrity.subnet.zp.ua/.well-known/jwks.json
+Platform 2.0 Health API:  https://integrity.subnet.zp.ua/api/v2/health
+v1.3 Control Plane API:   https://integrity.subnet.zp.ua/api/v1/health</div>
+            <div class="row">
+              <a class="btn primary" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%20Enterprise%20DPA%20%26%20Security%20Pilot">Email Security Team &rarr;</a>
+              <a class="btn" href="/privacy.html">Privacy Policy</a>
+              <a class="btn" href="/terms.html">Terms of Service</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <span>© 2026 Integrity Harness · Zero-Code-Egress Execution Firewall &amp; Ed25519 Control Plane</span>
+      <div class="foot-links">
+        <a href="/">Home</a>
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
