@@ -1267,7 +1267,7 @@
             <div class="step-num">Step 03</div>
             <h4>3. Run 1 command</h4>
             <p>Install the CLI and wire all local coding agents to Big Red PANIC in one step:</p>
-            <div class="step-cmd">pipx install git+https://github.com/BlackBadHope/agent-killswitch.git &amp;&amp; agent-killswitch install-hooks --all &amp;&amp; agent-killswitch cloud-sync --license-key "&lt;YOUR_KEY&gt;" --json</div>
+            <div class="step-cmd">pipx install integrity-killswitch &amp;&amp; agent-killswitch install-hooks --all &amp;&amp; agent-killswitch cloud-sync --license-key "&lt;YOUR_KEY&gt;" --json</div>
           </div>
         </div>
       </div>
@@ -1281,17 +1281,17 @@
         <div class="section-tag">Try It Locally in 60 Seconds</div>
         <h2>Free local Killswitch CLI (live MIT open source, 6/6 CI green).</h2>
         <p class="section-desc" style="margin-bottom: 14px;">
-          Zero runtime dependencies. Works today on Python 3.10+ across Windows, Linux, and macOS via <code>pipx</code> or direct <code>git clone</code>.
+          Zero runtime dependencies. Live on PyPI for Python 3.10+ across Windows, Linux, and macOS via <code>pipx</code> or <code>uvx</code>.
         </p>
         <div class="code-box">
-          <code id="install-cmd">pipx install git+https://github.com/BlackBadHope/agent-killswitch.git &amp;&amp; agent-killswitch status</code>
+          <code id="install-cmd">pipx install integrity-killswitch &amp;&amp; agent-killswitch install-hooks --all &amp;&amp; agent-killswitch status</code>
           <button class="btn btn-secondary btn-sm" id="copy-btn" type="button">Copy</button>
         </div>
         <p style="font-size: 12.5px; color: var(--text-dim); margin: -6px 0 12px;">
-          No <code>pipx</code>? Run directly from source with zero install:
+          Zero-install ephemeral run via <code>uvx</code>:
         </p>
         <div class="code-box" style="margin-top: 0;">
-          <code>git clone https://github.com/BlackBadHope/agent-killswitch.git &amp;&amp; cd agent-killswitch &amp;&amp; python3 killswitch.py status</code>
+          <code>uvx --from integrity-killswitch agent-killswitch status</code>
         </div>
         <div class="section-tag" style="margin-top: 18px;">Pro / Team Cloud Control Plane CLI (Zero-Dependency)</div>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
@@ -1409,7 +1409,7 @@
           <div class="faq-body">
             <p>Modern Ubuntu 24.04 and Debian 12+ enforce PEP 668 to protect system Python. Use <code>pipx</code> or direct stdlib execution — never <code>--break-system-packages</code>:</p>
             <code class="faq-code"># Option A (Recommended): Isolated CLI install via pipx
-pipx install git+https://github.com/BlackBadHope/agent-killswitch.git
+pipx install integrity-killswitch
 agent-killswitch status
 
 # Option B: Zero-install direct run (pure Python 3.10+ stdlib)
