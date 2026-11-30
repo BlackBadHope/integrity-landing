@@ -9,9 +9,60 @@ import {
   generatePrefixedKey,
   hmacSha256Hex,
   jsonResponse,
+  resolvePlanLimits,
   sha256Hex,
   timingSafeEqualStr,
 } from "../_lib/control_plane.js";
+
+function sanitizeTenantId(raw) {
+  const cleaned = String(raw || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9._-]/g, "-")
+    .slice(0, 64);
+  return cleaned.length >= 2 ? cleaned : "tenant-default";
+}
+
+/**
+ * Optional Strangler v2 Billing Bridge: syncs plan tier / max_hosts / suspension
+ * into Platform 2.0 `TenantDO` (`POST /api/v2/billing/provision`) whenever
+ * `V2_CONTROL_PLANE_URL` (or `V2_CONTROL_PLANE` Service Binding) + `V2_BILLING_BRIDGE_SECRET`
+ * are configured. Pure no-op when unconfigured (zero v1.3 regression).
+ */
+async function syncV2BillingPlan(env, { tenantId, planTier, maxHosts, subscriptionId, reason }) {
+  const bridgeSecret = String(env?.V2_BILLING_BRIDGE_SECRET || "").trim();
+  const baseUrl = String(env?.V2_CONTROL_PLANE_URL || "").trim().replace(/\/+$/, "");
+  const hasBinding = Boolean(env?.V2_CONTROL_PLANE && typeof env.V2_CONTROL_PLANE.fetch === "function");
+  if (!bridgeSecret || (!baseUrl && !hasBinding)) {
+    return { synced: false, skipped: true };
+  }
+
+  const targetUrl = hasBinding
+    ? "https://v2.internal/api/v2/billing/provision"
+    : `${baseUrl}/api/v2/billing/provision`;
+  const req = new Request(targetUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Integrity-Tenant": sanitizeTenantId(tenantId),
+      "X-Bootstrap-Secret": bridgeSecret,
+    },
+    redirect: "error",
+    signal: AbortSignal.timeout(4000),
+    body: JSON.stringify({
+      plan_tier: planTier,
+      max_hosts: maxHosts,
+      subscription_id: subscriptionId || null,
+      reason: reason || "creem_webhook_sync",
+    }),
+  });
+
+  try {
+    const resp = hasBinding ? await env.V2_CONTROL_PLANE.fetch(req) : await fetch(req);
+    return { synced: resp.ok, status: resp.status };
+  } catch {
+    return { synced: false, status: 0 };
+  }
+}
 
 const REVOCATION_EVENTS = new Set([
   "subscription.canceled",
@@ -236,6 +287,16 @@ export async function onRequestPost(context) {
           }
         }
       }
+
+      // Strangler v2 bridge: provision tenant plan_tier & max_hosts in Platform 2.0 TenantDO
+      const planLimits = resolvePlanLimits(resolvedProductId, resolvedPlan);
+      await syncV2BillingPlan(env, {
+        tenantId: `tenant-${resolvedSubId || effectiveOrderId}`,
+        planTier: planLimits.tier || "pro",
+        maxHosts: Number.isInteger(planLimits.max_hosts) ? planLimits.max_hosts : 3,
+        subscriptionId: resolvedSubId,
+        reason: `creem:${eventType}`,
+      });
     }
   } else if (REVOCATION_EVENTS.has(eventType)) {
     if (env?.LICENSES_KV) {
@@ -336,6 +397,17 @@ export async function onRequestPost(context) {
             revoked_utc: now,
           })
         );
+      }
+
+      // Strangler v2 bridge: suspend tenant in Platform 2.0 TenantDO on revocation
+      if (targetSubId || targetOrderId) {
+        await syncV2BillingPlan(env, {
+          tenantId: `tenant-${targetSubId || targetOrderId}`,
+          planTier: "suspended",
+          maxHosts: 0,
+          subscriptionId: targetSubId || null,
+          reason: `creem:${eventType}`,
+        });
       }
     }
   }

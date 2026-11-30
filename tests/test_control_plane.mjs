@@ -1350,3 +1350,71 @@ test("[BUG 7] Out-of-order subscription.active BEFORE checkout.completed reuses 
   assert.equal(licSubRev.status, "revoked");
   assert.equal(subRev.status, "revoked");
 });
+
+test("[STRANGLER v2] Creem webhook syncs plan provisioning and suspension to Platform 2.0 V2_CONTROL_PLANE binding", async () => {
+  const captured = [];
+  const env = {
+    ...makeEnv(),
+    V2_BILLING_BRIDGE_SECRET: "bridge_secret_test_1234567890",
+    V2_CONTROL_PLANE: {
+      async fetch(req) {
+        const body = await req.json();
+        captured.push({
+          url: req.url,
+          tenant: req.headers.get("X-Integrity-Tenant"),
+          secret: req.headers.get("X-Bootstrap-Secret"),
+          body,
+        });
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      },
+    },
+  };
+
+  // 1. checkout.completed (Team plan -> max_hosts=15)
+  const buyBody = JSON.stringify({
+    id: "evt_strangler_1",
+    eventType: "checkout.completed",
+    object: {
+      order_id: "ord_v2_bridge_1",
+      subscription_id: "sub_v2_bridge_1",
+      product_id: "prod_4Wxomxb6RNjMzwblxKPkNe",
+      customer: { email: "ciso@enterprise.dev" },
+    },
+  });
+  const buySig = await hmacSha256Hex(buyBody, env.CREEM_WEBHOOK_SECRET);
+  const rBuy = await creemWebhook({
+    request: new Request("https://integrity.subnet.zp.ua/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": buySig },
+      body: buyBody,
+    }),
+    env,
+  });
+  assert.equal(rBuy.status, 200);
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].tenant, "tenant-sub_v2_bridge_1");
+  assert.equal(captured[0].secret, "bridge_secret_test_1234567890");
+  assert.equal(captured[0].body.plan_tier, "team");
+  assert.equal(captured[0].body.max_hosts, 15);
+
+  // 2. subscription.canceled -> suspends tenant (plan_tier="suspended", max_hosts=0)
+  const cancelBody = JSON.stringify({
+    id: "evt_strangler_2",
+    eventType: "subscription.canceled",
+    object: { id: "sub_v2_bridge_1" },
+  });
+  const cancelSig = await hmacSha256Hex(cancelBody, env.CREEM_WEBHOOK_SECRET);
+  const rCancel = await creemWebhook({
+    request: new Request("https://integrity.subnet.zp.ua/api/creem-webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "creem-signature": cancelSig },
+      body: cancelBody,
+    }),
+    env,
+  });
+  assert.equal(rCancel.status, 200);
+  assert.equal(captured.length, 2);
+  assert.equal(captured[1].tenant, "tenant-sub_v2_bridge_1");
+  assert.equal(captured[1].body.plan_tier, "suspended");
+  assert.equal(captured[1].body.max_hosts, 0);
+});
