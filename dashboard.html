@@ -489,8 +489,8 @@
                 <input id="in-v2-token" type="password" placeholder="intg_v2_..." autocomplete="off" />
               </div>
               <div class="field">
-                <label for="in-v2-base">v2 API BASE URL (optional — defaults to current origin)</label>
-                <input id="in-v2-base" type="url" placeholder="https://integrity.subnet.zp.ua" autocomplete="off" />
+                <label for="in-v2-base">v2 CONTROL PLANE ORIGIN (same-origin CSP enforced)</label>
+                <input id="in-v2-base" type="text" readonly autocomplete="off" style="opacity: 0.8; cursor: default;" />
               </div>
             </div>
 
@@ -1031,12 +1031,7 @@
       function defaultV2Base() {
         return window.location.protocol === "http:" || window.location.protocol === "https:"
           ? window.location.origin
-          : "https://integrity.subnet.zp.ua";
-      }
-
-      function normalizeBaseUrl(raw) {
-        const cleaned = String(raw || "").trim().replace(/\/+$/, "");
-        return cleaned || defaultV2Base();
+          : "https://integrityharness.dev";
       }
 
       const state = {
@@ -1046,7 +1041,6 @@
         ownerToken: "",
         v2Tenant: "",
         v2Token: "",
-        v2Base: defaultV2Base(),
         v2Jwks: null,
         v2Keys: [],
         v2KeysDenied: false,
@@ -1147,7 +1141,7 @@
         $("in-license").required = !isV2;
         $("in-v2-tenant").required = isV2;
         $("in-v2-token").required = isV2;
-        $("in-v2-base").placeholder = defaultV2Base();
+        $("in-v2-base").value = defaultV2Base();
         $("signin-arch-badge").textContent = isV2
           ? "Zero Source-Code Upload · SQLite DO + Ed25519 JWKS"
           : "Zero Source-Code Upload · HMAC-Signed Control Plane";
@@ -1156,12 +1150,7 @@
       }
 
       function renderCliSnippet() {
-        const baseUrl =
-          state.mode === "v2"
-            ? state.v2Base || defaultV2Base()
-            : window.location.protocol === "http:" || window.location.protocol === "https:"
-              ? window.location.origin
-              : "https://integrityharness.dev";
+        const baseUrl = defaultV2Base();
 
         if (state.mode === "v2") {
           const tenantId = state.v2Tenant || state.data?.tenant_id || "tenant-acme-prod";
@@ -1368,8 +1357,8 @@
           if (state.v2Tenant) headers["X-Integrity-Tenant"] = state.v2Tenant;
         }
         if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-        const url = `${normalizeBaseUrl(state.v2Base)}${path}`;
-        const resp = await fetch(url, {
+        // Strictly same-origin fetch so browsers never violate `connect-src 'self'` CSP
+        const resp = await fetch(path, {
           method: opts.method || "GET",
           headers,
           body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -1624,9 +1613,9 @@
           $(id).className = jwksCls;
           $(id).textContent = jwksLabel;
         }
-        const jwksUrl = `${normalizeBaseUrl(state.v2Base)}/.well-known/jwks.json`;
-        $("btn-view-jwks").href = jwksUrl;
-        $("link-v2-jwks-card").href = jwksUrl;
+        const jwksUrl = `${defaultV2Base()}/.well-known/jwks.json`;
+        $("btn-view-jwks").href = "/.well-known/jwks.json";
+        $("link-v2-jwks-card").href = "/.well-known/jwks.json";
         $("badge-v2-plan-tier").textContent = `Plan: ${plan.plan_tier || "default"} (${plan.max_hosts || 25} hosts)`;
         $("v2-jwks-summary").textContent = primaryKid
           ? [
@@ -1998,7 +1987,6 @@
         if (state.mode === "v2") {
           state.v2Tenant = $("in-v2-tenant").value.trim();
           state.v2Token = $("in-v2-token").value.trim();
-          state.v2Base = normalizeBaseUrl($("in-v2-base").value);
           if (!state.v2Tenant || !state.v2Token) {
             $("login-err").textContent = "Tenant ID and Bearer Token (intg_v2_...) are required.";
             return;
@@ -2008,7 +1996,6 @@
             sessionStorage.setItem("ih_mode", "v2");
             sessionStorage.setItem("ih_v2_tenant", state.v2Tenant);
             sessionStorage.setItem("ih_v2_token", state.v2Token);
-            sessionStorage.setItem("ih_v2_base", state.v2Base);
             toast("Connected to Platform 2.0 (SQLite DO + Ed25519)", "ok");
           } catch (err) {
             $("login-err").textContent = err.message;
@@ -2036,7 +2023,6 @@
         if (state.mode === "v2") {
           const demoV2 = makeV2DemoData();
           state.v2Tenant = demoV2.overview.tenant_id;
-          state.v2Base = defaultV2Base();
           state.v2Jwks = demoV2.jwks;
           state.v2Keys = demoV2.keys;
           state.v2KeysDenied = false;
@@ -2082,7 +2068,7 @@
         $("in-owner").value = "";
         $("in-v2-tenant").value = "";
         $("in-v2-token").value = "";
-        $("in-v2-base").value = "";
+        $("in-v2-base").value = defaultV2Base();
         $("in-unlock-token").value = "";
         $("unlock-bar").classList.add("hidden");
         $("minted-key-wrap").classList.add("hidden");
@@ -2604,12 +2590,10 @@
         setAuthMode("v2");
         state.v2Tenant = savedV2Ten;
         state.v2Token = savedV2Tok;
-        state.v2Base = normalizeBaseUrl(sessionStorage.getItem("ih_v2_base"));
         loadOverview().catch(() => {
           sessionStorage.removeItem("ih_mode");
           sessionStorage.removeItem("ih_v2_tenant");
           sessionStorage.removeItem("ih_v2_token");
-          sessionStorage.removeItem("ih_v2_base");
         });
       } else if (savedLic) {
         state.licenseKey = savedLic;

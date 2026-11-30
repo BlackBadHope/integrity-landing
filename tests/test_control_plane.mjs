@@ -38,6 +38,7 @@ import {
 import { onRequestPost as waitlistPost } from "../functions/api/waitlist.js";
 import { onRequest as v2ApiProxy } from "../functions/api/v2/[[path]].js";
 import { onRequestGet as v2JwksProxy } from "../functions/.well-known/jwks.json.js";
+import { onRequest as middlewareRedirect } from "../functions/_middleware.js";
 
 class MemoryKV {
   constructor() {
@@ -1503,4 +1504,24 @@ test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwk
   assert.equal(seen[1].method, "GET");
   assert.equal(seen[1].pathname, "/.well-known/jwks.json");
   assert.equal(seen[1].origin, "https://integrity.subnet.zp.ua");
+
+  // 3. _middleware.js MUST exempt /.well-known/* (and /api/*) from 301 redirect on legacy alias host
+  let nextCalled = false;
+  const jwksMwRes = await middlewareRedirect({
+    request: new Request("https://integrity.subnet.zp.ua/.well-known/jwks.json", { method: "GET" }),
+    next: async () => {
+      nextCalled = true;
+      return new Response(JSON.stringify({ keys: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    },
+  });
+  assert.equal(nextCalled, true);
+  assert.equal(jwksMwRes.status, 200);
+
+  // While HTML pages on legacy alias host STILL 301 redirect to https://integrityharness.dev
+  const htmlMwRes = await middlewareRedirect({
+    request: new Request("https://integrity.subnet.zp.ua/security.html", { method: "GET" }),
+    next: async () => new Response("unexpected", { status: 200 }),
+  });
+  assert.equal(htmlMwRes.status, 301);
+  assert.equal(htmlMwRes.headers.get("Location"), "https://integrityharness.dev/security.html");
 });

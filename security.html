@@ -328,7 +328,7 @@
             <p>
               Our live public Ed25519 verification keys are published with zero authentication at:
             </p>
-            <div class="code-box">https://integrity.subnet.zp.ua/.well-known/jwks.json</div>
+            <div class="code-box">https://integrityharness.dev/.well-known/jwks.json</div>
             <ul class="check-list" style="margin-top: 14px;">
               <li><span class="mark">+</span><span><strong>Public Keys Only:</strong> Exports strictly <code>kty: "OKP"</code>, <code>crv: "Ed25519"</code>, <code>kid</code>, <code>alg: "EdDSA"</code>, and public coordinate <code>x</code>. Private key parameter <code>d</code> is never serialized or served.</span></li>
               <li><span class="mark">+</span><span><strong>Zero-Downtime Key Rotation:</strong> Retired public keys remain in JWKS so historical Witness receipts stay verifiable across rotation ceremonies.</span></li>
@@ -343,7 +343,7 @@
               Download the public JWKS document once and verify exported Witness receipt chains in an air-gapped environment with zero external dependencies (Node 24+ native Web Crypto):
             </p>
             <div class="code-box"># 1. Fetch public Ed25519 trust root once
-curl -fsSL https://integrity.subnet.zp.ua/.well-known/jwks.json -o jwks.json
+curl -fsSL https://integrityharness.dev/.well-known/jwks.json -o jwks.json
 
 # 2. Verify a single receipt + parent link offline
 node control-plane/cli/integrity-verify.mjs \
@@ -533,9 +533,9 @@ node control-plane/cli/integrity-verify.mjs \
               For Design Partner and Enterprise deployments, we execute our Standard DPA (incorporating EU SCCs where applicable), provide architecture review sessions with the core engineer, and support invoice billing.
             </p>
             <div class="code-box" style="margin-bottom: 14px;">Security &amp; DPA Contact:  support@integrityharness.dev
-Live Public Ed25519 JWKS: https://integrity.subnet.zp.ua/.well-known/jwks.json
-Platform 2.0 Health API:  https://integrity.subnet.zp.ua/api/v2/health
-v1.3 Control Plane API:   https://integrity.subnet.zp.ua/api/v1/health</div>
+Live Public Ed25519 JWKS: https://integrityharness.dev/.well-known/jwks.json
+Platform 2.0 Health API:  https://integrityharness.dev/api/v2/health
+v1.3 Control Plane API:   https://integrityharness.dev/api/v1/health</div>
             <div class="row">
               <a class="btn primary" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%20Enterprise%20DPA%20%26%20Security%20Pilot">Email Security Team &rarr;</a>
               <a class="btn" href="/privacy.html">Privacy Policy</a>

@@ -10,12 +10,13 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
 
-  // Preserve all /api/* endpoints (including Creem POST webhooks & CLI health/sync)
-  // on legacy alias hosts without redirecting so zero integrations break.
+  // Preserve all /api/* and /.well-known/* endpoints (Creem webhooks, CLI health/sync,
+  // and Ed25519 JWKS discovery) on legacy alias hosts without redirecting so zero integrations break.
   if (
     REDIRECT_HOSTS.has(host) &&
     (method === "GET" || method === "HEAD") &&
-    !url.pathname.startsWith("/api/")
+    !url.pathname.startsWith("/api/") &&
+    !url.pathname.startsWith("/.well-known/")
   ) {
     const target = `${CANONICAL_ORIGIN}${url.pathname}${url.search}`;
     return new Response(null, {
