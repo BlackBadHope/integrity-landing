@@ -1141,6 +1141,8 @@ test("[P0-7 + P1-4 + P2] ks_panic survives stale ks overwrite, anti-SSRF self-bl
   assert.equal((await resRes.json()).state.master_panic, false);
 
   // Anti-SSRF blocks self-referential control plane domains
+  assert.equal(validateWebhookUrl("https://integrityharness.dev/api/waitlist").ok, false);
+  assert.equal(validateWebhookUrl("https://www.integrityharness.dev/api/waitlist").ok, false);
   assert.equal(validateWebhookUrl("https://integrity.subnet.zp.ua/api/waitlist").ok, false);
   assert.equal(validateWebhookUrl("https://integrity-harness.pages.dev/api/waitlist").ok, false);
 

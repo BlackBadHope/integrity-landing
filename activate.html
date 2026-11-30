@@ -509,7 +509,7 @@
             <p>
               Webhooks typically provision keys within 2 seconds of payment. If your order is not found after 60 seconds
               or you need a refund/receipt update, email
-              <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Order ID.
+              <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> with your Order ID.
             </p>
           </div>
           <div class="help-item">
@@ -532,7 +532,7 @@
         <a href="/dashboard.html">Dashboard</a>
         <a href="/terms.html">Terms &amp; Refunds</a>
         <a href="/privacy.html">Privacy</a>
-        <a href="mailto:dirl2030@gmail.com">Support: dirl2030@gmail.com</a>
+        <a href="mailto:support@integrityharness.dev">Support: support@integrityharness.dev</a>
       </div>
     </div>
   </footer>
@@ -566,7 +566,7 @@
       const baseUrl =
         window.location.protocol === "http:" || window.location.protocol === "https:"
           ? window.location.origin
-          : "https://integrity.subnet.zp.ua";
+          : "https://integrityharness.dev";
 
       // Support optional Creem redirect query params (?order_id=...&email=...) and strip from URL bar immediately
       const params = new URLSearchParams(window.location.search);
@@ -716,13 +716,13 @@
             showAlert(
               "err",
               msg +
-                ' Check your Creem receipt or contact <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Order ID.'
+                ' Check your Creem receipt or contact <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> with your Order ID.'
             );
           }
         } catch {
           showAlert(
             "err",
-            'Network error contacting /api/v1/license/claim. Please retry or email <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a>.'
+            'Network error contacting /api/v1/license/claim. Please retry or email <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.'
           );
         } finally {
           submitBtn.disabled = false;

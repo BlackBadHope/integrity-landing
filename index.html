@@ -928,7 +928,7 @@
           <h3>Integrity Control Plane</h3>
           <p>Central fleet killswitch, tamper-evident HMAC-SHA256 witness, scoped team access, and Hybrid Control Plane JIT GO-Tokens.</p>
           <ul class="check-list">
-            <li><span class="mark">+</span><span><strong>Cloud Witness (HMAC-SHA256 Pin-Chain):</strong> External cryptographic notary at <code>integrity.subnet.zp.ua</code> — a compromised local agent cannot rewrite history.</span></li>
+            <li><span class="mark">+</span><span><strong>Cloud Witness (HMAC-SHA256 Pin-Chain):</strong> External cryptographic notary at <code>integrityharness.dev</code> — a compromised local agent cannot rewrite history.</span></li>
             <li><span class="mark">+</span><span><strong>Cloud Fleet Web Dashboard &amp; Big Red PANIC:</strong> Halt your entire fleet in 1 click, toggle individual vendors/scopes, and monitor Connected Hosts heartbeats.</span></li>
             <li><span class="mark">+</span><span><strong>Cryptographic JIT GO-Tokens (Hybrid Control Plane):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for privileged writes.</span></li>
             <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys &amp; Alerts:</strong> Issue host-bound agent keys that can tighten or notarize, never resume — plus Telegram/Slack alerts &amp; JSON/CSV audit export.</span></li>
@@ -1232,7 +1232,7 @@
             <li>JSON &amp; CSV Audit Timeline + HMAC-SHA256 Witness export</li>
             <li>Direct architecture onboarding, custom SLA &amp; invoice billing</li>
           </ul>
-          <a class="btn btn-secondary" href="mailto:dirl2030@gmail.com?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot" data-enterprise-pilot="1">Book 15-min Security Pilot</a>
+          <a class="btn btn-secondary" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot" data-enterprise-pilot="1">Book 15-min Security Pilot</a>
         </div>
       </div>
 
@@ -1298,7 +1298,7 @@
           Have a Cloud Control Plane license key? Download our 1-file Python stdlib client (<a href="/clients/integrity_cloud_cli.py" style="color: var(--accent);">clients/integrity_cloud_cli.py</a>) — hashes stay local, source code is never uploaded:
         </p>
         <div class="code-box">
-          <code>curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
+          <code>curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrityharness.dev/clients/integrity_cloud_cli.py &amp;&amp; python3 integrity_cloud_cli.py health</code>
         </div>
         <p style="font-size: 13px; color: var(--text-dim); line-height: 1.6;">
           Want offline-only MCP skill packs without the Cloud Dashboard or multi-host sync? Grab one-time packs on
@@ -1447,10 +1447,10 @@ python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
         </details>
 
         <details class="faq-item">
-          <summary>8. Why does curl or Python urllib get HTTP 403 on integrity.subnet.zp.ua?</summary>
+          <summary>8. Why does curl or Python urllib get HTTP 403 on integrityharness.dev?</summary>
           <div class="faq-body">
             <p>Cloudflare edge bot protection occasionally blocks bare requests that omit a standard <code>User-Agent</code> header (such as default Python <code>urllib</code> or minimal scripts). Always pass a descriptive header, or use our official 1-file CLI which sets <code>User-Agent: integrity-harness-cli/1.3</code> automatically:</p>
-            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrity.subnet.zp.ua/clients/integrity_cloud_cli.py
+            <code class="faq-code">curl -fsSL -A "integrity-harness-cli/1.3" -O https://integrityharness.dev/clients/integrity_cloud_cli.py
 python3 integrity_cloud_cli.py health</code>
           </div>
         </details>
@@ -1474,7 +1474,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
           <summary>10. What is the cancellation and refund policy?</summary>
           <div class="faq-body">
             <p>You can cancel any Cloud Control Plane subscription in <strong>one click</strong> inside the Creem.io customer portal at any time — access stays active through the end of your paid billing period.</p>
-            <p>All initial subscriptions are backed by a straightforward <strong>14-day money-back guarantee</strong>. Email <a href="mailto:dirl2030@gmail.com">dirl2030@gmail.com</a> with your Creem Order ID for a prompt refund. See <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a> for full details.</p>
+            <p>All initial subscriptions are backed by a straightforward <strong>14-day money-back guarantee</strong>. Email <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> with your Creem Order ID for a prompt refund. See <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a> for full details.</p>
           </div>
         </details>
       </div>
@@ -1484,7 +1484,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
 
 <footer>
   <div class="container foot-row">
-    <div>© 2026 Integrity Harness · Built by BlackBadHope · Support: <a href="mailto:dirl2030@gmail.com" style="color: var(--accent);">dirl2030@gmail.com</a></div>
+    <div>© 2026 Integrity Harness · Built by BlackBadHope · Support: <a href="mailto:support@integrityharness.dev" style="color: var(--accent);">support@integrityharness.dev</a></div>
     <div class="foot-links">
       <a href="/activate.html">Activate License</a>
       <a href="#faq">FAQ</a>
@@ -1534,8 +1534,8 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
       Rolling out Claude Code, Codex CLI, Cursor, or Antigravity across 15+ engineers or mixed Windows (<code>pwsh 7</code>) + Linux fleets? Talk directly with the core architect — zero sales fluff.
     </p>
-    <a class="btn btn-green" style="width: 100%; margin-bottom: 4px;" href="mailto:dirl2030@gmail.com?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot">
-      Email Architect Directly (dirl2030@gmail.com) &rarr;
+    <a class="btn btn-green" style="width: 100%; margin-bottom: 4px;" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot">
+      Email Architect Directly (support@integrityharness.dev) &rarr;
     </a>
     <div class="modal-divider">or leave your work email for a pilot slot</div>
     <form id="pilot-modal-form">
@@ -1610,7 +1610,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
 <span class="t-cmd">$ python3 integrity_cloud_cli.py witness-notarize --host-id prod-ops-01 --agent-id claude-code --file ./deploy.yaml</span>
 
 <span class="t-key">[local]  sha256 computed locally · source_code_uploaded: 0 bytes (&le;16 KB metadata)</span>
-<span class="t-key">[relay]  HTTPS Bearer + HMAC-SHA256 -&gt; integrity.subnet.zp.ua/api/v1/witness/notarize</span>
+<span class="t-key">[relay]  HTTPS Bearer + HMAC-SHA256 -&gt; integrityharness.dev/api/v1/witness/notarize</span>
 <span class="t-ok">[cloud]  pin-chain notarized: seq=#42 receipt_sha256=767e...4197 (hmac-sha256 signed)</span>
 
 <span class="t-ok">STATUS: NOTARIZED · COVERAGE_DEBT=0 · DASHBOARD_FEED=UPDATED</span>
@@ -1773,7 +1773,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
         if (resetForm) resetForm.reset();
       } else if (res.status === 404 || res.status === 405) {
         msgEl.className = "form-msg ok";
-        msgEl.textContent = "Static preview mode active — grab instant lifetime packs on Agensi (link above) or email dirl2030@gmail.com.";
+        msgEl.textContent = "Static preview mode active — grab instant lifetime packs on Agensi (link above) or email support@integrityharness.dev.";
       } else {
         msgEl.className = "form-msg err";
         msgEl.textContent = data.error || "Submission failed. Please check your email and retry.";
@@ -1838,7 +1838,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       },
       document.getElementById("pilot-msg"),
       document.getElementById("pilot-submit"),
-      "Pilot request received! We'll send 15-min slot options directly from dirl2030@gmail.com.",
+      "Pilot request received! We'll send 15-min slot options directly from support@integrityharness.dev.",
       pilotForm
     );
   });

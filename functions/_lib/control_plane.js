@@ -250,6 +250,8 @@ export function validateWebhookUrl(raw) {
     host.endsWith(".localhost") ||
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
+    host === "integrityharness.dev" ||
+    host.endsWith(".integrityharness.dev") ||
     host === "integrity.subnet.zp.ua" ||
     host.endsWith(".integrity.subnet.zp.ua") ||
     host === "integrity-harness.pages.dev" ||
