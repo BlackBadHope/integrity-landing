@@ -598,7 +598,8 @@
         const safeKey = key || "IH-YOUR-LICENSE-KEY";
         if (shell === "pwsh") {
           return [
-            "# 1. Wire all AI coding agents to the Big Red PANIC button (2-line workflow)",
+            "# 1. Install from PyPI & wire all AI coding agents to Big Red PANIC",
+            "pipx install integrity-killswitch",
             `$env:INTEGRITY_CLOUD_URL = "${baseUrl}"`,
             `$env:INTEGRITY_LICENSE_KEY = "${safeKey}"`,
             "agent-killswitch install-hooks --all",
@@ -612,7 +613,8 @@
           ].join("\n");
         }
         return [
-          "# 1. Wire all AI coding agents to the Big Red PANIC button (2-line workflow)",
+          "# 1. Install from PyPI & wire all AI coding agents to Big Red PANIC",
+          "pipx install integrity-killswitch",
           `export INTEGRITY_CLOUD_URL="${baseUrl}"`,
           `export INTEGRITY_LICENSE_KEY="${safeKey}"`,
           "agent-killswitch install-hooks --all",
