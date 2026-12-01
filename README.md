@@ -1,9 +1,9 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" alt="integrity-landing — Integrity Harness Cloud Control Plane" width="100%">
-  </picture>
+  <img src="docs/assets/hero.jpg" alt="integrity-landing · integrityharness.dev" width="100%">
 </p>
+
+<h1 align="center">integrity-landing · integrityharness.dev</h1>
+<p align="center"><b>Global Cloudflare Pages + Functions edge control plane for multi-host PANIC, Cloud Witness notarization &amp; licensing.</b></p>
 
 <p align="center">
   <a href="https://github.com/BlackBadHope/integrity-landing/actions/workflows/ci.yml"><img src="https://github.com/BlackBadHope/integrity-landing/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
