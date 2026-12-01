@@ -52,6 +52,15 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "must link Integrity Pro Creem checkout");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "must link Integrity Team Creem checkout");
   assert.ok(html.includes("https://github.com/BlackBadHope/neon-studio"), "must link GitHub repo");
+  assert.ok(html.includes("v0.2.0"), "must advertise Neon Studio v0.2.0");
+  assert.ok(
+    html.includes("irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex"),
+    "must include Windows 1-click install.ps1 command"
+  );
+  assert.ok(
+    html.includes("curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh"),
+    "must include macOS/Linux 1-click install.sh command"
+  );
 });
 
 test("index.html links to /neon-studio in nav and Local Data Plane", () => {
