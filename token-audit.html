@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Audit — 100% Offline AI Coding Agent JSONL Cost &amp; Waste Auditor | Integrity Harness</title>
+  <meta name="description" content="Audit Claude Code, Codex CLI, and Gemini JSONL session logs 100% offline in your browser. Zero bytes uploaded. Quantify prompt-cache busts, retry loops, >80k uncompacted tails, and oversized tool blobs in USD." />
+  <link rel="canonical" href="https://integrityharness.dev/token-audit" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://integrityharness.dev/token-audit" />
+  <meta property="og:title" content="Token Audit — 100% Offline AI Coding Agent JSONL Cost &amp; Waste Auditor" />
+  <meta property="og:description" content="Drop a Claude Code or Codex CLI .jsonl session log. 100% client-side JavaScript — disconnect your Wi-Fi and 0 bytes ever leave your machine." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Token Audit — Offline AI Coding Agent Token Forensics | Integrity Harness" />
+  <meta name="twitter:description" content="Zero-upload browser forensics for Claude Code, Codex CLI, and Gemini JSONL transcripts. Spot cache busts, retry loops, and >80k context bloat in seconds." />
+  <link rel="stylesheet" href="/site-shell.css" />
+  <style>
+    :root { --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1); --blue-border: rgba(96, 165, 250, 0.35); --maxw: 1120px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; font-family: var(--sans); white-space: nowrap; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover:not(:disabled) { background: #ffffff; }
+    .btn-secondary { background: var(--bg-elev); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: #181e2a; border-color: #46556e; }
+    .btn-green { background: var(--green); color: #04130d; }
+    .btn-green:hover:not(:disabled) { background: #14cf91; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .hero { padding: 50px 0 46px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at 18% 10%, rgba(16, 185, 129, 0.09), transparent 44%), radial-gradient(circle at 84% 12%, rgba(59, 130, 246, 0.08), transparent 44%); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--green-border); border-radius: 4px; background: var(--green-bg); font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 16px; flex-wrap: wrap; }
+    .eyebrow strong { color: var(--green); font-weight: 700; }
+    h1 { font-size: clamp(27px, 4vw, 42px); line-height: 1.13; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 14px; max-width: 860px; }
+    .hero-sub { color: var(--text-muted); font-size: 15.5px; line-height: 1.65; margin-bottom: 20px; max-width: 780px; }
+    .hero-sub strong { color: var(--text); }
+
+    .privacy-callout { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; margin-bottom: 22px; border-radius: var(--radius); border: 1px solid var(--green-border); background: linear-gradient(90deg, rgba(16, 185, 129, 0.11), rgba(16, 20, 28, 0.92)); }
+    .privacy-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 800; font-size: 13px; }
+    .privacy-copy { min-width: 0; }
+    .privacy-copy strong { color: var(--text); font-size: 14px; display: block; margin-bottom: 2px; }
+    .privacy-copy p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .privacy-paths { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+    .privacy-paths code { background: var(--bg-code); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; color: #cbd5e1; }
+
+    .auditor-shell { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5); }
+    .auditor-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
+    .term-dots { display: flex; gap: 6px; align-items: center; }
+    .term-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .offline-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); font-size: 11px; font-weight: 700; }
+    .auditor-body { padding: 20px; }
+
+    .drop-zone { border: 1.5px dashed var(--border-strong); border-radius: var(--radius); background: rgba(16, 20, 28, 0.65); padding: 26px 20px; text-align: center; transition: border-color 0.15s ease, background 0.15s ease; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.is-dragover { border-color: var(--green); background: rgba(16, 185, 129, 0.07); }
+    .drop-zone:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .drop-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .drop-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .file-input-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .samples-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .samples-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .samples-label { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-right: 4px; }
+    .status-banner { margin-top: 14px; padding: 11px 14px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; display: none; align-items: center; justify-content: space-between; gap: 12px; }
+    .status-banner.info { display: flex; background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--accent); }
+    .status-banner.error { display: flex; background: var(--red-bg); border: 1px solid var(--red-border); color: #fca5a5; }
+
+    .result-area { display: none; margin-top: 22px; border-top: 1px solid var(--border); padding-top: 22px; }
+    .result-area.visible { display: block; }
+    .result-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .session-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .file-chip { background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 4px; padding: 3px 8px; color: var(--text); }
+    .verdict-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border: 1px solid var(--border-strong); }
+    .verdict-pill.critical { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
+    .verdict-pill.moderate { background: var(--amber-bg); border-color: var(--amber-border); color: #fde68a; }
+    .verdict-pill.healthy { background: var(--green-bg); border-color: var(--green-border); color: #6ee7b7; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; }
+    .kpi-card.waste-hot { border-color: var(--red-border); background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), rgba(19, 24, 34, 0.96)); }
+    .kpi-card.waste-ok { border-color: var(--green-border); background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), rgba(19, 24, 34, 0.96)); }
+    .kpi-card.team-highlight { border-color: var(--green-border); }
+    .kpi-label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 6px; }
+    .kpi-val { font-family: var(--mono); font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: var(--text); }
+    .kpi-card.waste-hot .kpi-val { color: #fca5a5; }
+    .kpi-card.waste-ok .kpi-val, .kpi-card.team-highlight .kpi-val { color: var(--green); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+
+    .cache-compare { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 18px; margin-bottom: 18px; }
+    .cache-compare-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .cache-compare-head h3 { font-size: 14px; font-weight: 700; }
+    .cache-compare-head span { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .bar-row { display: grid; grid-template-columns: 165px minmax(0, 1fr) 62px; align-items: center; gap: 12px; margin-bottom: 8px; font-family: var(--mono); font-size: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-track { height: 10px; border-radius: 999px; background: #171e2b; border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+    .bar-fill.apparent { background: var(--accent); }
+    .bar-fill.effective { background: var(--green); }
+    .bar-fill.effective.low { background: var(--amber); }
+    .bar-fill.effective.critical { background: var(--red); }
+
+    .detectors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .det-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .det-card.fired { border-color: var(--red-border); }
+    .det-card.warn { border-color: var(--amber-border); }
+    .det-card.clean { border-color: var(--green-border); }
+    .det-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .det-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .det-code { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-bottom: 2px; }
+    .det-cost { font-family: var(--mono); font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 4px; white-space: nowrap; border: 1px solid var(--border-strong); background: var(--bg-elev); }
+    .det-card.fired .det-cost { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
+    .det-card.warn .det-cost { background: var(--amber-bg); border-color: var(--amber-border); color: #fde68a; }
+    .det-card.clean .det-cost { background: var(--green-bg); border-color: var(--green-border); color: #6ee7b7; }
+    .det-events { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+    .det-events li { background: var(--bg-code); border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; line-height: 1.45; }
+    .det-events code { color: var(--text); font-size: 11.5px; }
+    .det-fix { font-size: 12px; color: var(--green); margin-top: 4px; display: block; }
+
+    .timeline-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px; }
+    .timeline-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .timeline-head h3 { font-size: 14.5px; font-weight: 700; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .swatch-cr { background: #10b981; }
+    .swatch-cw { background: #f59e0b; }
+    .swatch-in { background: #ef4444; }
+    .swatch-line { width: 14px; height: 2px; background: #f87171; }
+    .chart-scroll { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+    .chart-svg { display: block; width: 100%; min-width: 540px; height: 220px; }
+    .turn-inspect { margin-top: 10px; padding: 9px 12px; border-radius: 5px; background: var(--bg-code); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); min-height: 36px; }
+    .turn-inspect strong { color: var(--text); }
+
+    .share-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 13px 16px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 18px; }
+    .share-meta { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .share-meta strong { color: var(--text); }
+    .copy-feedback { font-family: var(--mono); font-size: 12px; color: var(--green); min-width: 60px; text-align: right; }
+
+    .cta-section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    .section-head { max-width: 760px; margin-bottom: 24px; }
+    .section-tag { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; }
+    h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
+    .section-desc { color: var(--text-muted); font-size: 14.5px; }
+    .cta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .cta-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .cta-card.featured { border-color: var(--green-border); background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(19, 24, 34, 0.96)); }
+    .cta-tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 6px; }
+    .cta-card.featured .cta-tag { color: var(--green); }
+    .cta-card h3 { font-size: 17px; margin-bottom: 6px; }
+    .cta-price { font-family: var(--mono); font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .cta-price span { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .cta-card p { font-size: 13.5px; color: var(--text-muted); }
+    .cmd-block { background: var(--bg-code); border: 1px solid var(--border); border-radius: 5px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: #cbd5e1; overflow-x: auto; line-height: 1.65; }
+    .cta-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--text-muted); margin-top: 10px; }
+    .cta-list li { display: flex; gap: 8px; }
+    .cta-list .m { color: var(--green); font-family: var(--mono); font-weight: 700; }
+
+    .method-section { padding: 48px 0 12px; }
+    .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .info-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .info-card h3 { font-size: 16px; margin-bottom: 12px; }
+    .pricing-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+    .pricing-table th, .pricing-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    .pricing-table th:first-child, .pricing-table td:first-child { text-align: left; }
+    .pricing-table th { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+    .pricing-table td { color: var(--text-muted); }
+    .pricing-table td:first-child { color: var(--text); font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detectors-grid, .cta-grid, .method-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .bar-row { grid-template-columns: 120px minmax(0, 1fr) 52px; gap: 8px; font-size: 11px; }
+      .hero { padding: 36px 0 34px; }
+      .auditor-body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-container site-nav-bar">
+    <a class="site-brand" href="/">
+      <span class="site-brand-dot" aria-hidden="true"></span>
+      <span>Integrity Harness</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/token-audit" class="nav-audit is-active" aria-current="page">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/bot-radar" class="nav-radar">Bot Radar</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/security">Security</a>
+    </nav>
+    <div class="site-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+      <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+    </div>
+  </div>
+  <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Overview</a>
+    <a href="/token-audit" class="is-active" aria-current="page">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+    <a href="/bot-radar">Bot Radar</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow">
+        <strong>100% OFFLINE BROWSER AUDITOR</strong> &middot; ZERO UPLOAD &middot; CLAUDE CODE &middot; CODEX CLI &middot; GEMINI
+      </div>
+      <h1>Quantify Hidden Token Waste in Your Coding Agent Logs — Without Uploading a Single Byte.</h1>
+      <p class="hero-sub">
+        Drop one or more <code>.jsonl</code> transcripts from <strong>Claude Code</strong>, <strong>Codex CLI</strong>, or <strong>Gemini</strong>.
+        Instantly calculate exact USD spend, apparent vs effective prompt-cache hit rate, and dollar-quantified waste across
+        <strong>prompt-cache busts</strong>, <strong>consecutive bash/retry loops</strong>, <strong>uncompacted &gt;80k context tails</strong>, and <strong>oversized tool outputs</strong>.
+      </p>
+
+      <div class="privacy-callout" role="note" aria-label="Zero-egress privacy guarantee">
+        <div class="privacy-icon" aria-hidden="true">0B</div>
+        <div class="privacy-copy">
+          <strong>100% client-side JS — disconnect your Wi-Fi and drop a .jsonl file: 0 bytes ever leave your machine.</strong>
+          <p>
+            Parsed strictly in browser memory using the native HTML5 File API and <code>/token-audit-engine.js</code>.
+            Zero server upload, zero telemetry, zero outbound network calls during analysis.
+          </p>
+          <div class="privacy-paths">
+            <span>Typical local log paths:</span>
+            <code>~/.claude/projects/*/*.jsonl</code>
+            <code>~/.codex/sessions/*/*.jsonl</code>
+            <code>agy --output-format stream-json</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="auditor-shell">
+        <div class="auditor-topbar">
+          <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>token-audit-engine.js &middot; local FileReader &middot; 0 outbound requests</div>
+          <span class="offline-pill">ZERO-EGRESS OFFLINE</span>
+        </div>
+
+        <div class="auditor-body">
+          <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Drop .jsonl session logs here or press Enter to browse files">
+            <input type="file" id="file-input" class="file-input-hidden" accept=".jsonl,.json,.log,.txt" multiple />
+            <div class="drop-title">Drop one or more <code>.jsonl</code> agent transcripts here</div>
+            <div class="drop-sub">Supports Claude Code, Codex CLI, Gemini, Antigravity, and generic JSONL — multi-file drop supported, malformed lines safely skipped.</div>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="browse-btn">Choose .jsonl File(s)</button>
+              <button type="button" class="btn btn-secondary" id="clear-btn" hidden>Clear Results</button>
+            </div>
+          </div>
+
+          <div class="samples-bar" aria-label="Built-in sample sessions">
+            <div class="samples-left">
+              <span class="samples-label">No log handy? Try instant offline samples:</span>
+              <button type="button" class="btn btn-green btn-sm" id="sample-leaky-btn">Load Leaky Claude Code Session</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sample-healthy-btn">Load Healthy Compacted Session</button>
+            </div>
+          </div>
+
+          <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+          <div id="audit-results" class="result-area" aria-live="polite">
+            <div class="result-head">
+              <div class="session-meta" id="res-files"></div>
+              <span class="verdict-pill" id="res-verdict">—</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Session Spend</div>
+                <div class="kpi-val" id="kpi-spend">$0.00</div>
+                <div class="kpi-sub" id="kpi-spend-sub">0 turns &middot; 0 ctx tokens</div>
+              </div>
+              <div class="kpi-card" id="kpi-waste-card">
+                <div class="kpi-label">Estimated Wasted Spend</div>
+                <div class="kpi-val" id="kpi-wasted">$0.00</div>
+                <div class="kpi-sub" id="kpi-wasted-sub">0.0% recoverable waste</div>
+              </div>
+              <div class="kpi-card team-highlight">
+                <div class="kpi-label">Annualized 8-Dev Team Savings</div>
+                <div class="kpi-val" id="kpi-team-savings">$0/yr</div>
+                <div class="kpi-sub" id="kpi-team-sub">8 devs &times; 3 sessions/day &times; 22d/mo</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Effective vs Apparent Cache Hit</div>
+                <div class="kpi-val" id="kpi-cache-eff">0.0%</div>
+                <div class="kpi-sub" id="kpi-cache-sub">Apparent: 0.0%</div>
+              </div>
+            </div>
+
+            <div class="cache-compare">
+              <div class="cache-compare-head">
+                <h3>Prompt-Cache Mirage Check (Apparent vs Effective Hit Rate)</h3>
+                <span id="cache-gap-note">Provider dashboards count cached re-reads of bloated &gt;80k tails &amp; retry loops as "hits".</span>
+              </div>
+              <div class="bar-row">
+                <span>Apparent Cache Hit</span>
+                <div class="bar-track"><div class="bar-fill apparent" id="bar-apparent"></div></div>
+                <strong id="pct-apparent">0.0%</strong>
+              </div>
+              <div class="bar-row">
+                <span>Effective Cache Hit</span>
+                <div class="bar-track"><div class="bar-fill effective" id="bar-effective"></div></div>
+                <strong id="pct-effective">0.0%</strong>
+              </div>
+            </div>
+
+            <div class="detectors-grid" id="detectors-grid"></div>
+
+            <div class="timeline-box">
+              <div class="timeline-head">
+                <h3>Turn-by-Turn Token &amp; Cache Timeline</h3>
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch swatch-cr"></span>Cache Read</span>
+                  <span class="legend-item"><span class="swatch swatch-cw"></span>Cache Write</span>
+                  <span class="legend-item"><span class="swatch swatch-in"></span>Uncached Input</span>
+                  <span class="legend-item"><span class="swatch-line"></span>80k Compact Threshold</span>
+                </div>
+              </div>
+              <div class="chart-scroll" id="timeline-chart-wrap"></div>
+              <div class="turn-inspect" id="turn-inspect">Hover or focus any turn bar to inspect exact token counts, cache hit ratio, cost, and waste flags.</div>
+            </div>
+
+            <div class="share-strip">
+              <div class="share-meta" id="res-model-summary">Models: —</div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="copy-md-btn">Copy Markdown Audit Summary</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" id="stop-waste">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Stop Paying for Runaway Loops &amp; Cache Busts</div>
+        <h2>Turn This Audit Into Automatic Guardrails in 60 Seconds.</h2>
+        <p class="section-desc" id="cta-dynamic-sub">
+          Start free with our MIT local CLI tools to audit every transcript and enforce digest-bound PASS caching — or unlock fleet-wide killswitch, HMAC Witness, and panic alerts with flat predictable pricing.
+        </p>
+      </div>
+
+      <div class="cta-grid">
+        <div class="cta-card">
+          <div>
+            <div class="cta-tag">Free Forever &middot; MIT Open Source</div>
+            <h3>Local Forensics &amp; Killswitch CLI</h3>
+            <div class="cta-price">$0 <span>/ local MIT CLI</span></div>
+            <p>Audit entire <code>~/.claude</code> &amp; <code>~/.codex</code> folders locally and install OS-level loop &amp; process-ancestry brakes.</p>
+            <pre class="cmd-block" style="margin-top: 12px;">pipx install agent-token-forensics
+pipx install integrity-killswitch
+pipx install integrity-evidence-gate</pre>
+          </div>
+          <a class="btn btn-secondary" href="/#install" style="width: 100%;">Full 60-Second Install Guide &rarr;</a>
+        </div>
+
+        <div class="cta-card">
+          <div>
+            <div class="cta-tag">Solo Power User &middot; Instant Checkout</div>
+            <h3>Integrity Pro</h3>
+            <div class="cta-price">$19 <span>/ month</span></div>
+            <p>Web Fleet Dashboard, Cloud Witness, and instant Panic alerts across up to 3 developer machines.</p>
+            <ul class="cta-list">
+              <li><span class="m">+</span><span>Up to 3 hosts (Win / Linux / macOS) + 5 scoped sub-keys</span></li>
+              <li><span class="m">+</span><span>Cloud Fleet Dashboard &amp; 1-click Big Red PANIC</span></li>
+              <li><span class="m">+</span><span>Tamper-evident HMAC-SHA256 Cloud Witness chain</span></li>
+              <li><span class="m">+</span><span>Telegram &amp; Slack/Discord instant loop &amp; panic alerts</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary" href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Pro ($19/mo) &rarr;</a>
+        </div>
+
+        <div class="cta-card featured">
+          <div>
+            <div class="cta-tag">Recommended &middot; Flat Team Billing</div>
+            <h3>Integrity Team</h3>
+            <div class="cta-price">$49 <span>/ mo flat (up to 15 hosts)</span></div>
+            <p>Zero per-seat or per-trace overage traps. Cuts redundant agent test loops &amp; uncompacted tails across your whole team.</p>
+            <ul class="cta-list">
+              <li><span class="m">+</span><span>Up to 15 connected hosts &amp; 30 scoped agent sub-keys</span></li>
+              <li><span class="m">+</span><span>Central Killswitch, per-vendor &amp; per-scope browser toggles</span></li>
+              <li><span class="m">+</span><span>Cryptographic JIT GO-Tokens for privileged writes</span></li>
+              <li><span class="m">+</span><span>JSON/CSV Audit Timeline + HMAC Witness export</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-green" href="https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Team ($49/mo) &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="method-section" id="methodology">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Transparent Pricing &amp; Detector Formulas</div>
+        <h2>Verified Pricing Table from <code>agent-token-forensics</code>.</h2>
+        <p class="section-desc">
+          Same deterministic math as our open-source Python CLI. No black-box AI guesses — every dollar figure maps directly to token counts and public API list rates (USD per 1M tokens).
+        </p>
+      </div>
+
+      <div class="method-grid">
+        <div class="info-card">
+          <h3>Reference Pricing Table (USD / 1M Tokens)</h3>
+          <table class="pricing-table">
+            <thead>
+              <tr><th>Model Family</th><th>Input</th><th>Output</th><th>Cache Read</th><th>Cache Write</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Claude Opus</td><td>$15.00</td><td>$75.00</td><td>$1.50</td><td>$18.75</td></tr>
+              <tr><td>Claude Sonnet</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>$3.75</td></tr>
+              <tr><td>Claude Haiku</td><td>$0.80</td><td>$4.00</td><td>$0.08</td><td>$1.00</td></tr>
+              <tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>$1.25</td><td>$2.50</td></tr>
+              <tr><td>Codex / o3</td><td>$2.00</td><td>$8.00</td><td>$0.50</td><td>$2.00</td></tr>
+              <tr><td>Gemini Pro / Flash</td><td>$1.25</td><td>$10.00</td><td>$0.31</td><td>$1.25</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-card">
+          <h3>How the 4 Waste Detectors Work</h3>
+          <ul class="cta-list" style="margin-top: 0;">
+            <li><span class="m">D1</span><span><strong>Prompt-Cache Busts:</strong> Flags any turn &ge;10k context where cache-hit ratio drops below 30% immediately after a warm (&ge;70%) turn — costing up to 12.5&times; per cached token.</span></li>
+            <li><span class="m">D2</span><span><strong>Consecutive Retry / Bash Loops:</strong> Flags &ge;3 consecutive turns executing the exact same tool signature (e.g. repeated failing <code>Bash</code> runs) and quantifies redundant repeats 2..N.</span></li>
+            <li><span class="m">D3</span><span><strong>Uncompacted Context Tail (&gt;80k):</strong> Identifies the exact turn crossing 80,000 tokens and models realistic 85%-capture savings from compacting down to a 20k working baseline.</span></li>
+            <li><span class="m">D4</span><span><strong>Oversized Tool Output Blobs:</strong> Detects raw <code>tool_result</code> payloads &ge;24 KB or single-turn +15k context jumps after tool calls, plus their compounding re-read cost across remaining turns.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-container">
+    <div class="site-footer-grid">
+      <div class="site-footer-brand">
+        <a class="site-brand" href="/">
+          <span class="site-brand-dot" aria-hidden="true"></span>
+          <span>Integrity Harness</span>
+        </a>
+        <p class="site-footer-desc">
+          Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+        </p>
+        <p class="site-footer-support">
+          Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+        </p>
+      </div>
+      <div class="site-footer-col">
+        <h4>Product</h4>
+        <a href="/">Overview</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/activate">Activate License</a>
+        <a href="/dashboard">Cloud Dashboard</a>
+        <a href="/dashboard?demo=1">Live Demo</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/token-audit">Token Audit (Offline)</a>
+        <a href="/neon-studio">Neon Studio v0.3</a>
+        <a href="/bot-radar">Bot Radar</a>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Trust &amp; Legal</h4>
+        <a href="/security">Security &amp; DPA</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+        <a href="/api/v1/health">API Health</a>
+        <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+      <span>Zero source code upload &middot; MIT Local Data Plane</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import {
+  parseSessionJsonl,
+  analyzeSession,
+  formatMarkdownReport,
+  SAMPLE_SESSIONS,
+} from "/token-audit-engine.js";
+
+const dropZone = document.getElementById("drop-zone");
+const fileInput = document.getElementById("file-input");
+const browseBtn = document.getElementById("browse-btn");
+const clearBtn = document.getElementById("clear-btn");
+const sampleLeakyBtn = document.getElementById("sample-leaky-btn");
+const sampleHealthyBtn = document.getElementById("sample-healthy-btn");
+const statusBanner = document.getElementById("status-banner");
+const auditResults = document.getElementById("audit-results");
+
+const resFiles = document.getElementById("res-files");
+const resVerdict = document.getElementById("res-verdict");
+const kpiSpend = document.getElementById("kpi-spend");
+const kpiSpendSub = document.getElementById("kpi-spend-sub");
+const kpiWasteCard = document.getElementById("kpi-waste-card");
+const kpiWasted = document.getElementById("kpi-wasted");
+const kpiWastedSub = document.getElementById("kpi-wasted-sub");
+const kpiTeamSavings = document.getElementById("kpi-team-savings");
+const kpiTeamSub = document.getElementById("kpi-team-sub");
+const kpiCacheEff = document.getElementById("kpi-cache-eff");
+const kpiCacheSub = document.getElementById("kpi-cache-sub");
+
+const barApparent = document.getElementById("bar-apparent");
+const barEffective = document.getElementById("bar-effective");
+const pctApparent = document.getElementById("pct-apparent");
+const pctEffective = document.getElementById("pct-effective");
+const cacheGapNote = document.getElementById("cache-gap-note");
+
+const detectorsGrid = document.getElementById("detectors-grid");
+const timelineChartWrap = document.getElementById("timeline-chart-wrap");
+const turnInspect = document.getElementById("turn-inspect");
+const resModelSummary = document.getElementById("res-model-summary");
+const copyMdBtn = document.getElementById("copy-md-btn");
+const copyFeedback = document.getElementById("copy-feedback");
+const ctaDynamicSub = document.getElementById("cta-dynamic-sub");
+
+let lastReport = null;
+let lastLabel = "Session Audit";
+
+function fmtUsd(val) {
+  const n = Number(val) || 0;
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtUsdWhole(val) {
+  const n = Math.round(Number(val) || 0);
+  return "$" + n.toLocaleString("en-US");
+}
+
+function fmtTok(val) {
+  const n = Number(val) || 0;
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+
+function setStatus(kind, message) {
+  if (!kind) {
+    statusBanner.className = "status-banner";
+    statusBanner.textContent = "";
+    return;
+  }
+  statusBanner.className = "status-banner " + kind;
+  statusBanner.textContent = message;
+}
+
+function clearEl(el) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+function createEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined && text !== null) el.textContent = String(text);
+  return el;
+}
+
+function renderDetectorCard({ code, title, wastedUsd, count, events, renderEvent }) {
+  const stateClass = count === 0 ? "clean" : wastedUsd >= 0.15 ? "fired" : "warn";
+  const card = createEl("div", "det-card " + stateClass);
+
+  const head = createEl("div", "det-head");
+  const titleWrap = createEl("div");
+  titleWrap.appendChild(createEl("div", "det-code", code + " · " + (count === 0 ? "PASS" : count + " FINDING" + (count > 1 ? "S" : ""))));
+  titleWrap.appendChild(createEl("div", "det-title", title));
+  head.appendChild(titleWrap);
+  head.appendChild(createEl("div", "det-cost", count === 0 ? "$0.00" : "-" + fmtUsd(wastedUsd)));
+  card.appendChild(head);
+
+  const list = createEl("ul", "det-events");
+  if (count === 0) {
+    list.appendChild(createEl("li", "", "No waste detected in this category — context & tool discipline look clean."));
+  } else {
+    for (const ev of events.slice(0, 4)) {
+      const li = document.createElement("li");
+      renderEvent(li, ev);
+      if (ev.fix) {
+        li.appendChild(createEl("span", "det-fix", "Fix: " + ev.fix));
+      }
+      list.appendChild(li);
+    }
+    if (events.length > 4) {
+      list.appendChild(createEl("li", "", "+ " + (events.length - 4) + " additional finding(s) in this session."));
+    }
+  }
+  card.appendChild(list);
+  return card;
+}
+
+function renderTimelineSvg(timeline, compactThreshold) {
+  clearEl(timelineChartWrap);
+  if (!timeline.length) return;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const padL = 48;
+  const padR = 16;
+  const padT = 22;
+  const padB = 28;
+  const maxCtx = Math.max(compactThreshold * 1.15, ...timeline.map((t) => t.total_context), 10_000);
+  const barStep = Math.max(18, Math.min(34, Math.floor(860 / Math.max(1, timeline.length))));
+  const chartW = Math.max(540, padL + padR + timeline.length * barStep);
+  const chartH = 220;
+  const plotH = chartH - padT - padB;
+  const barW = Math.max(10, barStep - 6);
+
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "chart-svg");
+  svg.setAttribute("viewBox", `0 0 ${chartW} ${chartH}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Turn-by-turn token context and prompt-cache timeline chart");
+
+  const yFor = (tok) => padT + plotH - (Math.min(tok, maxCtx) / maxCtx) * plotH;
+
+  for (const tk of [0, Math.round(maxCtx * 0.5), maxCtx]) {
+    const y = yFor(tk);
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", String(padL));
+    line.setAttribute("x2", String(chartW - padR));
+    line.setAttribute("y1", y.toFixed(1));
+    line.setAttribute("y2", y.toFixed(1));
+    line.setAttribute("stroke", "#222a38");
+    line.setAttribute("stroke-width", "1");
+    svg.appendChild(line);
+
+    const lbl = document.createElementNS(svgNS, "text");
+    lbl.setAttribute("x", String(padL - 6));
+    lbl.setAttribute("y", (y + 3).toFixed(1));
+    lbl.setAttribute("text-anchor", "end");
+    lbl.setAttribute("fill", "#6b778a");
+    lbl.setAttribute("font-size", "10");
+    lbl.setAttribute("font-family", "monospace");
+    lbl.textContent = fmtTok(tk);
+    svg.appendChild(lbl);
+  }
+
+  const y80 = yFor(compactThreshold);
+  const dash = document.createElementNS(svgNS, "line");
+  dash.setAttribute("x1", String(padL));
+  dash.setAttribute("x2", String(chartW - padR));
+  dash.setAttribute("y1", y80.toFixed(1));
+  dash.setAttribute("y2", y80.toFixed(1));
+  dash.setAttribute("stroke", "#f87171");
+  dash.setAttribute("stroke-width", "1.2");
+  dash.setAttribute("stroke-dasharray", "5,4");
+  svg.appendChild(dash);
+
+  const lbl80 = document.createElementNS(svgNS, "text");
+  lbl80.setAttribute("x", String(chartW - padR));
+  lbl80.setAttribute("y", (y80 - 4).toFixed(1));
+  lbl80.setAttribute("text-anchor", "end");
+  lbl80.setAttribute("fill", "#fca5a5");
+  lbl80.setAttribute("font-size", "10");
+  lbl80.setAttribute("font-family", "monospace");
+  lbl80.textContent = fmtTok(compactThreshold) + " compact line";
+  svg.appendChild(lbl80);
+
+  const showTurnInfo = (t) => {
+    clearEl(turnInspect);
+    const flagsText = t.flags.length ? " | flags: " + t.flags.join(", ") : " | clean";
+    const toolsText = t.tools.length ? " | tools: " + t.tools.join(", ") : "";
+    turnInspect.appendChild(createEl("strong", "", `Turn #${t.turn_index} (${t.model})`));
+    turnInspect.appendChild(
+      document.createTextNode(
+        ` — ctx ${t.total_context.toLocaleString("en-US")} (cache_read ${fmtTok(t.cache_read_tokens)}, cache_write ${fmtTok(t.cache_write_tokens)}, uncached ${fmtTok(t.input_tokens)}) | hit ${(t.cache_hit_ratio * 100).toFixed(1)}% | cost ${fmtUsd(t.cost_usd)}${toolsText}${flagsText}`
+      )
+    );
+  };
+
+  timeline.forEach((t, idx) => {
+    const x = padL + idx * barStep + 3;
+    const hCr = (t.cache_read_tokens / maxCtx) * plotH;
+    const hCw = (t.cache_write_tokens / maxCtx) * plotH;
+    const hIn = (t.input_tokens / maxCtx) * plotH;
+    const base = padT + plotH;
+
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", `Turn ${t.turn_index}: ${t.total_context} context tokens, ${fmtUsd(t.cost_usd)}`);
+    g.style.cursor = "pointer";
+
+    const addRect = (y, h, fill) => {
+      if (h <= 0.4) return;
+      const r = document.createElementNS(svgNS, "rect");
+      r.setAttribute("x", x.toFixed(1));
+      r.setAttribute("y", y.toFixed(1));
+      r.setAttribute("width", String(barW));
+      r.setAttribute("height", Math.max(1, h).toFixed(1));
+      r.setAttribute("fill", fill);
+      r.setAttribute("rx", "1.5");
+      g.appendChild(r);
+    };
+
+    addRect(base - hCr, hCr, "#10b981");
+    addRect(base - hCr - hCw, hCw, "#f59e0b");
+    addRect(base - hCr - hCw - hIn, hIn, "#ef4444");
+
+    const topY = base - (hCr + hCw + hIn);
+    if (t.flags.length > 0) {
+      const dotColor = t.flags.includes("cache_bust")
+        ? "#ef4444"
+        : t.flags.includes("retry_loop")
+          ? "#f97316"
+          : t.flags.includes("tool_bloat")
+            ? "#f59e0b"
+            : "#60a5fa";
+      const dot = document.createElementNS(svgNS, "circle");
+      dot.setAttribute("cx", (x + barW / 2).toFixed(1));
+      dot.setAttribute("cy", Math.max(8, topY - 7).toFixed(1));
+      dot.setAttribute("r", "3.5");
+      dot.setAttribute("fill", dotColor);
+      g.appendChild(dot);
+    }
+
+    const labelEvery = timeline.length > 35 ? 5 : timeline.length > 20 ? 2 : 1;
+    if (idx % labelEvery === 0 || idx === timeline.length - 1) {
+      const xl = document.createElementNS(svgNS, "text");
+      xl.setAttribute("x", (x + barW / 2).toFixed(1));
+      xl.setAttribute("y", String(chartH - 9));
+      xl.setAttribute("text-anchor", "middle");
+      xl.setAttribute("fill", "#6b778a");
+      xl.setAttribute("font-size", "10");
+      xl.setAttribute("font-family", "monospace");
+      xl.textContent = "T" + t.turn_index;
+      g.appendChild(xl);
+    }
+
+    g.addEventListener("mouseenter", () => showTurnInfo(t));
+    g.addEventListener("focus", () => showTurnInfo(t));
+    g.addEventListener("click", () => showTurnInfo(t));
+    svg.appendChild(g);
+  });
+
+  timelineChartWrap.appendChild(svg);
+  const worst = [...timeline].sort((a, b) => b.wasted_usd - a.wasted_usd)[0];
+  if (worst && worst.wasted_usd > 0) showTurnInfo(worst);
+  else showTurnInfo(timeline[timeline.length - 1]);
+}
+
+function renderAudit(report, fileLabels, sessionLabel) {
+  lastReport = report;
+  lastLabel = sessionLabel;
+
+  clearEl(resFiles);
+  for (const fl of fileLabels) {
+    resFiles.appendChild(createEl("span", "file-chip", fl));
+  }
+  resFiles.appendChild(createEl("span", "", `${report.turns} turns · peak ${fmtTok(report.peak_context_tokens)} ctx`));
+
+  if (report.verdict === "critical_leak") {
+    resVerdict.className = "verdict-pill critical";
+    resVerdict.textContent = "CRITICAL TOKEN LEAK";
+  } else if (report.verdict === "moderate_waste") {
+    resVerdict.className = "verdict-pill moderate";
+    resVerdict.textContent = "MODERATE WASTE";
+  } else {
+    resVerdict.className = "verdict-pill healthy";
+    resVerdict.textContent = "HEALTHY COMPACTED";
+  }
+
+  kpiSpend.textContent = fmtUsd(report.estimated_cost_usd);
+  kpiSpendSub.textContent = `${report.turns} turns · ${fmtTok(report.total_context_tokens)} total ctx · ${fmtTok(report.output_tokens)} out`;
+
+  kpiWasted.textContent = fmtUsd(report.estimated_wasted_usd);
+  kpiWastedSub.textContent = `${report.wasted_pct.toFixed(1)}% of spend recoverable`;
+  kpiWasteCard.className = "kpi-card " + (report.estimated_wasted_usd > 0 ? "waste-hot" : "waste-ok");
+
+  kpiTeamSavings.textContent = fmtUsdWhole(report.annualized_team_savings_usd) + "/yr";
+  kpiTeamSub.textContent = `${fmtUsdWhole(report.monthly_team_savings_usd)}/mo · 8 devs × 3 sessions/d × 22d`;
+
+  const appPct = report.apparent_cache_hit_ratio * 100;
+  const effPct = report.effective_cache_hit_ratio * 100;
+  kpiCacheEff.textContent = effPct.toFixed(1) + "%";
+  kpiCacheSub.textContent = `Apparent dashboard hit: ${appPct.toFixed(1)}%`;
+
+  barApparent.style.width = Math.min(100, appPct).toFixed(1) + "%";
+  barEffective.style.width = Math.min(100, effPct).toFixed(1) + "%";
+  barEffective.className = "bar-fill effective" + (effPct < 45 ? " critical" : effPct < 70 ? " low" : "");
+  pctApparent.textContent = appPct.toFixed(1) + "%";
+  pctEffective.textContent = effPct.toFixed(1) + "%";
+
+  const gap = Math.max(0, appPct - effPct);
+  cacheGapNote.textContent =
+    gap >= 5
+      ? `${gap.toFixed(1)} percentage points of "cache hits" were re-reading wasted bloat or retry loops.`
+      : "No cache mirage detected — cached context is doing real productive work.";
+
+  clearEl(detectorsGrid);
+  detectorsGrid.appendChild(
+    renderDetectorCard({
+      code: "D1",
+      title: "Prompt-Cache Busts",
+      wastedUsd: report.detectors.cache_busts.wasted_usd,
+      count: report.detectors.cache_busts.count,
+      events: report.detectors.cache_busts.events,
+      renderEvent: (li, ev) => {
+        li.appendChild(createEl("code", "", `Turn #${ev.turn}`));
+        li.appendChild(document.createTextNode(` (${ev.file}): cache hit collapsed ${(ev.prev_cache_hit_ratio * 100).toFixed(0)}% → ${(ev.cache_hit_ratio * 100).toFixed(1)}% on ${fmtTok(ev.context_tokens)} ctx (${fmtUsd(ev.wasted_usd)} wasted).`));
+      },
+    })
+  );
+
+  detectorsGrid.appendChild(
+    renderDetectorCard({
+      code: "D2",
+      title: "Consecutive Retry / Bash Loops",
+      wastedUsd: report.detectors.retry_loops.wasted_usd,
+      count: report.detectors.retry_loops.count,
+      events: report.detectors.retry_loops.events,
+      renderEvent: (li, ev) => {
+        li.appendChild(createEl("code", "", `Turns #${ev.start_turn}–#${ev.end_turn}`));
+        li.appendChild(document.createTextNode(` (${ev.file}): ${ev.repeats}× consecutive [${ev.tools.join(", ")}] loop (${fmtUsd(ev.wasted_usd)} wasted on ${ev.repeats - 1} redundant retries).`));
+      },
+    })
+  );
+
+  detectorsGrid.appendChild(
+    renderDetectorCard({
+      code: "D3",
+      title: "Uncompacted Context Tail (>80k)",
+      wastedUsd: report.detectors.compaction_tail.wasted_usd,
+      count: report.detectors.compaction_tail.count,
+      events: report.detectors.compaction_tail.events,
+      renderEvent: (li, ev) => {
+        li.appendChild(createEl("code", "", `After Turn #${ev.compact_after_turn}`));
+        li.appendChild(document.createTextNode(` (${ev.file}): crossed ${fmtTok(ev.context_at_inflection)} and rode ${ev.tail_turns} tail turns up to ${fmtTok(ev.peak_context)} (${fmtTok(ev.saveable_context_tokens)} saveable tokens · ${fmtUsd(ev.wasted_usd)}).`));
+      },
+    })
+  );
+
+  detectorsGrid.appendChild(
+    renderDetectorCard({
+      code: "D4",
+      title: "Oversized Tool Output Blobs",
+      wastedUsd: report.detectors.oversized_tool_outputs.wasted_usd,
+      count: report.detectors.oversized_tool_outputs.count,
+      events: report.detectors.oversized_tool_outputs.events,
+      renderEvent: (li, ev) => {
+        li.appendChild(createEl("code", "", `Turn #${ev.turn} · ${ev.source_tool}`));
+        li.appendChild(document.createTextNode(` (${ev.file}): ~${fmtTok(ev.blob_tokens)} token blob carried across ${ev.subsequent_turns} subsequent turns (${fmtUsd(ev.wasted_usd)} wasted).`));
+      },
+    })
+  );
+
+  renderTimelineSvg(report.turn_timeline, report.compact_threshold);
+
+  const modelParts = Object.entries(report.by_model).map(([m, s]) => `${m} (${s.turns}t · ${fmtUsd(s.est_usd)})`);
+  clearEl(resModelSummary);
+  resModelSummary.appendChild(createEl("strong", "", "Models: "));
+  resModelSummary.appendChild(document.createTextNode(modelParts.join(" · ") || "—"));
+
+  if (report.monthly_team_savings_usd >= 49) {
+    ctaDynamicSub.textContent = `At this waste rate (${fmtUsd(report.estimated_wasted_usd)}/session), an 8-developer team leaks ~${fmtUsdWhole(report.monthly_team_savings_usd)}/mo (${fmtUsdWhole(report.annualized_team_savings_usd)}/yr) — Integrity Team ($49/mo flat) pays for itself in days.`;
+  } else {
+    ctaDynamicSub.textContent = "Keep your sessions this clean across every engineer with our free MIT local CLIs, or add fleet-wide killswitch, HMAC Witness, and panic alerts with flat predictable pricing.";
+  }
+
+  copyFeedback.textContent = "";
+  auditResults.classList.add("visible");
+  clearBtn.hidden = false;
+}
+
+function runSample(key) {
+  const sample = SAMPLE_SESSIONS[key];
+  if (!sample) return;
+  const turns = parseSessionJsonl(sample.jsonl, sample.filename);
+  const report = analyzeSession(turns);
+  setStatus("info", `Loaded built-in sample offline: ${sample.filename} (${turns.length} turns · 0 bytes sent over network).`);
+  renderAudit(report, [sample.filename], sample.label);
+}
+
+async function handleFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  setStatus("info", `Reading ${files.length} local file(s) in browser memory (0 bytes uploaded)...`);
+  const allTurns = [];
+  const labels = [];
+
+  for (const file of files) {
+    try {
+      const text = await file.text();
+      const parsed = parseSessionJsonl(text, file.name);
+      allTurns.push(...parsed);
+      labels.push(`${file.name} (${parsed.length}t)`);
+    } catch {
+      labels.push(`${file.name} (unreadable)`);
+    }
+  }
+
+  if (allTurns.length === 0) {
+    setStatus("error", "No model usage turns found in the selected file(s). Ensure the file is a Claude Code, Codex CLI, Gemini, or generic JSONL transcript with token usage fields.");
+    auditResults.classList.remove("visible");
+    return;
+  }
+
+  const report = analyzeSession(allTurns);
+  setStatus("info", `Audited ${files.length} local file(s) (${allTurns.length} turns) 100% offline — 0 bytes left your machine.`);
+  renderAudit(report, labels, files.length === 1 ? files[0].name : `${files.length} Local JSONL Logs`);
+}
+
+browseBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  fileInput.click();
+});
+dropZone.addEventListener("click", (e) => {
+  if (e.target === clearBtn) return;
+  fileInput.click();
+});
+dropZone.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+fileInput.addEventListener("change", () => {
+  if (fileInput.files && fileInput.files.length > 0) {
+    handleFiles(fileInput.files);
+    fileInput.value = "";
+  }
+});
+
+["dragenter", "dragover"].forEach((evt) => {
+  dropZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    dropZone.classList.add("is-dragover");
+  });
+});
+["dragleave", "drop"].forEach((evt) => {
+  dropZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("is-dragover");
+  });
+});
+dropZone.addEventListener("drop", (e) => {
+  const dt = e.dataTransfer;
+  if (dt && dt.files && dt.files.length > 0) handleFiles(dt.files);
+});
+
+clearBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  lastReport = null;
+  auditResults.classList.remove("visible");
+  clearBtn.hidden = true;
+  setStatus("", "");
+});
+
+sampleLeakyBtn.addEventListener("click", () => runSample("leaky"));
+sampleHealthyBtn.addEventListener("click", () => runSample("healthy"));
+
+copyMdBtn.addEventListener("click", async () => {
+  if (!lastReport) return;
+  const md = formatMarkdownReport(lastReport, lastLabel);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(md);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = md;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    copyFeedback.textContent = "Copied!";
+  } catch {
+    copyFeedback.textContent = "Copy failed";
+  }
+});
+</script>
+<script src="/site-shell.js" defer></script>
+</body>
+</html>

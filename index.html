@@ -849,8 +849,9 @@
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="/" class="is-active" aria-current="page">Overview</a>
+      <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
       <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
-      <a href="/bot-radar" class="nav-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+      <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
       <a href="/security">Security</a>
@@ -863,8 +864,9 @@
   </div>
   <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/" class="is-active" aria-current="page">Overview</a>
+    <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
     <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
-    <a href="/bot-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+    <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
     <a href="/security">Security</a>
@@ -890,7 +892,8 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#install">Install Free Killswitch CLI</a>
-          <a class="btn btn-secondary" href="/dashboard.html?demo=1">Try Cloud Dashboard Demo &rarr;</a>
+          <a class="btn btn-green" href="/token-audit">Audit .jsonl Logs Offline &rarr;</a>
+          <a class="btn btn-secondary" href="/dashboard.html?demo=1">Try Cloud Dashboard Demo</a>
         </div>
         <div class="compat-row">
           <span>Works with:</span>
@@ -940,7 +943,7 @@
             <li><span class="mark">+</span><span><strong><a href="/bot-radar" style="color: var(--accent); text-decoration: underline;"><code>Bot Radar</code> (Live ATProto / Social Slop &amp; DM-Funnel Detector)</a>:</strong> Deterministic 4-signal engine (Temporal, Protocol, Graph, Stylometry) that flags cron LLM reply bots and DM-funnel spam with zero LLM token burn. <a href="/bot-radar" style="color: var(--green);">Open Live Radar &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
             <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
-            <li><span class="mark">+</span><span><strong><code>agent-token-forensics</code> (Local Quota Forensics):</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, and compaction inflection turns — 100% offline.</span></li>
+            <li><span class="mark">+</span><span><strong><a href="/token-audit" style="color: var(--green); text-decoration: underline;"><code>agent-token-forensics</code> (Local Quota Forensics &amp; Offline Browser Auditor)</a>:</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, &gt;80k uncompacted tails, and oversized tool blobs — 100% offline. <a href="/token-audit" style="color: var(--accent);">Drop a .jsonl in Browser &rarr;</a></span></li>
             <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
           </ul>
         </div>
@@ -1028,6 +1031,28 @@
         <p class="section-desc">
           Up to 15 hosts at $49/mo flat — zero per-seat or per-trace overage traps. Estimate what cutting redundant agent test loops and cache thrashing saves your team.
         </p>
+      </div>
+
+      <!-- TOKEN AUDIT OFFLINE BANNER -->
+      <div class="radar-strip" aria-label="Token Audit offline JSONL auditor" style="margin-top: 0; margin-bottom: 24px; border-color: var(--green-border);">
+        <div class="radar-strip-body">
+          <div class="radar-strip-head">
+            <span class="nav-badge nav-badge-new">FREE &middot; 100% OFFLINE BROWSER TOOL</span>
+            <h3>Token Audit — Drop a Claude Code or Codex .jsonl Log &amp; See Exact $ Waste</h3>
+          </div>
+          <p>
+            Don&rsquo;t guess with sliders — audit your real session logs locally in browser memory. Disconnect your Wi-Fi: <strong>0 bytes ever leave your machine</strong>. Quantifies prompt-cache busts, bash retry loops, &gt;80k uncompacted tails, and oversized tool blobs in seconds.
+          </p>
+          <div class="radar-pills">
+            <span class="pill">0B Uploaded (Client-Side JS)</span>
+            <span class="pill">Claude Code &amp; Codex JSONL</span>
+            <span class="pill">Cache Busts &amp; Retry Loops</span>
+            <span class="pill">2 Instant Sample Logs</span>
+          </div>
+        </div>
+        <div class="radar-strip-cta">
+          <a class="btn btn-green" href="/token-audit">Audit Your .jsonl Free &rarr;</a>
+        </div>
       </div>
 
       <div class="roi-wrap">
@@ -1574,6 +1599,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       </div>
       <div class="site-footer-col">
         <h4>Tools</h4>
+        <a href="/token-audit">Token Audit (Offline)</a>
         <a href="/neon-studio">Neon Studio v0.3</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>

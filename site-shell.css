@@ -103,8 +103,8 @@ pre {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 18px;
-  font-size: 13.5px;
+  gap: 14px;
+  font-size: 13px;
   color: var(--text-muted);
   min-width: 0;
 }
@@ -127,6 +127,14 @@ pre {
   color: var(--text);
   font-weight: 600;
   border-bottom-color: var(--green);
+}
+.site-nav a.nav-audit {
+  color: var(--text);
+  font-weight: 500;
+}
+.site-nav a.nav-audit:hover,
+.site-nav a.nav-audit.is-active {
+  color: var(--green);
 }
 .site-nav a.nav-neon {
   color: var(--text);
@@ -274,13 +282,30 @@ pre {
   padding: 10px 12px;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1140px) {
+  .site-container {
+    padding: 0 16px;
+  }
+  .site-nav-bar {
+    gap: 10px;
+  }
+  .site-brand {
+    font-size: 14px;
+    gap: 8px;
+  }
   .site-nav {
-    gap: 12px;
-    font-size: 13px;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .nav-badge {
+    font-size: 9.5px;
+    padding: 2px 4px;
+  }
+  .site-cta {
+    gap: 6px;
   }
   .site-btn {
-    padding: 7px 11px;
+    padding: 7px 10px;
     font-size: 12px;
   }
 }

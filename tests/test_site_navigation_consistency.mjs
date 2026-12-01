@@ -9,6 +9,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 const ALL_PAGES = [
   "index.html",
+  "token-audit.html",
   "neon-studio.html",
   "bot-radar.html",
   "dashboard.html",
@@ -21,6 +22,7 @@ const ALL_PAGES = [
 
 const CANONICAL_PRIMARY_NAV_HREFS = [
   "/",
+  "/token-audit",
   "/neon-studio",
   "/bot-radar",
   "/#pricing",
@@ -36,6 +38,7 @@ const CANONICAL_FOOTER_HREFS = [
   "/activate",
   "/dashboard",
   "/dashboard?demo=1",
+  "/token-audit",
   "/neon-studio",
   "/bot-radar",
   "/clients/integrity_cloud_cli.py",
@@ -76,7 +79,7 @@ test("shared /site-shell.css and /site-shell.js exist and are strictly self-only
   assert.doesNotMatch(js, /C:\\Users\\|ghp_|sk-[a-zA-Z0-9]{16,}/);
 });
 
-test("ALL 8 HTML pages + 404.html include /site-shell.css, /site-shell.js, and identical canonical header nav + footer links", () => {
+test("ALL 10 HTML pages (including token-audit.html and 404.html) include /site-shell.css, /site-shell.js, and identical canonical header nav + footer links", () => {
   for (const page of ALL_PAGES) {
     const filePath = path.join(ROOT, page);
     assert.ok(fs.existsSync(filePath), `${page} must exist`);
@@ -106,7 +109,7 @@ test("ALL 8 HTML pages + 404.html include /site-shell.css, /site-shell.js, and i
   }
 });
 
-test("ALL 8 HTML pages + 404.html satisfy strict self-only CSP, zero inline handlers, and zero secret/IP leaks", () => {
+test("ALL 10 HTML pages satisfy strict self-only CSP, zero inline handlers, and zero secret/IP leaks", () => {
   for (const page of ALL_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     assert.doesNotMatch(html, /<script[^>]+src="https?:/i, `${page} must not load external scripts`);
@@ -129,4 +132,7 @@ test("index.html fixes Step 03 CSS grid overflow and surfaces Bot Radar >=2 time
 
   const botRadarLinks = indexHtml.match(/href="\/bot-radar"/g) || [];
   assert.ok(botRadarLinks.length >= 2, `expected >=2 links to /bot-radar in index.html, found ${botRadarLinks.length}`);
+
+  const tokenAuditLinks = indexHtml.match(/href="\/token-audit"/g) || [];
+  assert.ok(tokenAuditLinks.length >= 4, `expected >=4 links to /token-audit in index.html, found ${tokenAuditLinks.length}`);
 });
