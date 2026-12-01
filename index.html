@@ -506,6 +506,42 @@
       gap: 10px;
       overflow-x: auto;
     }
+    .install-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 8px;
+    }
+    .install-tab {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .install-tab.active, .install-tab:hover {
+      border-color: var(--green);
+      color: var(--text);
+    }
+    .install-note {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin: -4px 0 12px;
+      line-height: 1.55;
+    }
+    .install-warn {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 10px 0 14px;
+      line-height: 1.5;
+    }
     .form-card {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -1282,20 +1318,31 @@
   <section id="install">
     <div class="container split-2">
       <div>
-        <div class="section-tag">Try It Locally in 60 Seconds</div>
-        <h2>Free local Killswitch CLI (live MIT open source, 6/6 CI green).</h2>
-        <p class="section-desc" style="margin-bottom: 14px;">
-          Zero runtime dependencies. Live on PyPI for Python 3.10+ across Windows, Linux, and macOS via <code>pipx</code> or <code>uvx</code>.
+        <div class="section-tag">Try All 3 Tools Locally in 60 Seconds</div>
+        <h2>Install the full MIT local stack in 1 copy-paste (0 deps, Python 3.10+).</h2>
+        <p class="section-desc" style="margin-bottom: 10px;">
+          Live on PyPI across Windows, Linux, and macOS: <code>integrity-killswitch</code>, <code>agent-token-forensics</code>, and <code>integrity-evidence-gate</code>. Pick your environment:
         </p>
-        <div class="code-box">
-          <code id="install-cmd">pipx install integrity-killswitch &amp;&amp; agent-killswitch install-hooks --all &amp;&amp; agent-killswitch status</code>
+        <div class="install-tabs" role="tablist" aria-label="Install method">
+          <button class="install-tab active" type="button" data-install-tab="uvx">Zero-install (uvx)</button>
+          <button class="install-tab" type="button" data-install-tab="pip-win">Windows / pip</button>
+          <button class="install-tab" type="button" data-install-tab="pipx-unix">Linux / macOS (pipx)</button>
+        </div>
+        <div class="code-box" style="margin-top: 6px;">
+          <code id="install-cmd">uvx --from integrity-killswitch agent-killswitch status</code>
           <button class="btn btn-secondary btn-sm" id="copy-btn" type="button">Copy</button>
         </div>
-        <p style="font-size: 12.5px; color: var(--text-dim); margin: -6px 0 12px;">
-          Zero-install ephemeral run via <code>uvx</code>:
+        <p class="install-note" id="install-hint">
+          Try each tool with zero global install: <code>uvx --from integrity-killswitch agent-killswitch status</code> · <code>uvx agent-token-forensics analyze</code> · <code>uvx --from integrity-evidence-gate evidence-gate run -- pytest</code>
         </p>
-        <div class="code-box" style="margin-top: 0;">
-          <code>uvx --from integrity-killswitch agent-killswitch status</code>
+        <div class="install-warn">
+          <strong>PyPI package name note:</strong> always install the scoped name <code>integrity-evidence-gate</code> (provides the <code>evidence-gate</code> CLI) — never unscoped <code>evidence-gate</code>, which is an unrelated third-party PyPI package.
+        </div>
+        <div class="section-tag" style="margin-top: 14px;">First 15-Second Verification Commands</div>
+        <div class="code-box" style="margin-top: 8px; display: block;">
+          <code style="display: block; white-space: pre-wrap; line-height: 1.65;">agent-killswitch status                    # local process-tree killswitch (exit 3 when blocked)
+agent-token-forensics analyze              # inspect Claude Code / Codex JSONL cache waste
+evidence-gate run -- pytest                # SHA-256 digest-bound test pass cache</code>
         </div>
         <div class="section-tag" style="margin-top: 18px;">Pro / Team Cloud Control Plane CLI (Zero-Dependency)</div>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
@@ -1309,9 +1356,10 @@
           <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Agensi</a>
           (<a href="https://www.agensi.io/bundles/production-agent-reliability-suite" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Reliability Suite $35</a> ·
           <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master Governance Bundle $79</a>).
-          Free OSS companions:
-          <a href="https://github.com/BlackBadHope/evidence-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">evidence-gate</a> ·
-          <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a>.
+          Free OSS repos:
+          <a href="https://github.com/BlackBadHope/agent-killswitch" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-killswitch</a> ·
+          <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a> ·
+          <a href="https://github.com/BlackBadHope/evidence-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-evidence-gate</a>.
         </p>
       </div>
 
@@ -1411,17 +1459,19 @@
         <details class="faq-item">
           <summary>4. Ubuntu / Debian 24.04 gives error: externally-managed-environment (PEP 668) — how do I install cleanly?</summary>
           <div class="faq-body">
-            <p>Modern Ubuntu 24.04 and Debian 12+ enforce PEP 668 to protect system Python. Use <code>pipx</code> or direct stdlib execution — never <code>--break-system-packages</code>:</p>
-            <code class="faq-code"># Option A (Recommended): Isolated CLI install via pipx
+            <p>Modern Ubuntu 24.04 and Debian 12+ enforce PEP 668 to protect system Python. Use <code>pipx</code>, <code>uvx</code>, or a local <code>.venv</code> — never <code>--break-system-packages</code>:</p>
+            <code class="faq-code"># Option A (Recommended): Isolated CLI install via pipx (all 3 tools)
 pipx install integrity-killswitch
+pipx install agent-token-forensics
+pipx install integrity-evidence-gate
 agent-killswitch status
 
-# Option B: Zero-install direct run (pure Python 3.10+ stdlib)
-git clone https://github.com/BlackBadHope/agent-killswitch.git &amp;&amp; cd agent-killswitch
-python3 killswitch.py status
+# Option B: Zero-install ephemeral run via uvx
+uvx --from integrity-killswitch agent-killswitch status
+uvx --from integrity-evidence-gate evidence-gate run -- pytest
 
 # Option C: Isolated virtual environment
-python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --no-deps .
+python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install integrity-killswitch agent-token-forensics integrity-evidence-gate
 .venv/bin/agent-killswitch status</code>
           </div>
         </details>
@@ -1464,11 +1514,12 @@ python3 integrity_cloud_cli.py health</code>
           <div class="faq-body">
             <p>Nothing installs background daemons or kernel drivers. Remove the package (or <code>.venv</code>) and local state folder in two lines:</p>
             <code class="faq-code"># Linux / macOS
-pipx uninstall integrity-killswitch 2&gt;/dev/null || python3 -m pip uninstall -y integrity-killswitch agent-token-forensics 2&gt;/dev/null || true
+for p in integrity-killswitch agent-token-forensics integrity-evidence-gate; do pipx uninstall "$p" 2&gt;/dev/null || true; done
+python3 -m pip uninstall -y integrity-killswitch agent-token-forensics integrity-evidence-gate 2&gt;/dev/null || true
 rm -rf ~/.agent-killswitch ~/.evidence-gate ./integrity_cloud_cli.py
 
-# Windows (PowerShell 7)
-pipx uninstall integrity-killswitch; python -m pip uninstall -y integrity-killswitch agent-token-forensics
+# Windows (PowerShell)
+python -m pip uninstall -y integrity-killswitch agent-token-forensics integrity-evidence-gate
 Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", ".\integrity_cloud_cli.py" -ErrorAction SilentlyContinue</code>
             <p>If you added a Claude Code <code>PreToolUse</code> hook or OpenSSH <code>Match exec</code> entry, remove that snippet from your config file to return to stock behavior.</p>
           </div>
@@ -1739,7 +1790,35 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
     });
   });
 
-  // 4. Copy Install Command
+  // 4. Install Environment Switcher & Copy Install Command
+  const INSTALL_PRESETS = {
+    "uvx": {
+      cmd: "uvx --from integrity-killswitch agent-killswitch status",
+      hint: 'Try each tool with zero global install: <code>uvx --from integrity-killswitch agent-killswitch status</code> · <code>uvx agent-token-forensics analyze</code> · <code>uvx --from integrity-evidence-gate evidence-gate run -- pytest</code>',
+    },
+    "pip-win": {
+      cmd: "python -m pip install --user integrity-killswitch agent-token-forensics integrity-evidence-gate",
+      hint: "Works on Windows PowerShell (5.1 &amp; 7), macOS, and standard Python virtualenvs — installs all 3 CLIs with 0 runtime dependencies.",
+    },
+    "pipx-unix": {
+      cmd: "pipx install integrity-killswitch && pipx install agent-token-forensics && pipx install integrity-evidence-gate",
+      hint: "Recommended on Ubuntu 24.04 / Debian 12+ (PEP 668 safe) and macOS with pipx — isolates each CLI cleanly on PATH.",
+    },
+  };
+  const installCmdEl = document.getElementById("install-cmd");
+  const installHintEl = document.getElementById("install-hint");
+  document.querySelectorAll("[data-install-tab]").forEach((tabBtn) => {
+    tabBtn.addEventListener("click", () => {
+      const key = tabBtn.getAttribute("data-install-tab");
+      const preset = INSTALL_PRESETS[key];
+      if (!preset) return;
+      document.querySelectorAll("[data-install-tab]").forEach((b) => b.classList.remove("active"));
+      tabBtn.classList.add("active");
+      if (installCmdEl) installCmdEl.textContent = preset.cmd;
+      if (installHintEl) installHintEl.innerHTML = preset.hint;
+    });
+  });
+
   document.getElementById("copy-btn").addEventListener("click", async () => {
     const cmd = document.getElementById("install-cmd").textContent;
     const btn = document.getElementById("copy-btn");
