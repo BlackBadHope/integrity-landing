@@ -4,90 +4,186 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Integrity Harness</title>
+  <link rel="stylesheet" href="/site-shell.css" />
   <style>
-    :root {
-      --bg: #0b0e14;
-      --card: #121722;
-      --border: #1e2736;
-      --text: #e6edf3;
-      --muted: #9ba7b4;
-      --accent: #58a6ff;
-      --green: #3fb950;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sans);
       line-height: 1.65;
-      padding: 40px 20px 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .legal-main {
+      flex: 1;
+      padding: 40px 24px 24px;
     }
     .wrap {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 36px 32px;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .back { display: inline-block; margin-bottom: 20px; font-size: 14px; }
-    h1 { font-size: 28px; margin-bottom: 6px; }
-    .updated { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
-    h2 { font-size: 18px; margin: 24px 0 10px; color: var(--green); }
-    p, li { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+    .wrap a { color: var(--accent); text-decoration: none; }
+    .wrap a:hover { text-decoration: underline; }
+    .back { display: inline-block; margin-bottom: 20px; font-size: 13.5px; font-family: var(--mono); }
+    h1 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.02em; margin-bottom: 6px; }
+    .updated { color: var(--text-muted); font-size: 13px; font-family: var(--mono); margin-bottom: 28px; }
+    h2 { font-size: 18px; margin: 26px 0 10px; color: var(--green); letter-spacing: -0.01em; }
+    p, li { color: var(--text-muted); font-size: 15px; margin-bottom: 10px; }
     ul { padding-left: 20px; margin-bottom: 12px; }
     strong { color: var(--text); }
+    code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+    @media (max-width: 600px) {
+      .legal-main { padding: 24px 16px 16px; }
+      .wrap { padding: 24px 20px; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <a class="back" href="/">&larr; Back to Integrity Harness</a>
-    <h1>Privacy Policy</h1>
-    <p class="updated">Effective date: November 29, 2026 &middot; Operator: Integrity Harness (BlackBadHope)</p>
+  <header class="site-header">
+    <div class="site-container site-nav-bar">
+      <a class="site-brand" href="/">
+        <span class="site-brand-dot" aria-hidden="true"></span>
+        <span>Integrity Harness</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Overview</a>
+        <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+        <a href="/bot-radar" class="nav-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/security">Security</a>
+      </nav>
+      <div class="site-cta">
+        <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+        <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+        <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+      </div>
+    </div>
+    <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="/">Overview</a>
+      <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/bot-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/security">Security</a>
+      <div class="site-mobile-cta">
+        <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+        <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+      </div>
+    </nav>
+  </header>
 
-    <h2>1. Local-First Principle (Zero Source Code Upload)</h2>
-    <p>
-      Integrity Harness is architected with a strict separation between the <strong>Local Data Plane</strong> and the
-      <strong>Cloud Control Plane</strong>. Your source code, local files, credentials, environment variables, and
-      terminal transcripts stay on your machine and are <strong>never uploaded</strong> to our servers.
-    </p>
+  <main class="legal-main">
+    <article class="wrap">
+      <a class="back" href="/">&larr; Back to Integrity Harness</a>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Effective date: November 29, 2026 &middot; Operator: Integrity Harness (BlackBadHope)</p>
 
-    <h2>2. Information We Collect</h2>
-    <ul>
-      <li><strong>Waitlist &amp; Support Inquiries:</strong> Email address, selected target plan, and optional tool preferences submitted through the waitlist form or emailed to <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</li>
-      <li><strong>Billing &amp; Subscription Metadata:</strong> Payments, tax/VAT collection, and invoicing are processed by our Merchant of Record, <strong>Creem.io</strong>. We do not store raw payment card details. Creem sends signed webhook events containing order ID, subscription status, product ID, and customer email so we can issue and manage tenant license keys.</li>
-      <li><strong>Control Plane Telemetry (Paid Plans Only):</strong> SHA-256 cryptographic digest hashes, timestamps, host identifiers, and killswitch state flags submitted explicitly via your authenticated Bearer license key (strictly capped at 16 KB metadata payloads).</li>
-    </ul>
+      <h2>1. Local-First Principle (Zero Source Code Upload)</h2>
+      <p>
+        Integrity Harness is architected with a strict separation between the <strong>Local Data Plane</strong> and the
+        <strong>Cloud Control Plane</strong>. Your source code, local files, credentials, environment variables, and
+        terminal transcripts stay on your machine and are <strong>never uploaded</strong> to our servers.
+      </p>
 
-    <h2>3. How We Use Information</h2>
-    <ul>
-      <li>Provision, authenticate, and revoke paid Cloud Control Plane license keys.</li>
-      <li>Provide SHA-256 Cloud Witness notarization and central fleet killswitch state sync.</li>
-      <li>Respond to customer support, cancellation, and refund requests.</li>
-    </ul>
+      <h2>2. Information We Collect</h2>
+      <ul>
+        <li><strong>Waitlist &amp; Support Inquiries:</strong> Email address, selected target plan, and optional tool preferences submitted through the waitlist form or emailed to <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</li>
+        <li><strong>Billing &amp; Subscription Metadata:</strong> Payments, tax/VAT collection, and invoicing are processed by our Merchant of Record, <strong>Creem.io</strong>. We do not store raw payment card details. Creem sends signed webhook events containing order ID, subscription status, product ID, and customer email so we can issue and manage tenant license keys.</li>
+        <li><strong>Control Plane Telemetry (Paid Plans Only):</strong> SHA-256 cryptographic digest hashes, timestamps, host identifiers, and killswitch state flags submitted explicitly via your authenticated Bearer license key (strictly capped at 16 KB metadata payloads).</li>
+      </ul>
 
-    <h2>4. Data Storage, Hashing &amp; Subprocessors</h2>
-    <ul>
-      <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, and tenant control-plane metadata. All traffic is protected by <strong>TLS encryption in transit</strong> (with HSTS), and stored KV values benefit from <strong>Cloudflare KV encryption-at-rest</strong>.</li>
-      <li><strong>SHA-256 Key Hashing &amp; One-Time Owner Tokens:</strong> Primary Bearer license keys (<code>IH-</code>), scoped agent sub-keys (<code>IHA-</code>), and tenant owner tokens (<code>IHO-</code>) are verified via <strong>SHA-256 cryptographic hashes</strong> (<code>key:&lt;sha256&gt;</code>, <code>subkey:&lt;sha256&gt;</code>, <code>owner_token_hash</code>). One-time <code>IHO-</code> owner unlock tokens are permanently burned from KV upon first claim, and authentication records never store plaintext keys or owner tokens.</li>
-      <li><strong>Write-Only Alert Webhook Configuration:</strong> Optional Telegram bot tokens and Slack/Discord webhook URLs saved for fleet alerts are stored in Cloudflare KV (encrypted at rest by Cloudflare) and exposed strictly as <strong>write-only</strong> configuration — API reads return only configured flags and destination hostname metadata, never raw tokens or webhook URLs.</li>
-      <li><strong>Creem.io:</strong> Merchant of Record for subscription checkout, billing, receipts, and tax compliance.</li>
-    </ul>
+      <h2>3. How We Use Information</h2>
+      <ul>
+        <li>Provision, authenticate, and revoke paid Cloud Control Plane license keys.</li>
+        <li>Provide SHA-256 Cloud Witness notarization and central fleet killswitch state sync.</li>
+        <li>Respond to customer support, cancellation, and refund requests.</li>
+      </ul>
 
-    <h2>5. Data Retention &amp; Deletion</h2>
-    <p>
-      We retain license and waitlist records only for as long as needed to operate your subscription or fulfill legal
-      accounting obligations. You may request export or deletion of your email and tenant metadata at any time by
-      emailing <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>. We process deletion requests within 14 days.
-    </p>
+      <h2>4. Data Storage, Hashing &amp; Subprocessors</h2>
+      <ul>
+        <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, and tenant control-plane metadata. All traffic is protected by <strong>TLS encryption in transit</strong> (with HSTS), and stored KV values benefit from <strong>Cloudflare KV encryption-at-rest</strong>.</li>
+        <li><strong>SHA-256 Key Hashing &amp; One-Time Owner Tokens:</strong> Primary Bearer license keys (<code>IH-</code>), scoped agent sub-keys (<code>IHA-</code>), and tenant owner tokens (<code>IHO-</code>) are verified via <strong>SHA-256 cryptographic hashes</strong> (<code>key:&lt;sha256&gt;</code>, <code>subkey:&lt;sha256&gt;</code>, <code>owner_token_hash</code>). One-time <code>IHO-</code> owner unlock tokens are permanently burned from KV upon first claim, and authentication records never store plaintext keys or owner tokens.</li>
+        <li><strong>Write-Only Alert Webhook Configuration:</strong> Optional Telegram bot tokens and Slack/Discord webhook URLs saved for fleet alerts are stored in Cloudflare KV (encrypted at rest by Cloudflare) and exposed strictly as <strong>write-only</strong> configuration — API reads return only configured flags and destination hostname metadata, never raw tokens or webhook URLs.</li>
+        <li><strong>Creem.io:</strong> Merchant of Record for subscription checkout, billing, receipts, and tax compliance.</li>
+      </ul>
 
-    <h2>6. Contact</h2>
-    <p>
-      For privacy questions or data deletion requests, contact us at
-      <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.
-    </p>
+      <h2>5. Data Retention &amp; Deletion</h2>
+      <p>
+        We retain license and waitlist records only for as long as needed to operate your subscription or fulfill legal
+        accounting obligations. You may request export or deletion of your email and tenant metadata at any time by
+        emailing <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>. We process deletion requests within 14 days.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        For privacy questions or data deletion requests, contact us at
+        <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.
+      </p>
+    </article>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="site-footer-grid">
+        <div class="site-footer-brand">
+          <a class="site-brand" href="/">
+            <span class="site-brand-dot" aria-hidden="true"></span>
+            <span>Integrity Harness</span>
+          </a>
+          <p class="site-footer-desc">
+            Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+          </p>
+          <p class="site-footer-support">
+            Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+          </p>
+        </div>
+        <div class="site-footer-col">
+          <h4>Product</h4>
+          <a href="/">Overview</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/activate">Activate License</a>
+          <a href="/dashboard">Cloud Dashboard</a>
+          <a href="/dashboard?demo=1">Live Demo</a>
+        </div>
+        <div class="site-footer-col">
+          <h4>Tools</h4>
+          <a href="/neon-studio">Neon Studio v0.3</a>
+          <a href="/bot-radar">Bot Radar</a>
+          <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+          <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+        </div>
+        <div class="site-footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+          <a href="/api/v1/health">API Health</a>
+          <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+        <span>Zero source code upload &middot; MIT Local Data Plane</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/site-shell.js" defer></script>
 </body>
 </html>

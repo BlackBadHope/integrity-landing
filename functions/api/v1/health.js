@@ -23,6 +23,7 @@ export async function onRequestGet(context) {
       "POST|DELETE /api/v1/hosts/heartbeat",
       "GET|POST|DELETE /api/v1/keys/manage",
       "GET|POST /api/v1/alerts/config",
+      "GET /api/v1/bot-radar",
     ],
     bindings: {
       waitlist_kv: Boolean(env.WAITLIST_KV),

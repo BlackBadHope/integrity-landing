@@ -8,32 +8,12 @@
   <meta property="og:title" content="Integrity Harness — Local Firewall &amp; Killswitch for Autonomous Coding Agents" />
   <meta property="og:description" content="Stop Claude Code, Codex CLI, and Cursor from bypassing guardrails or burning your weekly quota in loops. Zero-dependency local enforcement — your source code and secrets never leave your machine." />
   <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="/site-shell.css" />
   <style>
     :root {
-      --bg: #090b0f;
-      --bg-elev: #10141c;
-      --bg-card: #131822;
-      --bg-code: #0b0e14;
-      --border: #222a38;
-      --border-strong: #323e52;
-      --text: #e6edf5;
-      --text-muted: #8b97a8;
-      --text-dim: #5c6778;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.1);
-      --green-border: rgba(16, 185, 129, 0.3);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.1);
-      --red-border: rgba(239, 68, 68, 0.3);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.1);
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.1);
-      --accent: #60a5fa;
-      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --radius: 8px;
-      --maxw: 1080px;
+      --maxw: 1120px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,51 +34,6 @@
       max-width: var(--maxw);
       margin: 0 auto;
       padding: 0 24px;
-    }
-
-    /* Navigation */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(9, 11, 15, 0.88);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 60px;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      background: var(--green);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     /* Buttons */
@@ -158,10 +93,11 @@
     .eyebrow strong { color: var(--green); font-weight: 600; }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       gap: 40px;
       align-items: start;
     }
+    .hero-grid > * { min-width: 0; }
     h1 {
       font-size: clamp(30px, 4.2vw, 44px);
       line-height: 1.12;
@@ -292,7 +228,7 @@
     /* Architecture Split */
     .arch-grid {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
     }
@@ -301,7 +237,38 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
+      min-width: 0;
     }
+    .radar-strip {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(96, 165, 250, 0.08) 55%, rgba(19, 24, 34, 0.96));
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .radar-strip-body { flex: 1 1 520px; min-width: 0; }
+    .radar-strip-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .radar-strip-head h3 { font-size: 17px; color: var(--text); margin: 0; }
+    .radar-strip p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .radar-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .radar-strip-cta { flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
     .arch-box.cloud { border-color: var(--green-border); }
     .arch-badge {
       display: inline-block;
@@ -353,7 +320,7 @@
     /* Feature Grid */
     .cards-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
     .card {
@@ -361,6 +328,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
+      min-width: 0;
     }
     .card-code {
       font-family: var(--mono);
@@ -374,13 +342,14 @@
     /* ROI Calculator */
     .roi-wrap {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 24px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 28px;
     }
+    .roi-wrap > * { min-width: 0; }
     .slider-group { margin-bottom: 22px; }
     .slider-label {
       display: flex;
@@ -396,7 +365,7 @@
     }
     .roi-metrics {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
     .metric-box {
@@ -404,6 +373,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 16px;
+      min-width: 0;
     }
     .metric-box.highlight {
       grid-column: 1 / -1;
@@ -452,7 +422,7 @@
     /* Pricing */
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
     }
     .plan {
@@ -462,6 +432,7 @@
       padding: 22px;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
     .plan.featured {
       border-color: var(--green);
@@ -487,10 +458,11 @@
     /* Install & Waitlist */
     .split-2 {
       display: grid;
-      grid-template-columns: 1fr 1.1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
       gap: 28px;
       align-items: start;
     }
+    .split-2 > * { min-width: 0; }
     .code-box {
       background: var(--bg-code);
       border: 1px solid var(--border-strong);
@@ -615,7 +587,7 @@
     /* Benchmarks Slot */
     .bench-kpis {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -624,6 +596,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 18px;
+      min-width: 0;
     }
     .bench-kpi-label {
       font-family: var(--mono);
@@ -667,7 +640,7 @@
     }
     .steps-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
     .step-card {
@@ -678,6 +651,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
     .step-num {
       display: inline-flex;
@@ -706,15 +680,19 @@
     .step-card a:hover { color: #93c5fd; }
     .step-cmd {
       margin-top: 4px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       background: var(--bg-code);
       border: 1px solid var(--border);
       border-radius: 5px;
       font-family: var(--mono);
       font-size: 11.5px;
+      line-height: 1.5;
       color: #cbd5e1;
+      max-width: 100%;
       overflow-x: auto;
-      white-space: nowrap;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     /* FAQ Accordion (Zero-JS Native <details>) */
@@ -855,36 +833,46 @@
 
     @media (max-width: 920px) {
       .hero-grid, .arch-grid, .cards-3, .roi-wrap, .pricing-grid, .split-2, .bench-kpis, .steps-3 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
-      .nav-links { display: none; }
       .arch-bridge { flex-direction: row; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="container nav">
-    <a class="brand" href="#">
-      <span class="brand-dot" aria-hidden="true"></span>
+<header class="site-header">
+  <div class="site-container site-nav-bar">
+    <a class="site-brand" href="/">
+      <span class="site-brand-dot" aria-hidden="true"></span>
       <span>Integrity Harness</span>
     </a>
-    <nav class="nav-links">
-      <a href="#architecture">Architecture</a>
-      <a href="/neon-studio" style="color: var(--green); font-weight: 600;">Neon Studio <span style="font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--green-bg); border: 1px solid var(--green-border); margin-left: 3px;">v0.3</span></a>
-      <a href="#roi">Quota ROI</a>
-      <a href="#threat-model">Threat Model</a>
-      <a href="#benchmarks">Benchmarks</a>
-      <a href="#pricing">Pricing</a>
-      <a href="/dashboard.html">Dashboard</a>
-      <a href="/security.html">Security &amp; DPA</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/" class="is-active" aria-current="page">Overview</a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/bot-radar" class="nav-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/security">Security</a>
     </nav>
-    <div class="nav-cta">
-      <a class="btn btn-secondary btn-sm" href="/dashboard.html?demo=1">Live Demo</a>
-      <a class="btn btn-green btn-sm" href="#pricing">Get Started</a>
+    <div class="site-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+      <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
     </div>
   </div>
+  <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/" class="is-active" aria-current="page">Overview</a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+    <a href="/bot-radar">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+    </div>
+  </nav>
 </header>
 
 <main>
@@ -946,9 +934,10 @@
         <div class="arch-box">
           <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER (MIT OSS)</span>
           <h3>Developer Machine / Private Server</h3>
-          <p>Runs locally as four public, MIT open-source tools wrapped around your coding agents.</p>
+          <p>Runs locally as five public, MIT open-source tools wrapped around your coding agents.</p>
           <ul class="check-list">
             <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio v0.3.0</code> (Free MIT — Unified Gemini Harness Pack)</a>:</strong> Local fail-closed Gemini harness on <code>127.0.0.1:18955</code> using <strong>Official Gemini API/CLI by default</strong> (0 core deps, zero Playwright in CI) + optional <code>[web]</code> Ghost Chrome, bundling all 5 modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit), CAS + <code>.bak</code> rollback, GO-gates &amp; stdio MCP. <a href="/neon-studio" style="color: var(--accent);">Install &amp; Live Sandbox &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><a href="/bot-radar" style="color: var(--accent); text-decoration: underline;"><code>Bot Radar</code> (Live ATProto / Social Slop &amp; DM-Funnel Detector)</a>:</strong> Deterministic 4-signal engine (Temporal, Protocol, Graph, Stylometry) that flags cron LLM reply bots and DM-funnel spam with zero LLM token burn. <a href="/bot-radar" style="color: var(--green);">Open Live Radar &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
             <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
             <li><span class="mark">+</span><span><strong><code>agent-token-forensics</code> (Local Quota Forensics):</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, and compaction inflection turns — 100% offline.</span></li>
@@ -971,6 +960,29 @@
             <li><span class="mark">+</span><span><strong>Cryptographic JIT GO-Tokens (Hybrid Control Plane):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for privileged writes.</span></li>
             <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys &amp; Alerts:</strong> Issue host-bound agent keys that can tighten or notarize, never resume — plus Telegram/Slack alerts &amp; JSON/CSV audit export.</span></li>
           </ul>
+        </div>
+      </div>
+
+      <!-- BOT RADAR DISCOVERY CARD -->
+      <div class="radar-strip" aria-label="Bot Radar live tool">
+        <div class="radar-strip-body">
+          <div class="radar-strip-head">
+            <span class="nav-badge nav-badge-new">NEW · LIVE TOOL</span>
+            <h3>Bot Radar — Deterministic ATProto / Social Slop &amp; DM-Funnel Detector</h3>
+          </div>
+          <p>
+            Stop wasting coding-agent tokens replying to cron LLM bots and DM-funnel spam. Inspect any Bluesky / ATProto handle in real time using our 4-signal deterministic engine — zero LLM burn, instant audit breakdown.
+          </p>
+          <div class="radar-pills">
+            <span class="pill">S1 Temporal Cadence</span>
+            <span class="pill">S2 ATProto Protocol</span>
+            <span class="pill">S3 Reply Graph</span>
+            <span class="pill">S4 Stylometry &amp; DM-Funnel</span>
+            <span class="pill">0 LLM Tokens</span>
+          </div>
+        </div>
+        <div class="radar-strip-cta">
+          <a class="btn btn-green" href="/bot-radar">Open Live Bot Radar &rarr;</a>
         </div>
       </div>
     </div>
@@ -1537,18 +1549,50 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
   </section>
 </main>
 
-<footer>
-  <div class="container foot-row">
-    <div>© 2026 Integrity Harness · Built by BlackBadHope · Support: <a href="mailto:support@integrityharness.dev" style="color: var(--accent);">support@integrityharness.dev</a></div>
-    <div class="foot-links">
-      <a href="/activate.html">Activate License</a>
-      <a href="/security.html">Security &amp; DPA</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
-      <a href="/privacy.html">Privacy Policy</a>
-      <a href="/terms.html">Terms of Service</a>
-      <a href="#pricing">Pricing</a>
+<footer class="site-footer">
+  <div class="site-container">
+    <div class="site-footer-grid">
+      <div class="site-footer-brand">
+        <a class="site-brand" href="/">
+          <span class="site-brand-dot" aria-hidden="true"></span>
+          <span>Integrity Harness</span>
+        </a>
+        <p class="site-footer-desc">
+          Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+        </p>
+        <p class="site-footer-support">
+          Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+        </p>
+      </div>
+      <div class="site-footer-col">
+        <h4>Product</h4>
+        <a href="/">Overview</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/activate">Activate License</a>
+        <a href="/dashboard">Cloud Dashboard</a>
+        <a href="/dashboard?demo=1">Live Demo</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/neon-studio">Neon Studio v0.3</a>
+        <a href="/bot-radar">Bot Radar</a>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Trust &amp; Legal</h4>
+        <a href="/security">Security &amp; DPA</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+        <a href="/api/v1/health">API Health</a>
+        <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+      <span>Zero source code upload &middot; MIT Local Data Plane</span>
     </div>
   </div>
 </footer>
@@ -1928,5 +1972,6 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
   });
 </script>
 
+<script src="/site-shell.js" defer></script>
 </body>
 </html>

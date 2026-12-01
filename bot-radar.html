@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot Radar — Free Zero-LLM Bluesky Bot &amp; Spam Forensics Scanner | Integrity Harness</title>
+  <meta name="description" content="Inspect any public Bluesky handle or DID with 5 orthogonal deterministic signal families (cron cadence, ATProto reply.root invariants, graph fanout, LLM stylometry, velocity). Zero LLM token burn." />
+  <link rel="canonical" href="https://integrityharness.dev/bot-radar" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://integrityharness.dev/bot-radar" />
+  <meta property="og:title" content="Bot Radar — Free Zero-LLM Bluesky Bot &amp; Spam Forensics Scanner" />
+  <meta property="og:description" content="Deterministic 5-family forensics for Bluesky handles &amp; DIDs: cron lock, ATProto malformed reply.root bugs, stranger drive-by fanout, LLM stylometry &amp; DM-funnel spam. Zero LLM cost." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Bot Radar — Zero-LLM Bluesky Bot Forensics | Integrity Harness" />
+  <meta name="twitter:description" content="Scan any public Bluesky handle with 5 deterministic signal families and zero LLM token burn." />
+  <link rel="stylesheet" href="/site-shell.css" />
+  <style>
+    :root {
+      --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1); --blue-border: rgba(96, 165, 250, 0.35);
+      --maxw: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; font-family: var(--sans); white-space: nowrap; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover:not(:disabled) { background: #ffffff; }
+    .btn-secondary { background: var(--bg-elev); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: #181e2a; border-color: #46556e; }
+    .btn-green { background: var(--green); color: #04130d; }
+    .btn-green:hover:not(:disabled) { background: #14cf91; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .hero { padding: 54px 0 46px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at 82% 12%, rgba(59, 130, 246, 0.09), transparent 46%), radial-gradient(circle at 18% 8%, rgba(16, 185, 129, 0.07), transparent 40%); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--blue-border); border-radius: 4px; background: var(--blue-bg); font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .eyebrow strong { color: var(--accent); font-weight: 700; }
+    h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 14px; max-width: 820px; }
+    .hero-sub { color: var(--text-muted); font-size: 16px; line-height: 1.65; margin-bottom: 24px; max-width: 740px; }
+    .hero-sub strong { color: var(--text); }
+
+    .scanner-shell { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5); }
+    .scanner-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
+    .term-dots { display: flex; gap: 6px; align-items: center; }
+    .term-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .scanner-body { padding: 20px; }
+
+    .scan-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+    .input-wrap { flex: 1 1 320px; position: relative; display: flex; align-items: center; }
+    .input-prefix { position: absolute; left: 13px; color: var(--text-dim); font-family: var(--mono); font-size: 14px; pointer-events: none; }
+    .scan-input { width: 100%; padding: 11px 14px 11px 30px; border-radius: 6px; border: 1px solid var(--border-strong); background: #07090d; color: var(--text); font-family: var(--mono); font-size: 14px; }
+    .scan-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.16); }
+    .presets-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+    .preset-pill { padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-muted); font-family: var(--mono); font-size: 12px; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+    .preset-pill:hover { border-color: var(--accent); color: var(--text); background: #161d29; }
+
+    .status-banner { margin-top: 16px; padding: 12px 14px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; display: none; align-items: center; justify-content: space-between; gap: 12px; }
+    .status-banner.loading { display: flex; background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--accent); }
+    .status-banner.error { display: flex; background: var(--red-bg); border: 1px solid var(--red-border); color: #fca5a5; }
+
+    .result-area { display: none; margin-top: 22px; border-top: 1px solid var(--border); padding-top: 22px; }
+    .result-area.visible { display: block; }
+    .verdict-header { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 16px; margin-bottom: 18px; }
+    .verdict-card, .gauge-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .actor-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .actor-handle { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--text); word-break: break-all; }
+    .actor-name { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+    .actor-meta { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .actor-meta strong { color: var(--text); }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); }
+    .badge.bot, .badge.action-ignore { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
+    .badge.suspicious, .badge.action-quarantine { background: var(--amber-bg); border-color: var(--amber-border); color: #fde68a; }
+    .badge.human, .badge.action-allow { background: var(--green-bg); border-color: var(--green-border); color: #6ee7b7; }
+    .badge.action-review { background: var(--blue-bg); border-color: var(--blue-border); color: var(--accent); }
+    .badge.arch { background: #141a26; border-color: var(--border-strong); color: #cbd5e1; text-transform: none; }
+
+    .gauge-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-family: var(--mono); }
+    .score-big { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .score-big span { font-size: 14px; color: var(--text-dim); font-weight: 500; }
+    .prob-readout { font-size: 13px; color: var(--text-muted); }
+    .prob-readout strong { color: var(--text); }
+    .gauge-track { height: 12px; border-radius: 999px; background: #18202e; border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; }
+    .gauge-fill { height: 100%; width: 0%; transition: width 0.35s ease; background: var(--green); }
+    .gauge-fill.suspicious { background: linear-gradient(90deg, var(--amber), #fb923c); }
+    .gauge-fill.bot { background: linear-gradient(90deg, #f97316, var(--red)); }
+    .gauge-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+    .gauge-stat { min-width: 0; background: var(--bg-code); border: 1px solid var(--border); border-radius: 5px; padding: 7px 9px; }
+    .gauge-stat span { display: block; color: var(--text-dim); font-size: 10.5px; }
+    .gauge-stat strong { color: var(--text); font-size: 12.5px; }
+
+    .signals-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .sig-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .sig-card.hot { border-color: var(--red-border); }
+    .sig-card.warm { border-color: var(--amber-border); }
+    .sig-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: var(--mono); }
+    .sig-code { font-size: 11px; color: var(--accent); font-weight: 700; }
+    .sig-score { font-size: 13px; font-weight: 700; color: var(--text); }
+    .sig-name { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .sig-track { height: 6px; border-radius: 999px; background: #192130; overflow: hidden; }
+    .sig-fill { height: 100%; background: var(--green); transition: width 0.3s ease; }
+    .sig-fill.warm { background: var(--amber); }
+    .sig-fill.hot { background: var(--red); }
+    .sig-metrics { font-family: var(--mono); font-size: 11px; color: var(--text-muted); display: grid; gap: 3px; }
+    .sig-rules { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+    .rule-chip { font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--bg-code); border: 1px solid var(--border-strong); color: #fca5a5; word-break: break-word; }
+    .rule-chip.none { color: var(--text-dim); border-color: var(--border); }
+
+    .share-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 6px; background: var(--bg-elev); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+    .fp-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text-muted); }
+    .fp-code { padding: 3px 8px; border-radius: 4px; background: var(--bg-code); border: 1px solid var(--border-strong); color: var(--green); font-weight: 700; }
+    .copy-feedback { color: var(--green); font-size: 12px; min-width: 72px; text-align: right; }
+
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    .section-head { margin-bottom: 24px; max-width: 740px; }
+    .section-tag { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; }
+    h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
+    .section-desc { color: var(--text-muted); font-size: 15px; }
+
+    .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .info-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .info-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .info-card p, .info-card li { font-size: 13.8px; color: var(--text-muted); }
+    .info-list { list-style: none; display: grid; gap: 8px; margin-top: 8px; }
+    .info-list li { display: flex; gap: 8px; }
+    .info-list .m { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+    .limit-callout { background: var(--bg-elev); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 16px 20px; font-size: 13.5px; color: var(--text-muted); }
+    .limit-callout strong { color: #fde68a; }
+
+    .code-stack { display: grid; gap: 10px; margin: 16px 0 24px; }
+    .code-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: 6px; padding: 11px 14px; overflow-x: auto; }
+    .code-box code { font-size: 12.8px; color: #e2e8f0; white-space: pre; }
+
+    .tier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .tier-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .tier-card.featured { border-color: var(--green-border); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.15); }
+    .tier-tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+    .tier-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0; }
+    .tier-price span { font-size: 13.5px; color: var(--text-muted); font-weight: 500; }
+    .tier-list { list-style: none; display: grid; gap: 8px; font-size: 13.5px; color: var(--text-muted); margin-top: 10px; }
+    .tier-list li { display: flex; gap: 8px; }
+    .tier-list .m { color: var(--green); font-family: var(--mono); font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .verdict-header, .method-grid, .tier-grid { grid-template-columns: minmax(0, 1fr); }
+      .signals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .signals-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero { padding: 40px 0 36px; }
+      section { padding: 44px 0; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-container site-nav-bar">
+    <a class="site-brand" href="/">
+      <span class="site-brand-dot" aria-hidden="true"></span>
+      <span>Integrity Harness</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/bot-radar" class="nav-radar is-active" aria-current="page">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/security">Security</a>
+    </nav>
+    <div class="site-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+      <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+    </div>
+  </div>
+  <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Overview</a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+    <a href="/bot-radar" class="is-active" aria-current="page">Bot Radar <span class="nav-badge nav-badge-new">NEW</span></a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow">
+        <strong>ZERO-LLM FORENSICS</strong> &middot; 5 DETERMINISTIC SIGNAL FAMILIES &middot; BLUESKY ATPROTO
+      </div>
+      <h1>Spot Bluesky Cron &amp; LLM Reply Bots Before Your Agent Burns a Single Token.</h1>
+      <p class="hero-sub">
+        Paste any public Bluesky handle or DID. <strong>Bot Radar</strong> inspects up to 30 recent authored posts across
+        cadence entropy, ATProto <code>reply.root</code> invariants, stranger drive-by fanout, stylometry, and velocity —
+        <strong>100% deterministic, zero LLM inference cost, zero login required</strong>.
+      </p>
+
+      <div class="scanner-shell">
+        <div class="scanner-topbar">
+          <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>GET /api/v1/bot-radar?handle=&lt;actor&gt;&amp;limit=30</div>
+          <div>zero-llm-deterministic-v1</div>
+        </div>
+        <div class="scanner-body">
+          <form class="scan-form" id="radar-form" novalidate>
+            <div class="input-wrap">
+              <span class="input-prefix" aria-hidden="true">@</span>
+              <input id="handle-input" class="scan-input" name="handle" type="text" autocomplete="off" spellcheck="false" placeholder="themartygriffin.bsky.social or did:plc:..." aria-label="Bluesky handle or DID" />
+            </div>
+            <button class="btn btn-green" type="submit" id="scan-btn">Scan Account</button>
+          </form>
+
+          <div class="presets-row" aria-label="Quick example handles">
+            <span>Try live examples:</span>
+            <button type="button" class="preset-pill" data-preset="@themartygriffin.bsky.social">@themartygriffin.bsky.social</button>
+            <button type="button" class="preset-pill" data-preset="@chiitan.love">@chiitan.love</button>
+            <button type="button" class="preset-pill" data-preset="@b0rk.jvns.ca">@b0rk.jvns.ca</button>
+            <button type="button" class="preset-pill" data-preset="@bsky.app">@bsky.app</button>
+          </div>
+
+          <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+          <div id="result-area" class="result-area" aria-live="polite">
+            <div class="verdict-header">
+              <div class="verdict-card">
+                <div class="actor-top">
+                  <div>
+                    <div class="actor-handle" id="res-handle">@—</div>
+                    <div class="actor-name" id="res-display-name"></div>
+                  </div>
+                  <span class="badge" id="res-verdict-badge">—</span>
+                </div>
+                <div class="actor-meta" id="res-actor-meta"></div>
+                <div class="badge-row">
+                  <span class="badge arch" id="res-archetype">archetype: —</span>
+                  <span class="badge" id="res-action">action: —</span>
+                </div>
+              </div>
+
+              <div class="gauge-card">
+                <div class="gauge-top">
+                  <div class="score-big"><span id="res-score">0.0</span><span> / 100</span></div>
+                  <div class="prob-readout">P(bot) = <strong id="res-prob">0.0%</strong></div>
+                </div>
+                <div class="gauge-track" aria-hidden="true">
+                  <div class="gauge-fill" id="res-gauge-fill"></div>
+                </div>
+                <div class="gauge-stats">
+                  <div class="gauge-stat"><span>Active Families</span><strong id="res-active-families">0 / 5</strong></div>
+                  <div class="gauge-stat"><span>Synergy Bonus</span><strong id="res-synergy">+0</strong></div>
+                  <div class="gauge-stat"><span>Human Dampening</span><strong id="res-dampening">-0</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="signals-grid" id="signals-grid"></div>
+
+            <div class="share-strip">
+              <div class="fp-box">
+                <span>Campaign Fingerprint:</span>
+                <code class="fp-code" id="res-fingerprint">000000000000</code>
+                <span id="res-scanned-at"></span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="copy-verdict-btn">Copy Shareable Verdict</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="methodology">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Methodology &amp; Calibration</div>
+        <h2>5 Orthogonal Signal Families. Zero LLM Guessing.</h2>
+        <p class="section-desc">Single heuristics false-positive humans. Bot Radar requires multi-family corroboration (or smoking-gun protocol/DM-funnel invariants) and applies human-builder dampening when posts show real engineering specificity and natural length variance.</p>
+      </div>
+      <div class="method-grid">
+        <div class="info-card">
+          <h3>How Scoring Works (0–100 + Logistic Probability)</h3>
+          <ul class="info-list">
+            <li><span class="m">S1</span><span><strong>Temporal Cadence (max 28):</strong> Quantized cron periods (60s–3600s), low burst CV, second-of-minute phase lock, missing circadian sleep gap, 24/7 UTC uniformity.</span></li>
+            <li><span class="m">S2</span><span><strong>ATProto Forensics (max 24):</strong> Malformed nested <code>reply.root</code> equal to <code>reply.parent</code>, impossible CID mismatches, missing <code>langs</code>, Python microsecond <code>+00:00</code> timestamps, repeated funnel link cards.</span></li>
+            <li><span class="m">S3</span><span><strong>Graph Topology (max 20):</strong> Pure external reply stream (excluding self-threads), stranger drive-by fanout, and zero follow-up thread depth.</span></li>
+            <li><span class="m">S4</span><span><strong>Stylometry &amp; DM-Funnel (max 24):</strong> Tight LLM character-length CV, rigid sentence-count lock, repetitive 2/3-gram openers, LLM filler slop, and high-precision DM-bounce spam.</span></li>
+            <li><span class="m">S5</span><span><strong>Account Velocity &amp; Skew (max 14):</strong> Extreme posts/day bursts, follow-farm ratio skew, bio spam cues, and self-declared bot handles/bios.</span></li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3>Zero-Token Action Routing</h3>
+          <ul class="info-list">
+            <li><span class="m">&gt;=60</span><span><strong>likely_bot</strong> &rarr; <code>ignore_zero_tokens</code> for cron reply bots, DM spammers &amp; farms (never invoke an LLM to reply), or <code>quarantine_log</code> for RSS relays.</span></li>
+            <li><span class="m">35–59</span><span><strong>suspicious</strong> &rarr; <code>quarantine_log</code> (&gt;=50 or DM funnel) or <code>flag_review</code> before spending agent context.</span></li>
+            <li><span class="m">&lt;35</span><span><strong>likely_human</strong> &rarr; <code>allow_engage</code>. Human builders with concrete technical specificity (&gt;=25%) and natural variance (CV &gt;=0.35) receive up to -10 dampening.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="limit-callout">
+        <strong>Honest Limitations:</strong> Bot Radar inspects only the latest 30 public authored posts from Bluesky's public AppView (reposts are excluded; private DMs, IP addresses, and account-creation telemetry are never accessed). Sparse accounts (fewer than 6 posts) carry low confidence. Scheduled RSS newsrooms, parody accounts, or multi-editor brand handles can score elevated on temporal or protocol signals without being malicious. Treat verdicts as deterministic triage telemetry, not legal proof.
+      </div>
+    </div>
+  </section>
+
+  <section id="protect">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Zero-CAC Governance Stack</div>
+        <h2>Stop Bots &amp; Runaway Agents From Burning Your Quota.</h2>
+        <p class="section-desc">Bot Radar is part of the <strong>Integrity Harness</strong> fail-closed toolchain. Install our MIT-licensed CLIs locally via <code>pipx</code>, run <strong>Neon Studio</strong> free on localhost, or add the Cloud Control Plane for multi-host killswitch &amp; witness receipts.</p>
+      </div>
+      <div class="code-stack">
+        <div class="code-box">
+          <code>pipx install integrity-killswitch &amp;&amp; pipx install agent-token-forensics &amp;&amp; pipx install integrity-evidence-gate</code>
+          <a class="btn btn-secondary btn-sm" href="/#quickstart">Quickstart Docs</a>
+        </div>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card">
+          <div>
+            <div class="tier-tag">Local Harness Pack · MIT</div>
+            <h3>Neon Studio</h3>
+            <div class="tier-price">$0 <span>free forever</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Official Gemini API/CLI default (zero Playwright in CI)</span></li>
+              <li><span class="m">+</span><span>5 local modules: Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, T0 Audit</span></li>
+              <li><span class="m">+</span><span>Atomic CAS + .bak rollback, 15m TTL GO-gates &amp; stdio MCP</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary" href="/neon-studio" style="width: 100%;">Explore Neon Studio (Free MIT) &rarr;</a>
+        </div>
+        <div class="tier-card">
+          <div>
+            <div class="tier-tag">Solo Cloud Control Plane</div>
+            <h3>Integrity Pro</h3>
+            <div class="tier-price">$19 <span>/ month</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Up to 3 connected hosts &amp; 5 scoped agent sub-keys</span></li>
+              <li><span class="m">+</span><span>Off-host HMAC-SHA256 / Ed25519 Cloud Witness</span></li>
+              <li><span class="m">+</span><span>1-click Big Red PANIC killswitch &amp; JIT GO-Tokens</span></li>
+              <li><span class="m">+</span><span>Telegram &amp; Slack security alerts + audit export</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Pro ($19/mo) &rarr;</a>
+        </div>
+        <div class="tier-card featured">
+          <div>
+            <div class="tier-tag">Featured · Early Access 50% Lock-In</div>
+            <h3>Integrity Team</h3>
+            <div class="tier-price">$49 <span>/ mo flat</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Up to 15 hosts &amp; 30 scoped sub-keys — zero per-seat tax</span></li>
+              <li><span class="m">+</span><span>Central Fleet Dashboard across Neon, Claude, Codex &amp; Cursor</span></li>
+              <li><span class="m">+</span><span>Tamper-evident Cloud Witness pin-chain + JSON/CSV export</span></li>
+              <li><span class="m">+</span><span>14-day money-back guarantee &middot; instant Creem.io invoice</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-green" href="https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Team ($49/mo) &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-container">
+    <div class="site-footer-grid">
+      <div class="site-footer-brand">
+        <a class="site-brand" href="/">
+          <span class="site-brand-dot" aria-hidden="true"></span>
+          <span>Integrity Harness</span>
+        </a>
+        <p class="site-footer-desc">
+          Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+        </p>
+        <p class="site-footer-support">
+          Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+        </p>
+      </div>
+      <div class="site-footer-col">
+        <h4>Product</h4>
+        <a href="/">Overview</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/activate">Activate License</a>
+        <a href="/dashboard">Cloud Dashboard</a>
+        <a href="/dashboard?demo=1">Live Demo</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/neon-studio">Neon Studio v0.3</a>
+        <a href="/bot-radar">Bot Radar</a>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+      <div class="site-footer-col">
+        <h4>Trust &amp; Legal</h4>
+        <a href="/security">Security &amp; DPA</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+        <a href="/api/v1/health">API Health</a>
+        <a href="https://www.creem.io/my-orders" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+      <span>Zero source code upload &middot; MIT Local Data Plane</span>
+    </div>
+  </div>
+</footer>
+<script>
+(() => {
+  "use strict";
+
+  const form = document.getElementById("radar-form");
+  const input = document.getElementById("handle-input");
+  const scanBtn = document.getElementById("scan-btn");
+  const statusBanner = document.getElementById("status-banner");
+  const resultArea = document.getElementById("result-area");
+  const resHandle = document.getElementById("res-handle");
+  const resDisplayName = document.getElementById("res-display-name");
+  const resVerdictBadge = document.getElementById("res-verdict-badge");
+  const resActorMeta = document.getElementById("res-actor-meta");
+  const resArchetype = document.getElementById("res-archetype");
+  const resAction = document.getElementById("res-action");
+  const resScore = document.getElementById("res-score");
+  const resProb = document.getElementById("res-prob");
+  const resGaugeFill = document.getElementById("res-gauge-fill");
+  const resActiveFamilies = document.getElementById("res-active-families");
+  const resSynergy = document.getElementById("res-synergy");
+  const resDampening = document.getElementById("res-dampening");
+  const signalsGrid = document.getElementById("signals-grid");
+  const resFingerprint = document.getElementById("res-fingerprint");
+  const resScannedAt = document.getElementById("res-scanned-at");
+  const copyVerdictBtn = document.getElementById("copy-verdict-btn");
+  const copyFeedback = document.getElementById("copy-feedback");
+
+  let lastResult = null;
+  let activeController = null;
+
+  const SIGNAL_META = [
+    {
+      key: "S1_temporal",
+      code: "S1",
+      name: "Temporal Cadence",
+      summarize: (m) => {
+        if (!m || m.insufficient_data) return ["n=" + (m?.post_count ?? 0) + " (sparse)"];
+        const lines = [];
+        if (m.dominant_cron_period_sec) {
+          lines.push("cron: " + m.dominant_cron_period_sec + "s (" + Math.round((m.exact_period_ratio || 0) * 100) + "%)");
+        }
+        if (m.burst_cv !== null && m.burst_cv !== undefined) lines.push("burst CV: " + m.burst_cv);
+        if (m.max_sleep_gap_hours !== undefined) lines.push("max gap: " + m.max_sleep_gap_hours + "h");
+        lines.push("sec H: " + (m.second_of_minute_entropy ?? "—"));
+        return lines;
+      },
+    },
+    {
+      key: "S2_protocol",
+      code: "S2",
+      name: "ATProto Forensics",
+      summarize: (m) => {
+        if (!m) return [];
+        const mal = (m.malformed_root_eq_parent || 0) + (m.malformed_root_mismatch || 0);
+        return [
+          "bad root: " + mal + "/" + (m.nested_replies_checked || 0),
+          "microsec ts: " + Math.round((m.script_microsec_ts_ratio || 0) * 100) + "%",
+          "no langs: " + Math.round((m.missing_langs_ratio || 0) * 100) + "%",
+          "ext cards: " + Math.round((m.external_card_ratio || 0) * 100) + "%",
+        ];
+      },
+    },
+    {
+      key: "S3_graph",
+      code: "S3",
+      name: "Graph Topology",
+      summarize: (m) => {
+        if (!m || m.insufficient_data) return ["n=" + (m?.post_count ?? 0) + " (sparse)"];
+        return [
+          "ext replies: " + Math.round((m.external_reply_ratio || 0) * 100) + "%",
+          "fanout: " + Math.round((m.unique_target_fanout || 0) * 100) + "%",
+          "drive-by: " + Math.round((m.drive_by_ratio || 0) * 100) + "%",
+          "self-thread: " + Math.round((m.self_thread_ratio || 0) * 100) + "%",
+        ];
+      },
+    },
+    {
+      key: "S4_stylometry",
+      code: "S4",
+      name: "Stylometry & Spam",
+      summarize: (m) => {
+        if (!m) return [];
+        return [
+          "len CV: " + (m.char_len_cv ?? "—") + " (mean " + (m.char_len_mean ?? 0) + ")",
+          "sent lock: " + Math.round((m.sentence_count_lock_ratio || 0) * 100) + "%",
+          "DM hits: " + (m.dm_funnel_hits || 0) + " · slop: " + (m.llm_slop_hits || 0),
+          "specificity: " + Math.round((m.specificity_rate || 0) * 100) + "%",
+        ];
+      },
+    },
+    {
+      key: "S5_velocity",
+      code: "S5",
+      name: "Velocity & Skew",
+      summarize: (m) => {
+        if (!m) return [];
+        return [
+          "posts/day: " + (m.posts_per_day ?? "—"),
+          "recent/day: " + (m.recent_posts_per_day ?? "—"),
+          "follow skew: " + (m.follows_to_followers_ratio ?? "—"),
+          "age: " + (m.account_age_days !== null && m.account_age_days !== undefined ? m.account_age_days + "d" : "—"),
+        ];
+      },
+    },
+  ];
+
+  function cleanHandle(raw) {
+    return String(raw || "").trim().replace(/^@+/, "");
+  }
+
+  function setStatus(kind, text) {
+    if (!kind) {
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+      return;
+    }
+    statusBanner.className = "status-banner " + kind;
+    statusBanner.textContent = text;
+  }
+
+  function formatNum(val) {
+    if (val === null || val === undefined) return "—";
+    return Number(val).toLocaleString("en-US");
+  }
+
+  function verdictClass(verdict) {
+    if (verdict === "likely_bot") return "bot";
+    if (verdict === "suspicious") return "suspicious";
+    return "human";
+  }
+
+  function verdictLabel(verdict) {
+    if (verdict === "likely_bot") return "LIKELY BOT";
+    if (verdict === "suspicious") return "SUSPICIOUS";
+    return "LIKELY HUMAN";
+  }
+
+  function actionClass(action) {
+    if (action === "ignore_zero_tokens") return "action-ignore";
+    if (action === "quarantine_log") return "action-quarantine";
+    if (action === "flag_review") return "action-review";
+    return "action-allow";
+  }
+
+  function renderResult(data) {
+    lastResult = data;
+    const actor = data.actor || {};
+    const vClass = verdictClass(data.verdict);
+
+    resHandle.textContent = "@" + (actor.handle || actor.actor_id || "unknown");
+    resDisplayName.textContent = actor.display_name ? actor.display_name : "";
+
+    resVerdictBadge.className = "badge " + vClass;
+    resVerdictBadge.textContent = verdictLabel(data.verdict);
+
+    resActorMeta.textContent = "";
+    const metaPairs = [
+      ["Followers", formatNum(actor.followers_count)],
+      ["Follows", formatNum(actor.follows_count)],
+      ["Total Posts", formatNum(actor.posts_count)],
+      ["Analyzed Sample", "n=" + (data.sample_size ?? 0)],
+    ];
+    for (const [k, v] of metaPairs) {
+      const span = document.createElement("span");
+      span.appendChild(document.createTextNode(k + ": "));
+      const strong = document.createElement("strong");
+      strong.textContent = v;
+      span.appendChild(strong);
+      resActorMeta.appendChild(span);
+    }
+
+    resArchetype.textContent = "archetype: " + (data.archetype || "unknown");
+    resAction.className = "badge " + actionClass(data.recommended_action);
+    resAction.textContent = "action: " + (data.recommended_action || "allow_engage");
+
+    const score = Number(data.bot_score || 0);
+    const probPct = (Number(data.bot_probability || 0) * 100).toFixed(1) + "%";
+    resScore.textContent = score.toFixed(1);
+    resProb.textContent = probPct;
+    resGaugeFill.className = "gauge-fill " + (vClass === "human" ? "" : vClass);
+    resGaugeFill.style.width = Math.max(2, Math.min(100, score)) + "%";
+
+    resActiveFamilies.textContent = (data.active_signal_families ?? 0) + " / 5";
+    resSynergy.textContent = "+" + Number(data.synergy_bonus || 0).toFixed(0);
+    resDampening.textContent = "-" + Number(data.human_dampening || 0).toFixed(1);
+
+    signalsGrid.textContent = "";
+    const signals = data.signals || {};
+    for (const meta of SIGNAL_META) {
+      const sig = signals[meta.key] || { score: 0, max_score: 1, metrics: {}, fired_rules: [] };
+      const ratio = sig.max_score > 0 ? Math.min(1, sig.score / sig.max_score) : 0;
+      const heat = ratio >= 0.65 ? "hot" : ratio >= 0.25 ? "warm" : "";
+
+      const card = document.createElement("div");
+      card.className = "sig-card" + (heat ? " " + heat : "");
+
+      const head = document.createElement("div");
+      head.className = "sig-head";
+      const codeEl = document.createElement("span");
+      codeEl.className = "sig-code";
+      codeEl.textContent = meta.code;
+      const scoreEl = document.createElement("span");
+      scoreEl.className = "sig-score";
+      scoreEl.textContent = Number(sig.score || 0).toFixed(1) + " / " + Number(sig.max_score || 0).toFixed(0);
+      head.appendChild(codeEl);
+      head.appendChild(scoreEl);
+      card.appendChild(head);
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "sig-name";
+      nameEl.textContent = meta.name;
+      card.appendChild(nameEl);
+
+      const track = document.createElement("div");
+      track.className = "sig-track";
+      const fill = document.createElement("div");
+      fill.className = "sig-fill" + (heat ? " " + heat : "");
+      fill.style.width = Math.round(ratio * 100) + "%";
+      track.appendChild(fill);
+      card.appendChild(track);
+
+      const metricsEl = document.createElement("div");
+      metricsEl.className = "sig-metrics";
+      for (const line of meta.summarize(sig.metrics)) {
+        const div = document.createElement("div");
+        div.textContent = line;
+        metricsEl.appendChild(div);
+      }
+      card.appendChild(metricsEl);
+
+      const rulesEl = document.createElement("div");
+      rulesEl.className = "sig-rules";
+      const rules = Array.isArray(sig.fired_rules) ? sig.fired_rules : [];
+      if (rules.length === 0) {
+        const chip = document.createElement("span");
+        chip.className = "rule-chip none";
+        chip.textContent = "no rules fired";
+        rulesEl.appendChild(chip);
+      } else {
+        for (const r of rules) {
+          const chip = document.createElement("span");
+          chip.className = "rule-chip";
+          chip.textContent = r;
+          rulesEl.appendChild(chip);
+        }
+      }
+      card.appendChild(rulesEl);
+      signalsGrid.appendChild(card);
+    }
+
+    resFingerprint.textContent = data.campaign_fingerprint || "—";
+    resScannedAt.textContent = data.scanned_at ? "scanned " + data.scanned_at : "";
+    copyFeedback.textContent = "";
+    resultArea.classList.add("visible");
+  }
+
+  async function runScan(rawHandle, updateUrl) {
+    const handle = cleanHandle(rawHandle);
+    if (!handle) {
+      setStatus("error", "Enter a Bluesky handle (e.g. b0rk.jvns.ca) or DID (did:plc:...).");
+      return;
+    }
+
+    input.value = handle;
+    if (updateUrl && window.history && typeof window.history.replaceState === "function") {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("handle", handle);
+      window.history.replaceState({}, "", nextUrl.toString());
+    }
+
+    if (activeController) activeController.abort();
+    activeController = new AbortController();
+
+    scanBtn.disabled = true;
+    setStatus("loading", "Scanning @" + handle + " via /api/v1/bot-radar (zero LLM tokens)...");
+
+    try {
+      const resp = await fetch(
+        "/api/v1/bot-radar?handle=" + encodeURIComponent(handle) + "&limit=30",
+        {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          signal: activeController.signal,
+        }
+      );
+      const payload = await resp.json().catch(() => null);
+      if (!resp.ok || !payload || payload.ok !== true) {
+        const msg = (payload && payload.error) ? payload.error : ("Scan failed (HTTP " + resp.status + ")");
+        setStatus("error", msg);
+        resultArea.classList.remove("visible");
+        return;
+      }
+      setStatus("", "");
+      renderResult(payload);
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      setStatus("error", "Network error while contacting /api/v1/bot-radar. Please retry.");
+      resultArea.classList.remove("visible");
+    } finally {
+      scanBtn.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runScan(input.value, true);
+  });
+
+  document.querySelectorAll(".preset-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.getAttribute("data-preset") || "";
+      runScan(preset, true);
+    });
+  });
+
+  copyVerdictBtn.addEventListener("click", async () => {
+    if (!lastResult) return;
+    const h = lastResult.actor?.handle || "";
+    const probPct = (Number(lastResult.bot_probability || 0) * 100).toFixed(1) + "%";
+    const shareUrl = "https://integrityharness.dev/bot-radar?handle=" + encodeURIComponent(h);
+    const rules = (lastResult.fired_rules || []).slice(0, 3).join(", ") || "none";
+    const summary =
+      "Bot Radar (Zero-LLM): @" + h +
+      " -> " + verdictLabel(lastResult.verdict) +
+      " (" + Number(lastResult.bot_score || 0).toFixed(1) + "/100, P=" + probPct + ")" +
+      " | archetype=" + lastResult.archetype +
+      " | action=" + lastResult.recommended_action +
+      " | fp=" + lastResult.campaign_fingerprint +
+      " | rules=[" + rules + "] " + shareUrl;
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(summary);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = summary;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "absolute";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      copyFeedback.textContent = "Copied!";
+    } catch {
+      copyFeedback.textContent = "Copy failed";
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initialHandle = params.get("handle") || params.get("actor");
+  if (initialHandle && cleanHandle(initialHandle)) {
+    runScan(initialHandle, false);
+  }
+})();
+</script>
+<script src="/site-shell.js" defer></script>
+</body>
+</html>
