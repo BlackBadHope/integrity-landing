@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="22" viewBox="0 0 160 22" role="img" aria-label="deps: 0 runtime deps">
+  <title>deps: 0 runtime deps</title>
+  <desc>Badge displaying deps 0 runtime deps</desc>
+  <clipPath id="r"><rect width="160" height="22" rx="5" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="45" height="22" fill="#1E293B"/>
+    <rect x="45" width="115" height="22" fill="#0D9488"/>
+  </g>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">
+    <text x="22.5" y="14.8">deps</text>
+    <text x="102.5" y="14.8">0 runtime deps</text>
+  </g>
+</svg>

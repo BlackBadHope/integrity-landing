@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">integrity-landing — Integrity Harness Cloud Control Plane</title>
+  <desc id="desc">Hero banner for BlackBadHope/integrity-landing, the Cloudflare Pages UI and Edge Control Plane API powering integrityharness.dev.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D13" />
+      <stop offset="55%" stop-color="#0D1726" />
+      <stop offset="100%" stop-color="#0A201B" />
+    </linearGradient>
+    <radialGradient id="crestGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2DD4A8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#1E293B" opacity="0.65" />
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="1278" height="338" rx="18" fill="url(#hero)" stroke="#263042" stroke-width="1.2" />
+  <rect x="2" y="2" width="1276" height="336" rx="17" fill="url(#dots)" />
+
+
+  <g id="integrity-crest">
+    <circle cx="146" cy="170" r="112" fill="url(#crestGlow)" opacity="0.24" />
+    <circle cx="146" cy="170" r="80" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="3 5" opacity="0.85" />
+    <circle cx="146" cy="170" r="52" fill="#131822" stroke="#323E52" stroke-width="1.2" />
+
+    <!-- 4 Signature Quarter-Arcs -->
+    <path d="M 157 103 A 68 68 0 0 1 213 159" fill="none" stroke="#58A6FF" stroke-width="11.5" stroke-linecap="round" />
+    <path d="M 213 181 A 68 68 0 0 1 157 237" fill="none" stroke="#F0B429" stroke-width="11.5" stroke-linecap="round" />
+    <path d="M 135 237 A 68 68 0 0 1 79 181" fill="none" stroke="#A78BFA" stroke-width="11.5" stroke-linecap="round" />
+    <path d="M 79 159 A 68 68 0 0 1 135 103" fill="none" stroke="#2DD4A8" stroke-width="13" stroke-linecap="round" />
+
+    <!-- Centerpiece: Global Edge Control-Plane Hub + 4 Edge Nodes -->
+    <line x1="146" y1="170" x2="146" y2="142" stroke="#2DD4A8" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="146" y1="170" x2="174" y2="170" stroke="#58A6FF" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="146" y1="170" x2="146" y2="198" stroke="#2DD4A8" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="146" y1="170" x2="118" y2="170" stroke="#58A6FF" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="146" cy="170" r="28" fill="none" stroke="#323E52" stroke-width="1.2" stroke-dasharray="2 3" />
+
+    <!-- 4 Edge Nodes -->
+    <circle cx="146" cy="142" r="5.5" fill="#10141C" stroke="#2DD4A8" stroke-width="2.4" />
+    <circle cx="174" cy="170" r="5.5" fill="#10141C" stroke="#58A6FF" stroke-width="2.4" />
+    <circle cx="146" cy="198" r="5.5" fill="#10141C" stroke="#F0B429" stroke-width="2.4" />
+    <circle cx="118" cy="170" r="5.5" fill="#10141C" stroke="#A78BFA" stroke-width="2.4" />
+
+    <!-- Central Control-Plane Core Diamond -->
+    <polygon points="146,158 158,170 146,182 134,170" fill="#2DD4A8" stroke="#10141C" stroke-width="2" />
+    <circle cx="146" cy="170" r="3.2" fill="#10141C" />
+  </g>
+
+  <!-- Eyebrow Pill -->
+  <g transform="translate(290, 56)">
+    <rect width="340" height="28" rx="14" fill="#0F2924" stroke="#2DD4A8" stroke-width="1.1" />
+    <text x="16" y="18.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#5EEAD4">INTEGRITY HARNESS · CLOUD CONTROL PLANE</text>
+  </g>
+
+  <!-- Repo Title + Version Tag -->
+  <text x="290" y="142" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.8" fill="#F8FAFC">integrity-landing</text>
+  <g transform="translate(690, 108)">
+    <rect width="84" height="30" rx="8" fill="#111A28" stroke="#2DD4A8" stroke-width="1.3" />
+    <text x="42" y="20" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#2DD4A8">v1.3.0</text>
+  </g>
+
+  <!-- Tagline -->
+  <text x="290" y="186" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#8B97A8">Global Cloudflare Pages UI, Edge Control Plane API, and Platform 2.0 Strangler Proxy</text>
+  <text x="290" y="214" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#8B97A8">powering <tspan font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" fill="#2DD4A8">integrityharness.dev</tspan> — metadata-only witness, fleet PANIC &amp; Creem licensing.</text>
+
+  <!-- Telemetry Stat Pills -->
+  <g transform="translate(290,258)"><rect width="241" height="32" rx="16" fill="#111A28" stroke="#263448" stroke-width="1.1" /><circle cx="15" cy="16" r="4.2" fill="#2DD4A8" /><text x="27" y="20.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">Cloudflare Pages + Functions</text></g>
+  <g transform="translate(543,258)"><rect width="263" height="32" rx="16" fill="#111A28" stroke="#263448" stroke-width="1.1" /><circle cx="15" cy="16" r="4.2" fill="#58A6FF" /><text x="27" y="20.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">38 tests passing (30 JS + 8 Py)</text></g>
+  <g transform="translate(818,258)"><rect width="233" height="32" rx="16" fill="#111A28" stroke="#263448" stroke-width="1.1" /><circle cx="15" cy="16" r="4.2" fill="#F0B429" /><text x="27" y="20.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">0 runtime deps · Web Crypto</text></g>
+  <g transform="translate(1063,258)"><rect width="182" height="32" rx="16" fill="#111A28" stroke="#263448" stroke-width="1.1" /><circle cx="15" cy="16" r="4.2" fill="#A78BFA" /><text x="27" y="20.5" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">Strict self-only CSP</text></g>
+</svg>

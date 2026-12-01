@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">integrity-landing Architecture — Cloudflare Pages UI, Functions API and KV Bindings</title>
+  <desc id="desc">Architecture diagram showing clients and static pages flowing through edge middleware and strict CSP into Cloudflare Pages Functions v1 and Strangler v2 proxy backed by KV namespaces and Platform 2.0 Durable Object SQLite.</desc>
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D13" />
+      <stop offset="55%" stop-color="#0D1726" />
+      <stop offset="100%" stop-color="#0A201B" />
+    </linearGradient>
+    <pattern id="archDots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#1E293B" opacity="0.65" />
+    </pattern>
+    <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2DD4A8" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#58A6FF" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0B429" />
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1278" height="438" rx="18" fill="url(#archBg)" stroke="#263042" stroke-width="1.2" />
+  <rect x="2" y="2" width="1276" height="436" rx="17" fill="url(#archDots)" />
+
+  <!-- Header -->
+  <text x="36" y="42" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.4" fill="#2DD4A8">EDGE CONTROL PLANE ARCHITECTURE · v1.3.0</text>
+  <text x="1244" y="42" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#5C6778">Metadata &amp; SHA-256 digests only (16 KB cap · 0 source uploads)</text>
+  <line x1="36" y1="56" x2="1244" y2="56" stroke="#222A38" stroke-width="1" />
+
+  <!-- Column 1: Clients & Static Pages -->
+  <g transform="translate(36, 78)">
+    <rect width="262" height="156" rx="12" fill="#10141C" stroke="#323E52" stroke-width="1.2" />
+    <text x="18" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#2DD4A8">STATIC PAGES UI</text>
+    <text x="18" y="54" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">index.html</text>
+    <text x="18" y="75" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">neon-studio.html</text>
+    <text x="18" y="96" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">activate.html · dashboard.html</text>
+    <text x="18" y="117" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">privacy · security · terms</text>
+    <text x="18" y="140" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5C6778">Strict self-only CSP · 0 external CDNs</text>
+  </g>
+
+  <g transform="translate(36, 252)">
+    <rect width="262" height="152" rx="12" fill="#10141C" stroke="#323E52" stroke-width="1.2" />
+    <text x="18" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#58A6FF">CLIENTS &amp; WEBHOOKS</text>
+    <text x="18" y="54" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">integrity_cloud_cli.py</text>
+    <text x="18" y="74" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Python 3.10+ stdlib · 0 deps</text>
+    <text x="18" y="100" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">Creem Payment Webhooks</text>
+    <text x="18" y="120" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">HMAC-SHA256 verified · idempotent</text>
+    <text x="18" y="140" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5C6778">IHA- agent keys · IHO owner token</text>
+  </g>
+
+  <!-- Column 2: Edge Middleware -->
+  <g transform="translate(338, 124)">
+    <rect width="206" height="224" rx="12" fill="#131822" stroke="#2DD4A8" stroke-width="1.4" />
+    <text x="18" y="30" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#2DD4A8">EDGE GATEWAY</text>
+    <line x1="18" y1="42" x2="188" y2="42" stroke="#222A38" stroke-width="1" />
+    <text x="18" y="66" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">_middleware.js</text>
+    <text x="18" y="86" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">301 canonical host</text>
+    <text x="18" y="103" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">/api/* passthrough</text>
+    <text x="18" y="132" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#E6EDF5">_headers</text>
+    <text x="18" y="152" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">HSTS + nosniff + DENY</text>
+    <text x="18" y="169" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8B97A8">Self-only CSP</text>
+    <text x="18" y="198" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#F0B429">Web Crypto HMAC-SHA256</text>
+  </g>
+
+  <!-- Column 3: Pages Functions API -->
+  <g transform="translate(584, 78)">
+    <rect width="368" height="326" rx="12" fill="#10141C" stroke="#58A6FF" stroke-width="1.4" />
+    <text x="20" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#58A6FF">CLOUDFLARE PAGES FUNCTIONS API</text>
+    <line x1="20" y1="40" x2="348" y2="40" stroke="#222A38" stroke-width="1" />
+
+    <text x="20" y="64" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">GET  /api/v1/health</text>
+    <text x="20" y="86" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">POST /api/waitlist</text>
+    <text x="20" y="108" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">POST /api/creem-webhook</text>
+    <text x="20" y="130" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">POST /api/v1/license/claim</text>
+    <text x="20" y="152" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#2DD4A8">GET|POST /api/v1/witness/notarize</text>
+    <text x="20" y="174" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#EF4444">GET|POST /api/v1/killswitch/state</text>
+    <text x="20" y="196" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">GET  /api/v1/dashboard/overview</text>
+    <text x="20" y="218" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">POST|DEL /api/v1/hosts/heartbeat</text>
+    <text x="20" y="240" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">GET|POST|DEL /api/v1/keys/manage</text>
+    <text x="20" y="262" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">GET|POST /api/v1/alerts/config</text>
+
+    <line x1="20" y1="278" x2="348" y2="278" stroke="#222A38" stroke-width="1" stroke-dasharray="3 3" />
+    <text x="20" y="298" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F0B429">STRANGLER v2 PROXY:</text>
+    <text x="20" y="316" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">/api/v2/* &amp; /.well-known/jwks.json</text>
+  </g>
+
+  <!-- Column 4: KV Bindings + V2 Control Plane -->
+  <g transform="translate(992, 78)">
+    <rect width="252" height="206" rx="12" fill="#131822" stroke="#323E52" stroke-width="1.2" />
+    <text x="18" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#2DD4A8">CLOUDFLARE KV BINDINGS</text>
+    <line x1="18" y1="40" x2="234" y2="40" stroke="#222A38" stroke-width="1" />
+    <text x="18" y="66" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">WAITLIST_KV</text>
+    <text x="18" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5C6778">Leads + honeypot trap</text>
+    <text x="18" y="108" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">LICENSES_KV</text>
+    <text x="18" y="126" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5C6778">Hashed keys, plans, IHA/IHO</text>
+    <text x="18" y="150" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#E6EDF5">WITNESS_KV</text>
+    <text x="18" y="168" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5C6778">SHA-256 hash-chained receipts</text>
+    <text x="18" y="192" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#EF4444">KILLSWITCH_KV</text>
+  </g>
+
+  <g transform="translate(992, 302)">
+    <rect width="252" height="102" rx="12" fill="#131822" stroke="#F0B429" stroke-width="1.3" />
+    <text x="18" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#F0B429">V2_CONTROL_PLANE</text>
+    <text x="18" y="52" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#E6EDF5">Platform 2.0 Service Binding</text>
+    <text x="18" y="72" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">Cloudflare DO SQLite</text>
+    <text x="18" y="90" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B97A8">Ed25519 JWKS Witness</text>
+  </g>
+
+  <!-- Connecting Arrows -->
+  <line x1="298" y1="156" x2="334" y2="196" stroke="#2DD4A8" stroke-width="2" marker-end="url(#arrowMint)" />
+  <line x1="298" y1="328" x2="334" y2="278" stroke="#58A6FF" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="544" y1="236" x2="580" y2="236" stroke="#58A6FF" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="952" y1="176" x2="988" y2="176" stroke="#2DD4A8" stroke-width="2" marker-end="url(#arrowMint)" />
+  <line x1="952" y1="348" x2="988" y2="348" stroke="#F0B429" stroke-width="2" marker-end="url(#arrowAmber)" />
+</svg>
