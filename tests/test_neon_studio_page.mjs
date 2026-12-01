@@ -61,6 +61,13 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
     html.includes("curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh"),
     "must include macOS/Linux 1-click install.sh command"
   );
+  assert.ok(html.includes("ZERO POPUPS"), "must highlight zero-popup Ghost Chrome in hero");
+  assert.ok(html.includes("GFM Tables"), "must highlight GFM Tables support");
+  assert.ok(html.includes("releases/tag/v0.2.0"), "must link v0.2.0 GitHub release notes");
+  assert.ok(html.includes("15m TTL") && html.includes("path_prefix"), "must document 15m TTL and path_prefix GO-gates");
+  assert.ok(html.includes("85% auto-brake") && html.includes(">=85%"), "must document TokenHealth 85% auto-brake");
+  assert.ok(html.includes("Experimental Web UI Bridge Note"), "must include Experimental Web UI Bridge transparency note");
+  assert.ok(html.includes("~/NeonStudioWorkspace"), "must document ~/NeonStudioWorkspace default launcher directory");
 });
 
 test("index.html links to /neon-studio in nav and Local Data Plane", () => {
