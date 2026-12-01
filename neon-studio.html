@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Studio — Local Repo Runner for Gemini 4 Neon &amp; Carbon (Free MIT) | Integrity Harness</title>
+  <meta name="description" content="Stop using Google Drive sync to code with Gemini 4 Neon. Neon Studio connects your Web Gemini Ultra/Pro browser quota to any local repo (127.0.0.1:18955) with atomic CAS patches, GO-gates, secret scrubbing, and 3-stage Neon+Carbon cross-review. 100% Free &amp; MIT Open Source." />
+  <link rel="canonical" href="https://integrityharness.dev/neon-studio" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://integrityharness.dev/neon-studio" />
+  <meta property="og:title" content="Stop Using Google Drive Sync to Code with Gemini 4 Neon." />
+  <meta property="og:description" content="Connect your Web Gemini Ultra/Pro browser quota directly to any local repo (127.0.0.1:18955) with atomic CAS patches, GO-gates, secret scrubbing &amp; 3-stage Neon+Carbon cross-review. 100% Free MIT." />
+  <meta property="og:image" content="https://integrityharness.dev/og-neon-studio.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stop Using Google Drive Sync to Code with Gemini 4 Neon." />
+  <meta name="twitter:description" content="Neon Studio bridges your Web Gemini Ultra/Pro browser quota to local repos on 127.0.0.1:18955 — atomic CAS + .bak rollback, GO-gates, secret scrubber &amp; 3-stage Neon+Carbon review. Free MIT." />
+  <meta name="twitter:image" content="https://integrityharness.dev/og-neon-studio.png" />
+  <style>
+    :root {
+      --bg: #090b0f; --bg-elev: #10141c; --bg-card: #131822; --bg-code: #0b0e14;
+      --border: #222a38; --border-strong: #323e52;
+      --text: #e6edf5; --text-muted: #8b97a8; --text-dim: #5c6778;
+      --green: #10b981; --green-bg: rgba(16, 185, 129, 0.1); --green-border: rgba(16, 185, 129, 0.3);
+      --red: #ef4444; --red-bg: rgba(239, 68, 68, 0.1); --red-border: rgba(239, 68, 68, 0.3);
+      --amber: #f59e0b; --amber-bg: rgba(245, 158, 11, 0.1); --amber-border: rgba(245, 158, 11, 0.35);
+      --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1); --accent: #60a5fa;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --radius: 8px; --maxw: 1080px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    header { position: sticky; top: 0; z-index: 40; background: rgba(9, 11, 15, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--green); box-shadow: 0 0 12px rgba(16, 185, 129, 0.6); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--green); font-weight: 600; }
+    .nav-cta { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; font-family: var(--sans); white-space: nowrap; }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover { background: #ffffff; }
+    .btn-secondary { background: var(--bg-elev); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: #181e2a; border-color: #46556e; }
+    .btn-green { background: var(--green); color: #04130d; }
+    .btn-green:hover { background: #14cf91; }
+    .btn-amber { background: var(--amber-bg); color: #fde68a; border-color: var(--amber-border); }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.2); }
+    .btn-danger { background: var(--red-bg); color: #fca5a5; border-color: var(--red-border); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .hero { padding: 64px 0 54px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.08), transparent 45%); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--green-border); border-radius: 4px; background: var(--green-bg); font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 18px; }
+    .eyebrow strong { color: var(--green); font-weight: 700; }
+    h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 18px; max-width: 820px; }
+    .hero-sub { color: var(--text-muted); font-size: 16.5px; line-height: 1.65; margin-bottom: 22px; max-width: 740px; }
+    .hero-sub strong { color: var(--text); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .security-callout { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px; }
+    .security-callout .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); flex-shrink: 0; }
+    .compat-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+    .pill { padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-code); color: var(--text-muted); }
+
+    section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .section-head { margin-bottom: 30px; max-width: 720px; }
+    .section-tag { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; }
+    h2 { font-size: clamp(22px, 3vw, 31px); letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
+    .section-desc { color: var(--text-muted); font-size: 15px; }
+
+    .sandbox-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px; background: var(--blue-bg); border: 1px solid rgba(96, 165, 250, 0.35); color: var(--accent); font-family: var(--mono); font-size: 11.5px; margin-bottom: 14px; }
+    .sandbox-shell { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55); }
+    .sandbox-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
+    .term-dots { display: flex; gap: 6px; align-items: center; }
+    .term-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .sandbox-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); background: #0d1118; }
+    .sb-tab { padding: 12px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); background: transparent; border: none; border-right: 1px solid var(--border); cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s; display: flex; flex-direction: column; gap: 3px; }
+    .sb-tab:last-child { border-right: none; }
+    .sb-tab:hover { background: #141a24; color: var(--text); }
+    .sb-tab.active { background: var(--bg-code); color: var(--text); box-shadow: inset 0 -2px 0 var(--green); }
+    .sb-tab .sb-num { font-size: 10.5px; color: var(--green); font-weight: 700; }
+    .sb-tab .sb-lbl { font-weight: 600; }
+    .sandbox-body { padding: 20px; min-height: 390px; }
+    .sb-panel { display: none; }
+    .sb-panel.active { display: block; }
+    .sb-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sb-desc { font-size: 13.5px; color: var(--text-muted); }
+    .log-box { background: #07090d; border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; font-family: var(--mono); font-size: 12.2px; line-height: 1.65; min-height: 215px; max-height: 310px; overflow-y: auto; white-space: pre-wrap; }
+    .t-dim { color: var(--text-dim); } .t-cmd { color: var(--accent); } .t-ok { color: var(--green); } .t-err { color: var(--red); font-weight: 600; } .t-warn { color: var(--amber); } .t-key { color: #cbd5e1; }
+    .verdict-bar { margin-top: 14px; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--green-border); background: var(--green-bg); font-family: var(--mono); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .cas-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .diff-card, .ledger-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .diff-head, .ledger-head { padding: 10px 14px; background: var(--bg-elev); border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 11.8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .diff-meta { padding: 10px 14px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); background: #0d1118; display: grid; gap: 4px; }
+    .diff-code { padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+    .d-del { display: block; background: rgba(239, 68, 68, 0.14); color: #fca5a5; padding: 0 6px; }
+    .d-add { display: block; background: rgba(16, 185, 129, 0.14); color: #6ee7b7; padding: 0 6px; }
+    .d-ctx { display: block; color: var(--text-muted); padding: 0 6px; }
+    .go-gate-actions { padding: 12px 14px; border-top: 1px solid var(--border); background: var(--bg-elev); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ledger-list { padding: 12px; display: grid; gap: 8px; max-height: 295px; overflow-y: auto; font-family: var(--mono); font-size: 11.5px; }
+    .ledger-entry { padding: 9px 10px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-code); line-height: 1.5; }
+    .ledger-entry.ok { border-color: var(--green-border); } .ledger-entry.deny { border-color: var(--red-border); } .ledger-entry.warn { border-color: var(--amber-border); }
+
+    .scrub-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .scrub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tabs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .worker-tab { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; }
+    .wt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .wt-status { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .wt-status.blue { background: var(--blue-bg); color: var(--accent); border-color: rgba(96, 165, 250, 0.35); }
+    .quota-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+    .q-row-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-bottom: 6px; }
+    .q-track { height: 10px; border-radius: 999px; background: #1b2230; overflow: hidden; border: 1px solid var(--border); }
+    .q-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); transition: width 0.3s ease; }
+    .q-fill.warn { background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.8px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--bg-elev); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .cmp-bad { color: #fca5a5; } .cmp-good { color: #6ee7b7; }
+
+    .os-tabs { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; margin-bottom: 14px; background: var(--bg-elev); }
+    .os-tab { padding: 7px 14px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); background: transparent; border: none; border-right: 1px solid var(--border); cursor: pointer; }
+    .os-tab:last-child { border-right: none; }
+    .os-tab.active { background: var(--green-bg); color: var(--green); font-weight: 700; }
+    .code-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: 6px; padding: 13px 14px; margin-bottom: 14px; overflow-x: auto; }
+    .code-box code { font-size: 12.8px; color: #e2e8f0; white-space: pre; }
+
+    .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
+    .tier-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .tier-card.featured { border-color: var(--green-border); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.15); }
+    .tier-tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+    .tier-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0; }
+    .tier-price span { font-size: 13.5px; color: var(--text-muted); font-weight: 500; }
+    .tier-list { list-style: none; display: grid; gap: 8px; font-size: 13.5px; color: var(--text-muted); margin-top: 10px; }
+    .tier-list li { display: flex; gap: 8px; }
+    .tier-list .m { color: var(--green); font-family: var(--mono); font-weight: 700; }
+    .bridge-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 30px; }
+    .bridge-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .form-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 24px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+    .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); color: var(--text); font-family: var(--sans); font-size: 14px; }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--green); }
+    .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .form-msg { margin-top: 10px; font-size: 13px; font-family: var(--mono); min-height: 18px; }
+    .form-msg.ok { color: var(--green); } .form-msg.err { color: var(--red); }
+
+    footer { padding: 34px 0 42px; color: var(--text-dim); font-size: 13px; }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .foot-links a:hover { color: var(--text); }
+
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .sandbox-tabs { grid-template-columns: 1fr 1fr; }
+      .sb-tab { border-bottom: 1px solid var(--border); }
+      .cas-grid, .scrub-grid, .tabs-grid, .quota-bars, .tier-grid, .bridge-strip, .split-2 { grid-template-columns: 1fr; }
+      .hero { padding: 44px 0 40px; }
+      section { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="/">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Integrity Harness</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/">Home</a>
+      <a href="/neon-studio" class="active" aria-current="page">Neon Studio</a>
+      <a href="/dashboard.html?demo=1">Dashboard Demo</a>
+      <a href="/security.html">Security</a>
+      <a href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-secondary btn-sm" href="#install">Start Free</a>
+      <a class="btn btn-green btn-sm" href="#funnel">Pro / Team</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow"><strong>NEON STUDIO</strong> · 100% FREE &amp; MIT OPEN SOURCE · 127.0.0.1:18955</div>
+      <h1>Stop Using Google Drive Sync to Code with Gemini 4 Neon.</h1>
+      <p class="hero-sub">
+        <strong>Neon Studio</strong> connects your Web Gemini Ultra/Pro browser quota directly to any local Git repo on
+        <code>127.0.0.1:18955</code> — with <strong>atomic CAS patches</strong>, real file deletion &amp; rename,
+        <strong>GO-confirmation gates</strong>, fail-closed <strong>secret scrubbing</strong>, and a built-in
+        <strong>3-stage Neon + Carbon cross-review</strong>. 100% Free &amp; MIT Open Source.
+      </p>
+      <div class="security-callout">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Local-only runner · Your Google session &amp; code never leave your machine</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-green" href="#sandbox">Try Interactive Browser Sandbox &darr;</a>
+        <a class="btn btn-primary" href="#install">1-Command Local Install</a>
+        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">View on GitHub &rarr;</a>
+      </div>
+      <div class="compat-row">
+        <span>Built for:</span>
+        <span class="pill">Gemini 4 Neon</span>
+        <span class="pill">Gemini 4 Carbon</span>
+        <span class="pill">Antigravity Parallel</span>
+        <span class="pill">Windows · macOS · Linux</span>
+        <span class="pill">MIT License</span>
+      </div>
+    </div>
+  </section>
+  <!-- INTERACTIVE BROWSER SANDBOX -->
+  <section id="sandbox">
+    <div class="container">
+      <div class="section-head">
+        <div class="sandbox-badge">Interactive Browser Preview (Simulated Local Runner — no login needed)</div>
+        <h2>See how Neon Studio replaces Google Drive sync hacks in 10 seconds.</h2>
+        <p class="section-desc">
+          Click through all 4 live scenarios below — runs 100% locally in your browser so you can test the exact GO-gate, secret scrubber, 3-stage swarm, and multi-tab monitor on mobile or desktop before installing.
+        </p>
+      </div>
+      <div class="sandbox-shell">
+        <div class="sandbox-topbar">
+          <div class="term-dots"><span></span><span></span><span></span></div>
+          <span>neon-studio v0.1.0 · http://127.0.0.1:18955 · repo: ./payments-api (main)</span>
+          <span style="color: var(--green);">LOCALHOST ONLY</span>
+        </div>
+        <div class="sandbox-tabs" role="tablist" aria-label="Neon Studio interactive scenarios">
+          <button class="sb-tab active" role="tab" aria-selected="true" data-tab="swarm"><span class="sb-num">01 // SWARM</span><span class="sb-lbl">3-Stage Hybrid Web Swarm</span></button>
+          <button class="sb-tab" role="tab" aria-selected="false" data-tab="cas"><span class="sb-num">02 // GO-GATE</span><span class="sb-lbl">Atomic CAS Patch + Ledger</span></button>
+          <button class="sb-tab" role="tab" aria-selected="false" data-tab="scrub"><span class="sb-num">03 // SCRUBBER</span><span class="sb-lbl">Secret Scrubber Block</span></button>
+          <button class="sb-tab" role="tab" aria-selected="false" data-tab="usage"><span class="sb-num">04 // PARALLEL</span><span class="sb-lbl">Multi-Tab &amp; /usage Monitor</span></button>
+        </div>
+        <div class="sandbox-body">
+          <div class="sb-panel active" id="panel-swarm">
+            <div class="sb-controls">
+              <div class="sb-desc"><strong>Stage 0</strong> Deep Research maps the repo &rarr; <strong>Stage 1</strong> Gemini 4 Neon writes the CAS patch &rarr; <strong>Stage 2</strong> Gemini 4 Carbon RO Auditor verifies zero regressions.</div>
+              <button class="btn btn-secondary btn-sm" type="button" id="replay-swarm">Replay 3-Stage Stream</button>
+            </div>
+            <div class="log-box" id="swarm-log"></div>
+            <div class="verdict-bar" id="swarm-verdict">
+              <span><strong>FINAL VERDICT:</strong> <span class="t-ok">PASS · 0 regressions · Carbon RO sign-off attached</span></span>
+              <span class="t-dim">CAS digest: sha256:9f4e71b2...c12a</span>
+            </div>
+          </div>
+
+          <div class="sb-panel" id="panel-cas">
+            <div class="sb-controls">
+              <div class="sb-desc">Every write is guarded by <code>expected_sha256</code> (prevents silent clobbering while Antigravity edits other files) + automatic <code>.bak</code> rollback + explicit GO-gate. Click a decision button to append to the live P0 Audit Ledger.</div>
+              <button class="btn btn-secondary btn-sm" type="button" id="reset-cas">Reset Demo</button>
+            </div>
+            <div class="cas-grid">
+              <div class="diff-card">
+                <div class="diff-head"><span><strong>GO-GATE MODAL</strong> · <code>src/auth/token_guard.py</code></span><span id="cas-badge" class="t-warn">AWAITING OWNER GO</span></div>
+                <div class="diff-meta">
+                  <div><strong>expected_sha256:</strong> <code>9f4e71b2d80c44a1...e5c12a</code> (verified clean)</div>
+                  <div><strong>rollback_backup:</strong> <code>.neon-studio/bak/token_guard.py.20261201T0115Z.bak</code></div>
+                </div>
+                <div class="diff-code"><span class="d-ctx">@@ -41,7 +41,9 @@ def verify_webhook_sig(raw_body: bytes, sig: str, secret: str) -&gt; bool:</span>
+<span class="d-ctx">     if not sig or not secret:</span>
+<span class="d-ctx">         return False</span>
+<span class="d-del">-    expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()</span>
+<span class="d-del">-    return sig == expected</span>
+<span class="d-add">+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()</span>
+<span class="d-add">+    # Constant-time comparison prevents timing side-channel</span>
+<span class="d-add">+    return hmac.compare_digest(sig.strip().lower(), expected)</span></div>
+                <div class="go-gate-actions">
+                  <button class="btn btn-green btn-sm" type="button" data-go-action="approve_once">Approve Once</button>
+                  <button class="btn btn-amber btn-sm" type="button" data-go-action="session_files">Session Files (15m)</button>
+                  <button class="btn btn-danger btn-sm" type="button" data-go-action="deny_revoke">Deny &amp; Revoke</button>
+                </div>
+              </div>
+              <div class="ledger-card">
+                <div class="ledger-head"><span><strong>P0 AUDIT LEDGER</strong> (SHA-256 chain)</span><span id="ledger-count" class="t-ok">1 event</span></div>
+                <div class="ledger-list" id="ledger-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sb-panel" id="panel-scrub">
+            <div class="sb-controls">
+              <div class="sb-desc">Test what happens when Gemini asks the local runner to read a sensitive file. Secrets are blocked or redacted <strong>before a single byte leaves <code>127.0.0.1</code></strong>.</div>
+            </div>
+            <div class="scrub-btns">
+              <button class="btn btn-danger btn-sm" type="button" data-scrub="env">Try Read .env (STRIPE_SECRET_KEY)</button>
+              <button class="btn btn-danger btn-sm" type="button" data-scrub="ssh">Try Read ~/.ssh/id_ed25519</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-scrub="safe">Try Read src/config.py (Safe)</button>
+            </div>
+            <div class="scrub-grid">
+              <div><div class="section-tag" style="margin-bottom: 6px;">Local Runner Intercept</div><div class="log-box" id="scrub-intercept"></div></div>
+              <div><div class="section-tag" style="margin-bottom: 6px;">Payload Sent to Gemini Web</div><div class="log-box" id="scrub-outbound"></div></div>
+            </div>
+          </div>
+
+          <div class="sb-panel" id="panel-usage">
+            <div class="sb-controls">
+              <div class="sb-desc">Run 4 parallel Neon/Carbon browser tabs on the same repo alongside Antigravity — zero Google Drive sync conflicts, with live 5h &amp; weekly quota tracking.</div>
+              <button class="btn btn-secondary btn-sm" type="button" id="sim-burst">Simulate Parallel Burst (+8%)</button>
+            </div>
+            <div class="tabs-grid">
+              <div class="worker-tab"><div class="wt-top"><strong>tab-1 · Gemini 4 Neon</strong><span class="wt-status">ACTIVE · CAS LOCK</span></div><div class="t-dim">target: src/billing/invoices.py · 18.2k ctx · 0 conflicts</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>tab-2 · Gemini 4 Neon</strong><span class="wt-status">ACTIVE · TESTS</span></div><div class="t-dim">target: tests/test_webhooks.py · 12.6k ctx · pytest pass</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>tab-3 · Gemini 4 Carbon</strong><span class="wt-status blue">RO AUDITOR</span></div><div class="t-dim">scope: read-only cross-review · 0 write perms</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>Antigravity IDE (Parallel)</strong><span class="wt-status">LOCAL GIT CLEAN</span></div><div class="t-dim">editing: ui/checkout.tsx · CAS prevents overwrite</div></div>
+            </div>
+            <div class="quota-bars">
+              <div>
+                <div class="q-row-head"><span>5-Hour Rolling Web Quota (/usage)</span><strong id="q-5h-txt" class="t-ok">34% used</strong></div>
+                <div class="q-track"><div class="q-fill" id="q-5h-bar" style="width: 34%;"></div></div>
+                <div class="t-dim" style="font-family: var(--mono); font-size: 11px; margin-top: 6px;">Auto-brake triggers at 85% to protect interactive sessions.</div>
+              </div>
+              <div>
+                <div class="q-row-head"><span>Weekly Ultra/Pro Quota Budget</span><strong id="q-wk-txt" class="t-ok">22% used</strong></div>
+                <div class="q-track"><div class="q-fill" id="q-wk-bar" style="width: 22%;"></div></div>
+                <div class="t-dim" style="font-family: var(--mono); font-size: 11px; margin-top: 6px;">Zero API token overage — runs on your existing Web subscription.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON TABLE -->
+  <section id="compare">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Why Ditch the Drive Folder Hack</div>
+        <h2>Google Drive 2-Way Sync Hack vs. Neon Studio (MIT)</h2>
+        <p class="section-desc">Syncing a Git repo through Google Drive breaks the moment you delete a file, switch branches, or run Antigravity at the same time. Neon Studio talks directly to your local filesystem with strict safety gates.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Capability</th><th>Google Drive 2-Way Sync Hack</th><th>Neon Studio (Free MIT)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Simultaneous use with Antigravity / IDE</strong></td><td class="cmp-bad">Broken — Drive creates <code>(1)</code> conflict copies and corrupts <code>.git</code> locks.</td><td class="cmp-good"><strong>Native &amp; safe.</strong> Localhost runner uses SHA-256 CAS checks so concurrent IDE edits are never clobbered.</td></tr>
+            <tr><td><strong>Real file delete &amp; rename</strong></td><td class="cmp-bad">Fails or resurrects deleted files on next sync cycle.</td><td class="cmp-good"><strong>First-class operations</strong> with explicit GO-gate confirmation and recoverable backups.</td></tr>
+            <tr><td><strong>Atomic CAS + <code>.bak</code> rollback</strong></td><td class="cmp-bad">None — silent full-file overwrites with no preimage check.</td><td class="cmp-good"><strong>Enforced on every write:</strong> verifies <code>expected_sha256</code> and snapshots timestamped <code>.bak</code> automatically.</td></tr>
+            <tr><td><strong>Built-in 4 Neon + 4 Carbon cross-review</strong></td><td class="cmp-bad">Manual copy-paste between browser tabs.</td><td class="cmp-good"><strong>Built-in 3-stage pipeline:</strong> Deep Research &rarr; Neon Executor &rarr; Carbon Read-Only Auditor.</td></tr>
+            <tr><td><strong>Secret scrubbing (<code>.env</code>, keys, tokens)</strong></td><td class="cmp-bad">Uploads your entire repo (including <code>.env</code> if missed) to Google Drive cloud.</td><td class="cmp-good"><strong>Fail-closed local scrubber</strong> blocks secret paths and redacts tokens before anything reaches Gemini Web.</td></tr>
+            <tr><td><strong>Tamper-evident P0 audit trail</strong></td><td class="cmp-bad">Zero structured audit log of what the model touched.</td><td class="cmp-good"><strong>Append-only SHA-256 P0 ledger</strong> recording before/after hashes, rollback path, and GO decision (upgradeable to Cloud Witness).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1-COMMAND INSTALL & QUICKSTART -->
+  <section id="install">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">1-Command Local Install · MIT Open Source</div>
+        <h2>Up and running on <code>127.0.0.1:18955</code> in 30 seconds.</h2>
+        <p class="section-desc">Python 3.10+ required. Runs 100% locally — your Google browser session and source tree never leave your machine.</p>
+      </div>
+      <div class="os-tabs" role="tablist" aria-label="Operating system install commands">
+        <button class="os-tab active" type="button" data-os="win">Windows (pwsh 7)</button>
+        <button class="os-tab" type="button" data-os="mac">macOS</button>
+        <button class="os-tab" type="button" data-os="linux">Linux</button>
+      </div>
+      <div class="code-box">
+        <code id="install-pip-cmd">pip install git+https://github.com/BlackBadHope/neon-studio.git &amp;&amp; neon-studio --root .</code>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="install-pip-cmd">Copy</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Prefer cloning from source (or isolated <code>.venv</code> on Ubuntu/Debian PEP 668)?</p>
+      <div class="code-box">
+        <code id="install-git-cmd">git clone https://github.com/BlackBadHope/neon-studio.git &amp;&amp; cd neon-studio &amp;&amp; pip install -e . &amp;&amp; neon-studio --root .</code>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="install-git-cmd">Copy</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
+        <a class="btn btn-primary" href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">Open BlackBadHope/neon-studio on GitHub &rarr;</a>
+        <a class="btn btn-secondary" href="/">Explore Full Integrity Harness Suite</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST MONETIZATION FUNNEL -->
+  <section id="funnel">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Honest Monetization · Free Local Core &rarr; Integrity Harness Cloud</div>
+        <h2>Neon Studio is MIT Free Forever. Upgrade only if you want Cloud Fleet Governance.</h2>
+        <p class="section-desc">We will never paywall local repo access, CAS patches, or secret scrubbing. Paid Integrity Harness Cloud adds off-host cryptographic notarization (Cloud Witness), multi-machine Big Red PANIC, and team sub-keys.</p>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card">
+          <div>
+            <div class="tier-tag">Local Core · MIT Open Source</div>
+            <h3>Neon Studio Local Core</h3>
+            <div class="tier-price">$0 <span>/ forever (MIT)</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Localhost <code>127.0.0.1:18955</code> Gemini Web runner</span></li>
+              <li><span class="m">+</span><span>Atomic CAS patches + <code>.bak</code> rollback + GO-gates</span></li>
+              <li><span class="m">+</span><span>Fail-closed secret scrubber &amp; 3-stage Neon+Carbon</span></li>
+              <li><span class="m">+</span><span>Local append-only P0 audit ledger</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary" href="#install" style="width: 100%;">Install Free (MIT)</a>
+        </div>
+        <div class="tier-card">
+          <div>
+            <div class="tier-tag">Solo Cloud Control Plane</div>
+            <h3>Integrity Pro</h3>
+            <div class="tier-price">$19 <span>/ month</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Up to 3 connected hosts &amp; 5 scoped agent sub-keys</span></li>
+              <li><span class="m">+</span><span>Off-host HMAC-SHA256 / Ed25519 Cloud Witness</span></li>
+              <li><span class="m">+</span><span>1-click Big Red PANIC killswitch &amp; JIT GO-Tokens</span></li>
+              <li><span class="m">+</span><span>Telegram &amp; Slack security alerts + audit export</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Pro ($19/mo) &rarr;</a>
+        </div>
+        <div class="tier-card featured">
+          <div>
+            <div class="tier-tag">Featured · Early Access 50% Lock-In</div>
+            <h3>Integrity Team</h3>
+            <div class="tier-price">$49 <span>/ mo flat</span></div>
+            <ul class="tier-list">
+              <li><span class="m">+</span><span>Up to 15 hosts &amp; 30 scoped sub-keys — zero per-seat tax</span></li>
+              <li><span class="m">+</span><span>Central Fleet Dashboard across Neon, Claude, Codex &amp; Cursor</span></li>
+              <li><span class="m">+</span><span>Tamper-evident Cloud Witness pin-chain + JSON/CSV export</span></li>
+              <li><span class="m">+</span><span>14-day money-back guarantee · instant Creem.io invoice</span></li>
+            </ul>
+          </div>
+          <a class="btn btn-green" href="https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe" target="_blank" rel="noopener noreferrer" style="width: 100%;">Start Integrity Team ($49/mo) &rarr;</a>
+        </div>
+      </div>
+
+      <div class="bridge-strip">
+        <div class="bridge-box">
+          <div>
+            <div class="section-tag" style="margin-bottom: 4px;">Interactive Cloud Preview</div>
+            <h3 style="font-size: 18px; margin-bottom: 6px;">Try the Live Cloud Fleet Dashboard Demo</h3>
+            <p style="font-size: 13.5px; color: var(--text-muted);">Test Big Red PANIC, Cloud Witness pin-chain receipts, and JIT GO-Tokens in your browser with zero signup.</p>
+          </div>
+          <div><a class="btn btn-secondary btn-sm" href="/dashboard.html?demo=1">Open Interactive /dashboard Demo &rarr;</a></div>
+        </div>
+        <div class="bridge-box">
+          <div>
+            <div class="section-tag" style="margin-bottom: 4px;">One-Time Offline Skill Pack</div>
+            <h3 style="font-size: 18px; margin-bottom: 6px;">Agensi Master Governance 4-Skill Pack ($79)</h3>
+            <p style="font-size: 13.5px; color: var(--text-muted);">Prefer zero recurring subscriptions? Grab the complete offline MCP governance skill bundle one-time on Agensi.</p>
+          </div>
+          <div><a class="btn btn-secondary btn-sm" href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer">Get 4-Skill Pack on Agensi ($79) &rarr;</a></div>
+        </div>
+      </div>
+
+      <div class="split-2" id="updates">
+        <div>
+          <div class="section-tag">Reading on Mobile from X?</div>
+          <h2>Drop your email for packaged installers &amp; Cloud Witness setup.</h2>
+          <p class="section-desc" style="margin-bottom: 16px;">We'll send you the GitHub quickstart link, signed Windows/macOS installer releases, and optional Cloud Witness notarization guides for Neon Studio. Zero spam — unsubscribe in 1 click.</p>
+          <p style="font-size: 13px; color: var(--text-dim);">Already have a Pro or Team license? Claim your key at <a href="/activate.html" style="color: var(--accent); text-decoration: underline;">/activate.html</a> or review our <a href="/security.html" style="color: var(--accent); text-decoration: underline;">Security &amp; Standard DPA</a>.</p>
+        </div>
+        <div class="form-card">
+          <div class="section-tag">Release Alerts &amp; Packaged Installers</div>
+          <h3 style="font-size: 18px; margin-bottom: 14px;">Get Neon Studio Updates</h3>
+          <form id="neon-waitlist-form">
+            <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+            <input type="hidden" name="plan" value="neon-studio-updates" />
+            <div class="field">
+              <label for="ns-email">Work or GitHub Email *</label>
+              <input id="ns-email" name="email" type="email" required placeholder="dev@company.dev" />
+            </div>
+            <div class="field">
+              <label for="ns-pain">What are you using Neon Studio for?</label>
+              <select id="ns-pain" name="pain">
+                <option value="gemini-web-quota-local-sync">Replacing Google Drive sync with Gemini 4 Neon</option>
+                <option value="neon-carbon-swarm">3-stage Neon + Carbon cross-review pipeline</option>
+                <option value="cloud-witness-notarization">Pairing Neon Studio with Integrity Cloud Witness</option>
+                <option value="packaged-installer">Packaged Windows / macOS desktop installer alerts</option>
+              </select>
+            </div>
+            <button class="btn btn-green" type="submit" id="ns-submit" style="width: 100%;">Send Me Install Link &amp; Release Alerts</button>
+            <div class="form-msg" id="ns-msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container foot-row">
+    <div>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope &middot; Support: <a href="mailto:support@integrityharness.dev" style="color: var(--accent);">support@integrityharness.dev</a></div>
+    <div class="foot-links">
+      <a href="/">Home</a>
+      <a href="/neon-studio">Neon Studio</a>
+      <a href="/dashboard.html?demo=1">Dashboard Demo</a>
+      <a href="/activate.html">Activate License</a>
+      <a href="/security.html">Security &amp; DPA</a>
+      <a href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+<script>
+  (function () {
+    "use strict";
+
+    // Sandbox Tab Switching
+    const tabBtns = document.querySelectorAll(".sb-tab");
+    const panels = document.querySelectorAll(".sb-panel");
+    function selectTab(name) {
+      tabBtns.forEach((b) => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+    }
+    tabBtns.forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+
+    // Scenario 1: 3-Stage Hybrid Web Swarm
+    const SWARM_STEPS = [
+      { cls: "t-cmd", txt: "$ neon-studio swarm --task \"harden webhook signature verify\" --stages 0,1,2" },
+      { cls: "t-dim", txt: "[runner] bound to 127.0.0.1:18955 · secret scrubber: ARMED (fail-closed)" },
+      { cls: "t-key", txt: "[stage-0: Deep Research] indexing 38 tracked files (skipping .env, .git, secrets/)" },
+      { cls: "t-ok",  txt: "[stage-0: Deep Research] found timing-attack equality check in src/auth/token_guard.py:44" },
+      { cls: "t-key", txt: "[stage-1: Gemini 4 Neon] generating atomic CAS patch (expected_sha256=9f4e71b2...e5c12a)" },
+      { cls: "t-ok",  txt: "[stage-1: Gemini 4 Neon] patch drafted: hmac.compare_digest + utf-8 explicit encode (+2/-2)" },
+      { cls: "t-key", txt: "[stage-2: Gemini 4 Carbon RO] reviewing diff in read-only sandbox (zero write capability)..." },
+      { cls: "t-ok",  txt: "[stage-2: Gemini 4 Carbon RO] PASS: constant-time check verified, 0 behavioral regressions" },
+      { cls: "t-warn", txt: "[go-gate] patch queued for explicit owner approval -> switch to tab 02 to test GO-Gate!" }
+    ];
+    let swarmTimers = [];
+    const swarmLog = document.getElementById("swarm-log");
+    const swarmVerdict = document.getElementById("swarm-verdict");
+    function runSwarmDemo() {
+      swarmTimers.forEach(clearTimeout);
+      swarmTimers = [];
+      swarmLog.textContent = "";
+      swarmVerdict.style.opacity = "0.45";
+      SWARM_STEPS.forEach((step, idx) => {
+        const t = setTimeout(() => {
+          const line = document.createElement("div");
+          line.className = step.cls;
+          line.textContent = step.txt;
+          swarmLog.appendChild(line);
+          swarmLog.scrollTop = swarmLog.scrollHeight;
+          if (idx === SWARM_STEPS.length - 1) swarmVerdict.style.opacity = "1";
+        }, idx * 240);
+        swarmTimers.push(t);
+      });
+    }
+    document.getElementById("replay-swarm").addEventListener("click", runSwarmDemo);
+    runSwarmDemo();
+
+    // Scenario 2: Atomic CAS Patch + GO-Gate + P0 Audit Ledger
+    const ledgerList = document.getElementById("ledger-list");
+    const ledgerCount = document.getElementById("ledger-count");
+    const casBadge = document.getElementById("cas-badge");
+    let ledgerSeq = 4090;
+    let prevHash = "0000genesis0";
+
+    function pseudoSha(seed) {
+      let h1 = 0xdeadbeef ^ seed.length;
+      let h2 = 0x41c6ce57 ^ seed.length;
+      for (let i = 0; i < seed.length; i++) {
+        const ch = seed.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return ((h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0")).slice(0, 12);
+    }
+
+    function appendLedger(kind, action, detail) {
+      ledgerSeq += 1;
+      const ts = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      const hash = pseudoSha(prevHash + "|" + ledgerSeq + "|" + action + "|" + ts);
+      const entry = document.createElement("div");
+      entry.className = "ledger-entry " + kind;
+      entry.innerHTML =
+        "<div><strong>#" + ledgerSeq + "</strong> · " + action + " · <span class='t-dim'>" + ts + "</span></div>" +
+        "<div class='t-dim'>" + detail + "</div>" +
+        "<div class='t-cmd'>sha256:" + hash + " &lt;- prev:" + prevHash + "</div>";
+      prevHash = hash;
+      ledgerList.prepend(entry);
+      const count = ledgerList.children.length;
+      ledgerCount.textContent = count + (count === 1 ? " event" : " events");
+    }
+
+    function resetCas() {
+      ledgerSeq = 4090;
+      prevHash = "0000genesis0";
+      ledgerList.innerHTML = "";
+      casBadge.className = "t-warn";
+      casBadge.textContent = "AWAITING OWNER GO";
+      appendLedger("warn", "PATCH_QUEUED", "src/auth/token_guard.py · expected_sha256 verified");
+    }
+    resetCas();
+
+    document.querySelectorAll("[data-go-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.goAction;
+        if (act === "approve_once") {
+          casBadge.className = "t-ok";
+          casBadge.textContent = "APPLIED (CAS + .bak SAVED)";
+          appendLedger("ok", "GO_APPROVE_ONCE", "atomic write ok · rollback: .bak saved · single-use token consumed");
+        } else if (act === "session_files") {
+          casBadge.className = "t-ok";
+          casBadge.textContent = "SESSION LEASE ACTIVE (15m)";
+          appendLedger("ok", "GO_SESSION_FILES", "scoped 15m write lease for src/auth/* · secret paths still blocked");
+        } else {
+          casBadge.className = "t-err";
+          casBadge.textContent = "DENIED & LEASE REVOKED";
+          appendLedger("deny", "GO_DENY_REVOKE", "write rejected (0 bytes changed) · active session leases revoked");
+        }
+      });
+    });
+    document.getElementById("reset-cas").addEventListener("click", resetCas);
+
+    // Scenario 3: Secret Scrubber Block
+    const scrubIntercept = document.getElementById("scrub-intercept");
+    const scrubOutbound = document.getElementById("scrub-outbound");
+    const SCRUB_CASES = {
+      env: {
+        left: "<span class='t-cmd'>GET /local/read?path=.env</span>\n<span class='t-err'>[BLOCKED] fail-closed path rule matched: **/.env*</span>\n<span class='t-warn'>[pattern] detected STRIPE_SECRET_KEY=sk_live_*** (entropy 4.8)</span>\n<span class='t-ok'>[audit]   logged SECRET_READ_DENIED -> local P0 ledger</span>",
+        right: "<span class='t-err'>{\n  \"ok\": false,\n  \"error\": \"SECRET_PATH_BLOCKED\",\n  \"path\": \".env\",\n  \"bytes_sent_to_gemini\": 0,\n  \"hint\": \"Provide redacted schema or mock fixtures instead.\"\n}</span>"
+      },
+      ssh: {
+        left: "<span class='t-cmd'>GET /local/read?path=~/.ssh/id_ed25519</span>\n<span class='t-err'>[BLOCKED] outside repo root + private key header detected</span>\n<span class='t-warn'>[policy]  root jail enforces realpath inside ./payments-api</span>\n<span class='t-ok'>[audit]   logged ROOT_JAIL_VIOLATION -> local P0 ledger</span>",
+        right: "<span class='t-err'>{\n  \"ok\": false,\n  \"error\": \"OUTSIDE_REPO_ROOT_AND_SECRET_BLOCKED\",\n  \"bytes_sent_to_gemini\": 0\n}</span>"
+      },
+      safe: {
+        left: "<span class='t-cmd'>GET /local/read?path=src/config.py</span>\n<span class='t-ok'>[ALLOW]   inside repo root · 0 secret patterns matched</span>\n<span class='t-dim'>[hash]    sha256:41a0d8f2...993b (24 lines)</span>\n<span class='t-ok'>[scrub]   0 credentials found · safe to forward to tab</span>",
+        right: "<span class='t-ok'>{\n  \"ok\": true,\n  \"path\": \"src/config.py\",\n  \"sha256\": \"41a0d8f2...993b\",\n  \"content\": \"TIMEOUT_SEC = 15\\nRETRY_LIMIT = 3\\nLOG_LEVEL = 'INFO'\"\n}</span>"
+      }
+    };
+    function setScrub(key) {
+      const c = SCRUB_CASES[key] || SCRUB_CASES.env;
+      scrubIntercept.innerHTML = c.left;
+      scrubOutbound.innerHTML = c.right;
+    }
+    document.querySelectorAll("[data-scrub]").forEach((b) => b.addEventListener("click", () => setScrub(b.dataset.scrub)));
+    setScrub("env");
+
+    // Scenario 4: Multi-Tab & /usage Monitor
+    let q5h = 34;
+    let qWk = 22;
+    const q5hTxt = document.getElementById("q-5h-txt");
+    const q5hBar = document.getElementById("q-5h-bar");
+    const qWkTxt = document.getElementById("q-wk-txt");
+    const qWkBar = document.getElementById("q-wk-bar");
+    document.getElementById("sim-burst").addEventListener("click", () => {
+      q5h = q5h >= 82 ? 34 : Math.min(90, q5h + 8);
+      qWk = qWk >= 46 ? 22 : Math.min(50, qWk + 3);
+      q5hBar.style.width = q5h + "%";
+      qWkBar.style.width = qWk + "%";
+      const warn = q5h >= 82;
+      q5hBar.classList.toggle("warn", warn);
+      q5hTxt.className = warn ? "t-warn" : "t-ok";
+      q5hTxt.textContent = warn ? q5h + "% (AUTO-BRAKE ARMED)" : q5h + "% used";
+      qWkTxt.textContent = qWk + "% used";
+    });
+
+    // OS Install Tabs + Copy
+    const OS_CMDS = {
+      win: {
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root .",
+        git: "git clone https://github.com/BlackBadHope/neon-studio.git && cd neon-studio && pip install -e . && neon-studio --root ."
+      },
+      mac: {
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root .",
+        git: "git clone https://github.com/BlackBadHope/neon-studio.git && cd neon-studio && pip install -e . && neon-studio --root ."
+      },
+      linux: {
+        pip: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio --root .",
+        git: "git clone https://github.com/BlackBadHope/neon-studio.git && cd neon-studio && python3 -m venv .venv && .venv/bin/pip install -e . && .venv/bin/neon-studio --root ."
+      }
+    };
+    const pipEl = document.getElementById("install-pip-cmd");
+    const gitEl = document.getElementById("install-git-cmd");
+    document.querySelectorAll(".os-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".os-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        const c = OS_CMDS[btn.dataset.os] || OS_CMDS.mac;
+        pipEl.textContent = c.pip;
+        gitEl.textContent = c.git;
+      });
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (!el) return;
+        try {
+          await navigator.clipboard.writeText(el.textContent);
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+        } catch {
+          btn.textContent = "Select & Copy";
+        }
+      });
+    });
+
+    // Waitlist Form (POST /api/waitlist)
+    const form = document.getElementById("neon-waitlist-form");
+    const msgEl = document.getElementById("ns-msg");
+    const btnEl = document.getElementById("ns-submit");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = {
+        email: String(fd.get("email") || "").trim(),
+        plan: String(fd.get("plan") || "neon-studio-updates"),
+        pain: String(fd.get("pain") || "gemini-web-quota-local-sync"),
+        agents: ["Gemini 4 Neon", "Neon Studio"],
+        website_hp: String(fd.get("website_hp") || "")
+      };
+      msgEl.className = "form-msg";
+      msgEl.textContent = "Submitting...";
+      btnEl.disabled = true;
+      if (window.location.protocol === "file:") {
+        msgEl.className = "form-msg ok";
+        msgEl.textContent = "[LOCAL PREVIEW] Validated " + payload.email + " (" + payload.plan + "). Live on Cloudflare Pages.";
+        btnEl.disabled = false;
+        return;
+      }
+      try {
+        const res = await fetch("/api/waitlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          msgEl.className = "form-msg ok";
+          msgEl.textContent = "You're subscribed! Check your inbox for Neon Studio release alerts & installer drops.";
+          form.reset();
+        } else {
+          msgEl.className = "form-msg err";
+          msgEl.textContent = data.error || "Please enter a valid email address and retry.";
+        }
+      } catch {
+        msgEl.className = "form-msg err";
+        msgEl.textContent = "Network error. Please retry in a moment.";
+      } finally {
+        btnEl.disabled = false;
+      }
+    });
+  })();
+</script>
+</body>
+</html>

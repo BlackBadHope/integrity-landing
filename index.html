@@ -836,13 +836,13 @@
     </a>
     <nav class="nav-links">
       <a href="#architecture">Architecture</a>
+      <a href="/neon-studio" style="color: var(--green); font-weight: 600;">Neon Studio <span style="font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--green-bg); border: 1px solid var(--green-border); margin-left: 3px;">NEW</span></a>
       <a href="#roi">Quota ROI</a>
       <a href="#threat-model">Threat Model</a>
       <a href="#benchmarks">Benchmarks</a>
       <a href="#pricing">Pricing</a>
       <a href="/dashboard.html">Dashboard</a>
       <a href="/security.html">Security &amp; DPA</a>
-      <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
       <a class="btn btn-secondary btn-sm" href="/dashboard.html?demo=1">Live Demo</a>
@@ -910,8 +910,9 @@
         <div class="arch-box">
           <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER (MIT OSS)</span>
           <h3>Developer Machine / Private Server</h3>
-          <p>Runs locally as three public, zero-dependency stdlib Python tools wrapped around your coding agents.</p>
+          <p>Runs locally as four public, MIT open-source tools wrapped around your coding agents.</p>
           <ul class="check-list">
+            <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio</code> (Free MIT — Web Gemini Local Runner)</a>:</strong> Connects your Web Gemini Ultra/Pro browser quota directly to local repos on <code>127.0.0.1:18955</code> with atomic CAS + <code>.bak</code> rollback, GO-gates, secret scrubbing &amp; 3-stage Neon+Carbon cross-review — zero Google Drive sync hacks. <a href="/neon-studio" style="color: var(--accent);">Try Live Sandbox &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
             <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
             <li><span class="mark">+</span><span><strong><code>agent-token-forensics</code> (Local Quota Forensics):</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, and compaction inflection turns — 100% offline.</span></li>
