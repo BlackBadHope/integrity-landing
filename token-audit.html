@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token Audit — 100% Offline AI Coding Agent JSONL Cost &amp; Waste Auditor | Integrity Harness</title>
-  <meta name="description" content="Audit Claude Code, Codex CLI, and Gemini JSONL session logs 100% offline in your browser. Zero bytes uploaded. Quantify prompt-cache busts, retry loops, >80k uncompacted tails, and oversized tool blobs in USD." />
+  <title>Token Audit: Offline Coding Agent JSONL Cost &amp; Cache Auditor | Integrity Harness</title>
+  <meta name="description" content="Audit Claude Code, Codex CLI, and Gemini JSONL session logs 100% offline in your browser. Zero bytes uploaded. Spot prompt-cache busts, retry loops, >80k uncompacted tails, and oversized tool blobs." />
   <link rel="canonical" href="https://integrityharness.dev/token-audit" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://integrityharness.dev/token-audit" />
-  <meta property="og:title" content="Token Audit — 100% Offline AI Coding Agent JSONL Cost &amp; Waste Auditor" />
-  <meta property="og:description" content="Drop a Claude Code or Codex CLI .jsonl session log. 100% client-side JavaScript — disconnect your Wi-Fi and 0 bytes ever leave your machine." />
+  <meta property="og:title" content="Token Audit: 100% Offline Coding Agent JSONL Cost &amp; Cache Auditor" />
+  <meta property="og:description" content="Drop a Claude Code or Codex CLI .jsonl session log. 100% client-side JS: disconnect your Wi-Fi and 0 bytes ever leave your machine." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Token Audit — Offline AI Coding Agent Token Forensics | Integrity Harness" />
+  <meta name="twitter:title" content="Token Audit: Offline Coding Agent Token Forensics | Integrity Harness" />
   <meta name="twitter:description" content="Zero-upload browser forensics for Claude Code, Codex CLI, and Gemini JSONL transcripts. Spot cache busts, retry loops, and >80k context bloat in seconds." />
   <link rel="stylesheet" href="/site-shell.css" />
   <style>
@@ -141,6 +141,20 @@
     .share-meta strong { color: var(--text); }
     .copy-feedback { font-family: var(--mono); font-size: 12px; color: var(--green); min-width: 60px; text-align: right; }
 
+    .proof-section { padding: 44px 0; border-bottom: 1px solid var(--border); }
+    .proof-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: center; }
+    .proof-copy { min-width: 0; }
+    .proof-copy h2 { font-size: 22px; margin-bottom: 10px; }
+    .proof-copy p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6; }
+    .proof-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .proof-stat { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+    .proof-stat-k { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 3px; }
+    .proof-stat-v { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); }
+    .proof-stat-v.hot { color: #fca5a5; }
+    .proof-media { min-width: 0; }
+    .proof-media img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); }
+    .proof-caption { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin-top: 8px; }
+
     .cta-section { padding: 48px 0; border-bottom: 1px solid var(--border); }
     .section-head { max-width: 760px; margin-bottom: 24px; }
     .section-tag { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; }
@@ -173,7 +187,7 @@
 
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .detectors-grid, .cta-grid, .method-grid { grid-template-columns: minmax(0, 1fr); }
+      .detectors-grid, .cta-grid, .method-grid, .proof-card { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
@@ -227,20 +241,20 @@
       <div class="eyebrow">
         <strong>100% OFFLINE BROWSER AUDITOR</strong> &middot; ZERO UPLOAD &middot; CLAUDE CODE &middot; CODEX CLI &middot; GEMINI
       </div>
-      <h1>Quantify Hidden Token Waste in Your Coding Agent Logs — Without Uploading a Single Byte.</h1>
+      <h1>See Which Turns Burned Your Coding Agent Budget (100% Offline).</h1>
       <p class="hero-sub">
-        Drop one or more <code>.jsonl</code> transcripts from <strong>Claude Code</strong>, <strong>Codex CLI</strong>, or <strong>Gemini</strong>.
-        Instantly calculate exact USD spend, apparent vs effective prompt-cache hit rate, and dollar-quantified waste across
-        <strong>prompt-cache busts</strong>, <strong>consecutive bash/retry loops</strong>, <strong>uncompacted &gt;80k context tails</strong>, and <strong>oversized tool outputs</strong>.
+        Drop one or more local <code>.jsonl</code> logs from <strong>Claude Code</strong>, <strong>Codex CLI</strong>, or <strong>Gemini</strong>.
+        Computes turn-by-turn USD spend, apparent vs effective prompt-cache hit rate, and concrete waste from
+        <strong>prompt-cache busts</strong>, <strong>retry loops</strong>, <strong>uncompacted &gt;80k tails</strong>, and <strong>oversized tool outputs</strong>.
       </p>
 
       <div class="privacy-callout" role="note" aria-label="Zero-egress privacy guarantee">
         <div class="privacy-icon" aria-hidden="true">0B</div>
         <div class="privacy-copy">
-          <strong>100% client-side JS — disconnect your Wi-Fi and drop a .jsonl file: 0 bytes ever leave your machine.</strong>
+          <strong>100% client-side JS. Disconnect your Wi-Fi and drop a .jsonl file: 0 bytes ever leave your machine.</strong>
           <p>
-            Parsed strictly in browser memory using the native HTML5 File API and <code>/token-audit-engine.js</code>.
-            Zero server upload, zero telemetry, zero outbound network calls during analysis.
+            Parsed strictly in browser memory with the native File API and <code>/token-audit-engine.js</code>.
+            Zero uploads, zero telemetry, zero outbound requests during analysis (verify in DevTools Network tab).
           </p>
           <div class="privacy-paths">
             <span>Typical local log paths:</span>
@@ -262,7 +276,7 @@
           <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Drop .jsonl session logs here or press Enter to browse files">
             <input type="file" id="file-input" class="file-input-hidden" accept=".jsonl,.json,.log,.txt" multiple />
             <div class="drop-title">Drop one or more <code>.jsonl</code> agent transcripts here</div>
-            <div class="drop-sub">Supports Claude Code, Codex CLI, Gemini, Antigravity, and generic JSONL — multi-file drop supported, malformed lines safely skipped.</div>
+            <div class="drop-sub">Supports Claude Code, Codex CLI, Gemini, Antigravity, and generic JSONL. Multi-file drop supported; malformed lines are skipped safely.</div>
             <div class="drop-actions">
               <button type="button" class="btn btn-primary" id="browse-btn">Choose .jsonl File(s)</button>
               <button type="button" class="btn btn-secondary" id="clear-btn" hidden>Clear Results</button>
@@ -297,9 +311,9 @@
                 <div class="kpi-sub" id="kpi-wasted-sub">0.0% recoverable waste</div>
               </div>
               <div class="kpi-card team-highlight">
-                <div class="kpi-label">Annualized 8-Dev Team Savings</div>
-                <div class="kpi-val" id="kpi-team-savings">$0/yr</div>
-                <div class="kpi-sub" id="kpi-team-sub">8 devs &times; 3 sessions/day &times; 22d/mo</div>
+                <div class="kpi-label">Peak Turn Context</div>
+                <div class="kpi-val" id="kpi-team-savings">0 tok</div>
+                <div class="kpi-sub" id="kpi-team-sub">0k inflection · 1-dev 20d pace</div>
               </div>
               <div class="kpi-card">
                 <div class="kpi-label">Effective vs Apparent Cache Hit</div>
@@ -354,13 +368,52 @@
     </div>
   </section>
 
+  <section class="proof-section" id="real-trace">
+    <div class="container">
+      <div class="proof-card">
+        <div class="proof-copy">
+          <div class="section-tag">Why I Built This &middot; Real Trace</div>
+          <h2>97.4% dashboard cache hit hid $12.06 of waste in one session.</h2>
+          <p>
+            I run coding agents daily on a Windows/Linux ISP ops repo. One real 232-turn marathon session reported a <strong>97.4%</strong> headline prompt-cache hit rate, yet still burned <strong>$16.01</strong> because context rode up to <strong>352.7k tokens</strong> without compacting, hit 6 retry loops, and re-read 2 oversized tool dumps.
+          </p>
+          <p>
+            Built this client-side parser and the MIT Python CLI (<code>agent-token-forensics</code>, 0 runtime deps, 39 tests) so I could inspect raw local <code>.jsonl</code> logs without uploading private repo context anywhere.
+          </p>
+          <div class="proof-stats">
+            <div class="proof-stat">
+              <div class="proof-stat-k">Apparent vs Effective Hit</div>
+              <div class="proof-stat-v hot">97.4% vs 10.9%</div>
+            </div>
+            <div class="proof-stat">
+              <div class="proof-stat-k">Recoverable Waste</div>
+              <div class="proof-stat-v hot">$12.06 / $16.01 (75.3%)</div>
+            </div>
+            <div class="proof-stat">
+              <div class="proof-stat-k">Peak Context / Turns</div>
+              <div class="proof-stat-v">352.7k tok &middot; 232 turns</div>
+            </div>
+            <div class="proof-stat">
+              <div class="proof-stat-k">Detectors Fired</div>
+              <div class="proof-stat-v">2 busts &middot; 6 loops &middot; 2 blobs</div>
+            </div>
+          </div>
+        </div>
+        <div class="proof-media">
+          <img src="/assets/token-audit-real-session.png" alt="Real 232-turn coding agent JSONL audit showing 97.4% apparent vs 10.9% effective cache hit rate and $12.06 recoverable waste" loading="lazy" width="1240" height="2020" />
+          <div class="proof-caption">Actual output of this page on a sanitized 232-turn local transcript (token counts &amp; timestamps only, 0 bytes uploaded).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="cta-section" id="stop-waste">
     <div class="container">
       <div class="section-head">
-        <div class="section-tag">Stop Paying for Runaway Loops &amp; Cache Busts</div>
-        <h2>Turn This Audit Into Automatic Guardrails in 60 Seconds.</h2>
+        <div class="section-tag">CLI, CI &amp; Optional Cloud Sync</div>
+        <h2>Run It in Your Terminal, CI, or MCP (MIT, 0 Deps).</h2>
         <p class="section-desc" id="cta-dynamic-sub">
-          Start free with our MIT local CLI tools to audit every transcript and enforce digest-bound PASS caching — or unlock fleet-wide killswitch, HMAC Witness, and panic alerts with flat predictable pricing.
+          The browser auditor and local Python CLIs are free and MIT forever. If you also want multi-host killswitch toggles, signed cloud audit trails, or Telegram/Slack panic alerts across machines, optional flat tiers are below.
         </p>
       </div>
 
@@ -417,9 +470,9 @@ pipx install integrity-evidence-gate</pre>
     <div class="container">
       <div class="section-head">
         <div class="section-tag">Transparent Pricing &amp; Detector Formulas</div>
-        <h2>Verified Pricing Table from <code>agent-token-forensics</code>.</h2>
+        <h2>Deterministic Pricing Table from <code>agent-token-forensics</code>.</h2>
         <p class="section-desc">
-          Same deterministic math as our open-source Python CLI. No black-box AI guesses — every dollar figure maps directly to token counts and public API list rates (USD per 1M tokens).
+          Same deterministic math as the open-source Python CLI (39 tests, 0 runtime deps). Every dollar figure maps directly to logged token counts and public API list rates (USD per 1M tokens), not your live invoice.
         </p>
       </div>
 
@@ -444,7 +497,7 @@ pipx install integrity-evidence-gate</pre>
         <div class="info-card">
           <h3>How the 4 Waste Detectors Work</h3>
           <ul class="cta-list" style="margin-top: 0;">
-            <li><span class="m">D1</span><span><strong>Prompt-Cache Busts:</strong> Flags any turn &ge;10k context where cache-hit ratio drops below 30% immediately after a warm (&ge;70%) turn — costing up to 12.5&times; per cached token.</span></li>
+            <li><span class="m">D1</span><span><strong>Prompt-Cache Busts:</strong> Flags any turn &ge;10k context where cache-hit ratio drops below 30% immediately after a warm (&ge;70%) turn (up to 12.5&times; per cached token).</span></li>
             <li><span class="m">D2</span><span><strong>Consecutive Retry / Bash Loops:</strong> Flags &ge;3 consecutive turns executing the exact same tool signature (e.g. repeated failing <code>Bash</code> runs) and quantifies redundant repeats 2..N.</span></li>
             <li><span class="m">D3</span><span><strong>Uncompacted Context Tail (&gt;80k):</strong> Identifies the exact turn crossing 80,000 tokens and models realistic 85%-capture savings from compacting down to a 20k working baseline.</span></li>
             <li><span class="m">D4</span><span><strong>Oversized Tool Output Blobs:</strong> Detects raw <code>tool_result</code> payloads &ge;24 KB or single-turn +15k context jumps after tool calls, plus their compounding re-read cost across remaining turns.</span></li>
@@ -798,8 +851,12 @@ function renderAudit(report, fileLabels, sessionLabel) {
   kpiWastedSub.textContent = `${report.wasted_pct.toFixed(1)}% of spend recoverable`;
   kpiWasteCard.className = "kpi-card " + (report.estimated_wasted_usd > 0 ? "waste-hot" : "waste-ok");
 
-  kpiTeamSavings.textContent = fmtUsdWhole(report.annualized_team_savings_usd) + "/yr";
-  kpiTeamSub.textContent = `${fmtUsdWhole(report.monthly_team_savings_usd)}/mo · 8 devs × 3 sessions/d × 22d`;
+  const devMonthlyPace = report.estimated_wasted_usd * 20;
+  const firstInflection = (report.compaction_recommendations || [])[0];
+  kpiTeamSavings.textContent = fmtTok(report.peak_context_tokens) + " tok";
+  kpiTeamSub.textContent = firstInflection
+    ? `Crossed 80k at turn #${firstInflection.compact_after_turn} · 1-dev 20d pace: ${fmtUsdWhole(devMonthlyPace)}/mo`
+    : `Stayed under 80k · 1-dev 20d pace: ${fmtUsdWhole(devMonthlyPace)}/mo`;
 
   const appPct = report.apparent_cache_hit_ratio * 100;
   const effPct = report.effective_cache_hit_ratio * 100;
@@ -816,7 +873,7 @@ function renderAudit(report, fileLabels, sessionLabel) {
   cacheGapNote.textContent =
     gap >= 5
       ? `${gap.toFixed(1)} percentage points of "cache hits" were re-reading wasted bloat or retry loops.`
-      : "No cache mirage detected — cached context is doing real productive work.";
+      : "No cache mirage detected: cached context is doing real productive work.";
 
   clearEl(detectorsGrid);
   detectorsGrid.appendChild(
@@ -882,10 +939,10 @@ function renderAudit(report, fileLabels, sessionLabel) {
   resModelSummary.appendChild(createEl("strong", "", "Models: "));
   resModelSummary.appendChild(document.createTextNode(modelParts.join(" · ") || "—"));
 
-  if (report.monthly_team_savings_usd >= 49) {
-    ctaDynamicSub.textContent = `At this waste rate (${fmtUsd(report.estimated_wasted_usd)}/session), an 8-developer team leaks ~${fmtUsdWhole(report.monthly_team_savings_usd)}/mo (${fmtUsdWhole(report.annualized_team_savings_usd)}/yr) — Integrity Team ($49/mo flat) pays for itself in days.`;
+  if (report.estimated_wasted_usd > 0) {
+    ctaDynamicSub.textContent = `This session had ${fmtUsd(report.estimated_wasted_usd)} (${report.wasted_pct.toFixed(1)}%) of recoverable waste. Run the free MIT CLI locally or in CI to flag these early, or add optional multi-host killswitch & alerts below.`;
   } else {
-    ctaDynamicSub.textContent = "Keep your sessions this clean across every engineer with our free MIT local CLIs, or add fleet-wide killswitch, HMAC Witness, and panic alerts with flat predictable pricing.";
+    ctaDynamicSub.textContent = "Clean session: zero cache busts, loops, or >80k tail bloat detected. Run the free MIT local CLI in CI to keep it that way, or see optional multi-host sync tiers below.";
   }
 
   copyFeedback.textContent = "";
