@@ -198,18 +198,17 @@
 <main>
   <section class="hero">
     <div class="container">
-      <div class="eyebrow"><strong>NEON STUDIO v0.2.0</strong> · 1-CLICK INSTALL · ZERO POPUPS · FREE MIT · 127.0.0.1:18955</div>
+      <div class="eyebrow"><strong>NEON STUDIO v0.2.0</strong> &middot; 100% FREE &amp; MIT OPEN SOURCE &middot; 127.0.0.1:18955</div>
       <h1>Stop Using Google Drive Sync to Code with Gemini 4 Neon.</h1>
       <p class="hero-sub">
-        <strong>Neon Studio v0.2.0</strong> connects your Web Gemini Ultra/Pro browser quota directly to any local Git repo on
-        <code>127.0.0.1:18955</code> in <strong>1 click</strong> — with <strong>zero browser popups</strong> (Ghost-Mode Chrome),
-        native <strong>GFM tables</strong>, <strong>Ctrl+V screenshot paste</strong>, <strong>atomic CAS patches</strong>,
-        <strong>GO-confirmation gates</strong>, fail-closed <strong>secret scrubbing</strong>, and a
-        <strong>3-stage Neon + Carbon Web Swarm</strong>. 100% Free &amp; MIT Open Source.
+        <strong>Neon Studio</strong> connects your Web Gemini Ultra/Pro browser quota directly to any local Git repo on
+        <code>127.0.0.1:18955</code> &mdash; with <strong>atomic CAS patches</strong>, first-class <code>delete_file</code> &amp; <code>rename_file</code>,
+        <strong>GO-confirmation gates</strong> (15m TTL &amp; optional <code>path_prefix</code>), fail-closed <strong>secret scrubbing</strong>, TokenHealth <strong>85% auto-brake</strong>, and a built-in
+        <strong>3-stage Neon + Carbon cross-review</strong>. 100% Free &amp; MIT Open Source.
       </p>
       <div class="security-callout">
         <span class="dot" aria-hidden="true"></span>
-        <span>Local-only runner · Zero popups · Your Google session &amp; code never leave your machine</span>
+        <span>Local-only runner &middot; Isolated Chromium profile &middot; Experimental Web UI bridge (use official API/CLI for CI/SLA)</span>
       </div>
       <div class="hero-actions">
         <a class="btn btn-green" href="#install">1-Click Local Install &darr;</a>
@@ -217,12 +216,12 @@
         <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">v0.2.0 Release Notes &rarr;</a>
       </div>
       <div class="compat-row">
-        <span>New in v0.2.0:</span>
-        <span class="pill">1-Click Installer</span>
-        <span class="pill">Zero Popups (Ghost Chrome)</span>
-        <span class="pill">GFM Tables &amp; Ctrl+V Paste</span>
-        <span class="pill">3-Stage Web Swarm</span>
-        <span class="pill">Windows · macOS · Linux · MIT</span>
+        <span>Built for:</span>
+        <span class="pill">Gemini 4 Neon</span>
+        <span class="pill">Gemini 4 Carbon</span>
+        <span class="pill">Antigravity Parallel</span>
+        <span class="pill">Windows (Ghost Mode) &middot; macOS &middot; Linux</span>
+        <span class="pill">MIT License</span>
       </div>
     </div>
   </section>
@@ -230,16 +229,16 @@
   <section id="sandbox">
     <div class="container">
       <div class="section-head">
-        <div class="sandbox-badge">Interactive Browser Preview (Simulated Local Runner — no login needed)</div>
+        <div class="sandbox-badge">Interactive Browser Preview (Simulated Local Runner &mdash; no login needed)</div>
         <h2>See how Neon Studio replaces Google Drive sync hacks in 10 seconds.</h2>
         <p class="section-desc">
-          Click through all 4 live scenarios below — runs 100% locally in your browser so you can test the exact GO-gate, secret scrubber, 3-stage swarm, and multi-tab monitor on mobile or desktop before installing.
+          Click through all 4 simulated scenarios below &mdash; runs 100% in your browser so you can preview the GO-gate (15m TTL + <code>path_prefix</code>), secret scrubber, 3-stage swarm, and TokenHealth 85% auto-brake before installing.
         </p>
       </div>
       <div class="sandbox-shell">
         <div class="sandbox-topbar">
           <div class="term-dots"><span></span><span></span><span></span></div>
-          <span>neon-studio v0.2.0 · http://127.0.0.1:18955 · repo: ./payments-api (main) · ghost-chrome: 0 popups</span>
+          <span>neon-studio v0.2.0 &middot; http://127.0.0.1:18955 &middot; repo: ./payments-api (main)</span>
           <span style="color: var(--green);">LOCALHOST ONLY</span>
         </div>
         <div class="sandbox-tabs" role="tablist" aria-label="Neon Studio interactive scenarios">
@@ -351,9 +350,9 @@
           <thead><tr><th>Capability</th><th>Google Drive 2-Way Sync Hack</th><th>Neon Studio (Free MIT)</th></tr></thead>
           <tbody>
             <tr><td><strong>Simultaneous use with Antigravity / IDE</strong></td><td class="cmp-bad">Broken — Drive creates <code>(1)</code> conflict copies and corrupts <code>.git</code> locks.</td><td class="cmp-good"><strong>Native &amp; safe.</strong> Localhost runner uses SHA-256 CAS checks so concurrent IDE edits are never clobbered.</td></tr>
-            <tr><td><strong>Real file delete &amp; rename</strong></td><td class="cmp-bad">Fails or resurrects deleted files on next sync cycle.</td><td class="cmp-good"><strong>First-class operations</strong> with explicit GO-gate confirmation and recoverable backups.</td></tr>
+            <tr><td><strong>Real file delete &amp; rename</strong></td><td class="cmp-bad">Fails or resurrects deleted files on next sync cycle.</td><td class="cmp-good"><strong>First-class <code>delete_file</code> &amp; <code>rename_file</code></strong> with path-jail, CAS preimage check, explicit GO-gate, and recoverable <code>.bak</code> snapshots.</td></tr>
             <tr><td><strong>Atomic CAS + <code>.bak</code> rollback</strong></td><td class="cmp-bad">None — silent full-file overwrites with no preimage check.</td><td class="cmp-good"><strong>Enforced on every write:</strong> verifies <code>expected_sha256</code> and snapshots timestamped <code>.bak</code> automatically.</td></tr>
-            <tr><td><strong>Built-in 4 Neon + 4 Carbon cross-review</strong></td><td class="cmp-bad">Manual copy-paste between browser tabs.</td><td class="cmp-good"><strong>Built-in 3-stage pipeline:</strong> Deep Research &rarr; Neon Executor &rarr; Carbon Read-Only Auditor.</td></tr>
+            <tr><td><strong>Built-in 4 Neon + 4 Carbon cross-review</strong></td><td class="cmp-bad">Manual copy-paste between browser tabs.</td><td class="cmp-good"><strong>Built-in 3-stage pipeline:</strong> Deep Research &rarr; Neon Executor &rarr; Carbon Read-Only Auditor (via Web UI or <code>neon-studio swarm</code> CLI).</td></tr>
             <tr><td><strong>Secret scrubbing (<code>.env</code>, keys, tokens)</strong></td><td class="cmp-bad">Uploads your entire repo (including <code>.env</code> if missed) to Google Drive cloud.</td><td class="cmp-good"><strong>Fail-closed local scrubber</strong> blocks secret paths and redacts tokens before anything reaches Gemini Web.</td></tr>
             <tr><td><strong>Zero popups, GFM tables &amp; Ctrl+V paste</strong></td><td class="cmp-bad">Manual browser switching, broken Markdown tables, and manual screenshot uploads.</td><td class="cmp-good"><strong>Ghost-Mode Chrome (0 popups)</strong>, clean GFM pipe-table rendering, and instant <code>Ctrl+V</code> / drag-and-drop screenshots.</td></tr>
             <tr><td><strong>Tamper-evident P0 audit trail</strong></td><td class="cmp-bad">Zero structured audit log of what the model touched.</td><td class="cmp-good"><strong>Append-only SHA-256 P0 ledger</strong> recording before/after hashes, rollback path, and GO decision (upgradeable to Cloud Witness).</td></tr>
@@ -367,27 +366,31 @@
   <section id="install">
     <div class="container">
       <div class="section-head">
-        <div class="section-tag">1-Click Local Install · v0.2.0 MIT Open Source</div>
-        <h2>Up and running on <code>127.0.0.1:18955</code> in one paste.</h2>
-        <p class="section-desc">Creates an isolated <code>~/.neon-studio/venv</code>, auto-detects your installed Chrome (skipping 150 MB downloads), adds a Desktop launcher, and opens Neon Studio with 1-click Google Gemini sign-in.</p>
+        <div class="section-tag">v0.2.0 &middot; 1-Click Local Install &middot; MIT Open Source</div>
+        <h2>Up and running on <code>127.0.0.1:18955</code> in 30 seconds.</h2>
+        <p class="section-desc">Python 3.10+ required. Installs into an isolated <code>~/.neon-studio/venv</code>, reuses system Chrome/Edge when present (or installs Playwright Chromium), and defaults Desktop launchers safely to <code>~/NeonStudioWorkspace</code>.</p>
       </div>
       <div class="os-tabs" role="tablist" aria-label="Operating system install commands">
         <button class="os-tab active" type="button" data-os="win">Windows (PowerShell)</button>
         <button class="os-tab" type="button" data-os="mac">macOS</button>
         <button class="os-tab" type="button" data-os="linux">Linux</button>
       </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;"><strong style="color: var(--green);">1-Click Installer (v0.2.0):</strong> isolated venv + <code>neon-studio</code> CLI + Desktop launcher</p>
       <div class="code-box">
-        <code id="install-pip-cmd">irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex</code>
-        <button class="btn btn-green btn-sm" type="button" data-copy-target="install-pip-cmd">Copy</button>
+        <code id="install-oneclick-cmd">irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex</code>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="install-oneclick-cmd">Copy</button>
       </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Prefer installing into your own Python 3.10+ virtualenv from Git?</p>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Or install manually via <code>pip</code> (isolated <code>.venv</code> recommended on Ubuntu/Debian PEP 668):</p>
       <div class="code-box">
-        <code id="install-git-cmd">pip install git+https://github.com/BlackBadHope/neon-studio.git &amp;&amp; neon-studio</code>
-        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="install-git-cmd">Copy</button>
+        <code id="install-pip-cmd">pip install git+https://github.com/BlackBadHope/neon-studio.git &amp;&amp; neon-studio --root .</code>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-target="install-pip-cmd">Copy</button>
+      </div>
+      <div style="margin-top: 14px; padding: 12px 14px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); font-size: 13px; color: var(--text-muted); display: grid; gap: 6px;">
+        <div><strong style="color: var(--text);">Platform &amp; Browser Transparency:</strong> Silent <strong>Ghost Mode</strong> (hidden Win32 alpha=0 window) is supported on <strong>Windows</strong>. On <strong>macOS and Linux</strong>, Neon Studio runs an isolated Chromium window in standard background/minimized mode (a GUI display is required for initial Google sign-in; headless Linux servers without <code>DISPLAY</code>/<code>WAYLAND_DISPLAY</code> are not supported for login).</div>
+        <div><strong style="color: var(--amber);">Experimental Web UI Bridge Note:</strong> Neon Studio drives the Gemini web interface locally in an isolated Playwright profile using your own account session. Web UI selectors can change when Google updates the site, and you are responsible for complying with Google's Terms of Service. For unattended CI pipelines or SLA workloads, use the official Gemini API or Gemini CLI.</div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
         <a class="btn btn-primary" href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">Open BlackBadHope/neon-studio on GitHub &rarr;</a>
-        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">v0.2.0 Release &amp; Changelog</a>
         <a class="btn btn-secondary" href="/">Explore Full Integrity Harness Suite</a>
       </div>
     </div>
@@ -531,11 +534,11 @@
     }
     tabBtns.forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 
-    // Scenario 1: 3-Stage Hybrid Web Swarm
+    // Scenario 1: 3-Stage Hybrid Web Swarm (Simulated Preview)
     const SWARM_STEPS = [
-      { cls: "t-cmd", txt: "$ neon-studio swarm --task \"harden webhook signature verify\" --stages 0,1,2" },
-      { cls: "t-dim", txt: "[runner] bound to 127.0.0.1:18955 · secret scrubber: ARMED (fail-closed)" },
-      { cls: "t-key", txt: "[stage-0: Deep Research] indexing 38 tracked files (skipping .env, .git, secrets/)" },
+      { cls: "t-cmd", txt: "$ neon-studio swarm \"harden webhook signature verify\" --stage0 deep_research" },
+      { cls: "t-dim", txt: "[runner] connected to 127.0.0.1:18955 · secret scrubber: ARMED (fail-closed) · TokenHealth brake @85%" },
+      { cls: "t-key", txt: "[stage-0: Deep Research] indexing 38 tracked files (skipping .env, .git, .neon-studio, secrets/)" },
       { cls: "t-ok",  txt: "[stage-0: Deep Research] found timing-attack equality check in src/auth/token_guard.py:44" },
       { cls: "t-key", txt: "[stage-1: Gemini 4 Neon] generating atomic CAS patch (expected_sha256=9f4e71b2...e5c12a)" },
       { cls: "t-ok",  txt: "[stage-1: Gemini 4 Neon] patch drafted: hmac.compare_digest + utf-8 explicit encode (+2/-2)" },
@@ -621,8 +624,8 @@
           appendLedger("ok", "GO_APPROVE_ONCE", "atomic write ok · rollback: .bak saved · single-use token consumed");
         } else if (act === "session_files") {
           casBadge.className = "t-ok";
-          casBadge.textContent = "SESSION LEASE ACTIVE (15m)";
-          appendLedger("ok", "GO_SESSION_FILES", "scoped 15m write lease for src/auth/* · secret paths still blocked");
+          casBadge.textContent = "SESSION LEASE ACTIVE (15m TTL · src/auth/)";
+          appendLedger("ok", "GO_SESSION_FILES", "scoped 15m TTL (900s) write/rename lease for path_prefix=src/auth/ · secret paths still blocked");
         } else {
           casBadge.className = "t-err";
           casBadge.textContent = "DENIED & LEASE REVOKED";
@@ -665,40 +668,40 @@
     const qWkTxt = document.getElementById("q-wk-txt");
     const qWkBar = document.getElementById("q-wk-bar");
     document.getElementById("sim-burst").addEventListener("click", () => {
-      q5h = q5h >= 82 ? 34 : Math.min(90, q5h + 8);
+      q5h = q5h >= 85 ? 34 : Math.min(90, q5h + 9);
       qWk = qWk >= 46 ? 22 : Math.min(50, qWk + 3);
       q5hBar.style.width = q5h + "%";
       qWkBar.style.width = qWk + "%";
-      const warn = q5h >= 82;
+      const warn = q5h >= 85;
       q5hBar.classList.toggle("warn", warn);
       q5hTxt.className = warn ? "t-warn" : "t-ok";
-      q5hTxt.textContent = warn ? q5h + "% (AUTO-BRAKE ARMED)" : q5h + "% used";
+      q5hTxt.textContent = warn ? q5h + "% (AUTO-BRAKE ACTIVE >=85%)" : q5h + "% used";
       qWkTxt.textContent = qWk + "% used";
     });
 
-    // OS Install Tabs + Copy
+    // OS Install Tabs + Copy (v0.2.0 1-click installers + manual pip)
     const OS_CMDS = {
       win: {
-        pip: "irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex",
-        git: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio"
+        oneclick: "irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex",
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root ."
       },
       mac: {
-        pip: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
-        git: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio"
+        oneclick: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root ."
       },
       linux: {
-        pip: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
-        git: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio"
+        oneclick: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
+        pip: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio --root ."
       }
     };
+    const oneClickEl = document.getElementById("install-oneclick-cmd");
     const pipEl = document.getElementById("install-pip-cmd");
-    const gitEl = document.getElementById("install-git-cmd");
     document.querySelectorAll(".os-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".os-tab").forEach((b) => b.classList.toggle("active", b === btn));
         const c = OS_CMDS[btn.dataset.os] || OS_CMDS.mac;
+        oneClickEl.textContent = c.oneclick;
         pipEl.textContent = c.pip;
-        gitEl.textContent = c.git;
       });
     });
 
@@ -706,13 +709,26 @@
       btn.addEventListener("click", async () => {
         const el = document.getElementById(btn.dataset.copyTarget);
         if (!el) return;
-        try {
-          await navigator.clipboard.writeText(el.textContent);
-          btn.textContent = "Copied";
-          setTimeout(() => { btn.textContent = "Copy"; }, 1600);
-        } catch {
-          btn.textContent = "Select & Copy";
+        let ok = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try { await navigator.clipboard.writeText(el.textContent); ok = true; } catch (_) {}
         }
+        if (!ok) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = el.textContent;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            ok = Boolean(document.execCommand("copy"));
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn.textContent = ok ? "Copied" : "Select & Copy";
+        btn._copyTimer = setTimeout(() => { btn.textContent = "Copy"; btn._copyTimer = null; }, 1600);
       });
     });
 
