@@ -136,3 +136,31 @@ test("index.html fixes Step 03 CSS grid overflow and surfaces Bot Radar >=2 time
   const tokenAuditLinks = indexHtml.match(/href="\/token-audit"/g) || [];
   assert.ok(tokenAuditLinks.length >= 4, `expected >=4 links to /token-audit in index.html, found ${tokenAuditLinks.length}`);
 });
+
+test("ALL 10 HTML pages ship og:image + summary_large_image and all 3 OG PNG cards are valid 1200x630 PNGs", () => {
+  for (const img of ["og-home.png", "og-token-audit.png", "og-neon-studio.png"]) {
+    const imgPath = path.join(ROOT, img);
+    assert.ok(fs.existsSync(imgPath), `${img} must exist`);
+    const buf = fs.readFileSync(imgPath);
+    assert.equal(buf.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${img} must be a valid PNG`);
+    assert.equal(buf.readUInt32BE(16), 1200, `${img} width must be 1200`);
+    assert.equal(buf.readUInt32BE(20), 630, `${img} height must be 630`);
+  }
+
+  for (const page of ALL_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.match(html, /<meta\s+property="og:image"\s+content="https:\/\/integrityharness\.dev\/og-[a-z-]+\.png"\s*\/?>/, `${page} missing og:image`);
+    assert.match(html, /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/?>/, `${page} missing summary_large_image`);
+    assert.match(html, /<meta\s+name="twitter:image"\s+content="https:\/\/integrityharness\.dev\/og-[a-z-]+\.png"\s*\/?>/, `${page} missing twitter:image`);
+  }
+
+  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(indexHtml.includes("https://github.com/BlackBadHope/agent-token-forensics"), "index.html missing agent-token-forensics repo link");
+  assert.ok(indexHtml.includes("https://github.com/BlackBadHope/agent-killswitch"), "index.html missing agent-killswitch repo link");
+  assert.ok(indexHtml.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "index.html missing Pro Creem link");
+  assert.ok(indexHtml.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "index.html missing Team Creem link");
+  assert.ok(indexHtml.includes("https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5"), "index.html missing Enterprise/Audit Creem link");
+  assert.ok(indexHtml.includes("https://www.creem.io/my-orders/login"), "index.html missing Manage Billing link");
+  assert.ok(indexHtml.includes("https://www.agensi.io/r/BLACKHOPE"), "index.html missing Agensi link");
+  assert.ok(indexHtml.includes("support@integrityharness.dev"), "index.html missing support email");
+});

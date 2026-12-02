@@ -221,15 +221,23 @@ test("token-audit.html and token-audit-engine.js satisfy strict self-only CSP, Z
   assert.doesNotMatch(html, /\bon(?:click|submit|change|input|drop|dragover)\s*=/i, "inline event handlers forbidden");
 });
 
-test("token-audit.html has canonical URL, valid OG/Twitter tags, exact Creem/CLI CTAs, and middleware redirects www", async () => {
+test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image tags, starrable repo/PyPI CTAs, exact Creem/CLI CTAs, and middleware redirects www", async () => {
   const html = fs.readFileSync(tokenAuditHtmlPath, "utf8");
   assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/integrityharness\.dev\/token-audit"\s*\/?>/);
   assert.match(html, /<meta\s+property="og:url"\s+content="https:\/\/integrityharness\.dev\/token-audit"\s*\/?>/);
-  assert.match(html, /<meta\s+name="twitter:card"\s+content="summary"\s*\/?>/);
+  assert.match(html, /<meta\s+property="og:image"\s+content="https:\/\/integrityharness\.dev\/og-token-audit\.png"\s*\/?>/);
+  assert.match(html, /<meta\s+property="og:image:width"\s+content="1200"\s*\/?>/);
+  assert.match(html, /<meta\s+property="og:image:height"\s+content="630"\s*\/?>/);
+  assert.match(html, /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/?>/);
+  assert.match(html, /<meta\s+name="twitter:image"\s+content="https:\/\/integrityharness\.dev\/og-token-audit\.png"\s*\/?>/);
 
   assert.ok(html.includes('from "/token-audit-engine.js"'), "must import /token-audit-engine.js");
+  assert.ok(html.includes("https://github.com/BlackBadHope/agent-token-forensics"), "missing starrable agent-token-forensics GitHub link");
+  assert.ok(html.includes("https://pypi.org/project/agent-token-forensics/"), "missing agent-token-forensics PyPI link");
   assert.ok(html.includes("pipx install agent-token-forensics"), "missing agent-token-forensics pipx CTA");
+  assert.ok(html.includes("uvx agent-token-forensics"), "missing agent-token-forensics uvx CTA");
   assert.ok(html.includes("pipx install integrity-killswitch"), "missing integrity-killswitch pipx CTA");
+  assert.ok(html.includes('id="post-audit-oss"'), "missing post-audit GitHub/CLI funnel bar");
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "missing Pro Creem checkout");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "missing Team Creem checkout");
 

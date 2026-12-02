@@ -10,9 +10,13 @@
   <meta property="og:url" content="https://integrityharness.dev/token-audit" />
   <meta property="og:title" content="Token Audit: 100% Offline Coding Agent JSONL Cost &amp; Cache Auditor" />
   <meta property="og:description" content="Drop a Claude Code or Codex CLI .jsonl session log. 100% client-side JS: disconnect your Wi-Fi and 0 bytes ever leave your machine." />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://integrityharness.dev/og-token-audit.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Token Audit: Offline Coding Agent Token Forensics | Integrity Harness" />
   <meta name="twitter:description" content="Zero-upload browser forensics for Claude Code, Codex CLI, and Gemini JSONL transcripts. Spot cache busts, retry loops, and >80k context bloat in seconds." />
+  <meta name="twitter:image" content="https://integrityharness.dev/og-token-audit.png" />
   <link rel="stylesheet" href="/site-shell.css" />
   <style>
     :root { --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1); --blue-border: rgba(96, 165, 250, 0.35); --maxw: 1120px; }
@@ -47,6 +51,16 @@
     .privacy-copy p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
     .privacy-paths { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
     .privacy-paths code { background: var(--bg-code); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; color: #cbd5e1; }
+
+    .oss-cta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .cli-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); font-family: var(--mono); font-size: 12px; color: #e2e8f0; }
+    .cli-pill code { color: #93c5fd; font-size: 12px; }
+    .cli-copy-btn { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-muted); font-family: var(--mono); font-size: 11px; font-weight: 600; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+    .cli-copy-btn:hover { color: var(--text); border-color: var(--green-border); }
+    .post-audit-oss { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--green-border); background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(19, 24, 34, 0.96)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .post-audit-oss-copy { font-size: 13px; color: var(--text-muted); max-width: 520px; }
+    .post-audit-oss-copy strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .post-audit-oss-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .auditor-shell { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5); }
     .auditor-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); gap: 12px; flex-wrap: wrap; }
@@ -248,6 +262,19 @@
         <strong>prompt-cache busts</strong>, <strong>retry loops</strong>, <strong>uncompacted &gt;80k tails</strong>, and <strong>oversized tool outputs</strong>.
       </p>
 
+      <div class="oss-cta-bar" aria-label="Open-source CLI and GitHub links">
+        <a class="btn btn-green btn-sm" href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer">&#9733; Star on GitHub (MIT)</a>
+        <a class="btn btn-secondary btn-sm" href="https://pypi.org/project/agent-token-forensics/" target="_blank" rel="noopener noreferrer">PyPI: agent-token-forensics</a>
+        <div class="cli-pill">
+          <code>pipx install agent-token-forensics</code>
+          <button type="button" class="cli-copy-btn" data-copy-cmd="pipx install agent-token-forensics">Copy</button>
+        </div>
+        <div class="cli-pill">
+          <code>uvx agent-token-forensics</code>
+          <button type="button" class="cli-copy-btn" data-copy-cmd="uvx agent-token-forensics">Copy</button>
+        </div>
+      </div>
+
       <div class="privacy-callout" role="note" aria-label="Zero-egress privacy guarantee">
         <div class="privacy-icon" aria-hidden="true">0B</div>
         <div class="privacy-copy">
@@ -362,6 +389,25 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="copy-md-btn">Copy Markdown Audit Summary</button>
               </div>
             </div>
+
+            <div class="post-audit-oss" id="post-audit-oss" aria-label="Post-audit GitHub and CLI actions">
+              <div class="post-audit-oss-copy">
+                <strong>Run this audit locally across every session or in CI (0 runtime deps, MIT).</strong>
+                <span>Star <code>agent-token-forensics</code> on GitHub or install the CLI in one command:</span>
+              </div>
+              <div class="post-audit-oss-actions">
+                <a class="btn btn-green btn-sm" href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer">&#9733; Star on GitHub</a>
+                <a class="btn btn-secondary btn-sm" href="https://pypi.org/project/agent-token-forensics/" target="_blank" rel="noopener noreferrer">PyPI</a>
+                <div class="cli-pill">
+                  <code>pipx install agent-token-forensics</code>
+                  <button type="button" class="cli-copy-btn" data-copy-cmd="pipx install agent-token-forensics">Copy</button>
+                </div>
+                <div class="cli-pill">
+                  <code>uvx agent-token-forensics</code>
+                  <button type="button" class="cli-copy-btn" data-copy-cmd="uvx agent-token-forensics">Copy</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -428,7 +474,10 @@
 pipx install integrity-killswitch
 pipx install integrity-evidence-gate</pre>
           </div>
-          <a class="btn btn-secondary" href="/#install" style="width: 100%;">Full 60-Second Install Guide &rarr;</a>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <a class="btn btn-green" href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="width: 100%;">&#9733; Star agent-token-forensics on GitHub</a>
+            <a class="btn btn-secondary" href="https://pypi.org/project/agent-token-forensics/" target="_blank" rel="noopener noreferrer" style="width: 100%;">View on PyPI &amp; Install Guide &rarr;</a>
+          </div>
         </div>
 
         <div class="cta-card">
@@ -1059,6 +1108,23 @@ copyMdBtn.addEventListener("click", async () => {
   } catch {
     copyFeedback.textContent = "Copy failed";
   }
+});
+
+document.querySelectorAll(".cli-copy-btn[data-copy-cmd]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const cmd = btn.getAttribute("data-copy-cmd") || "";
+    if (!cmd) return;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(cmd);
+      }
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    } catch {
+      btn.textContent = "Failed";
+    }
+  });
 });
 </script>
 <script src="/site-shell.js" defer></script>
