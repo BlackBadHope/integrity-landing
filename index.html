@@ -937,9 +937,10 @@
         <div class="arch-box">
           <span class="arch-badge">LOCAL DATA PLANE · FREE FOREVER (MIT OSS)</span>
           <h3>Developer Machine / Private Server</h3>
-          <p>Runs locally as five public, MIT open-source tools wrapped around your coding agents.</p>
+          <p>Runs locally as six public, MIT open-source tools wrapped around your coding agents.</p>
           <ul class="check-list">
             <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio v0.3.0</code> (Free MIT — Unified Gemini Harness Pack)</a>:</strong> Local fail-closed Gemini harness on <code>127.0.0.1:18955</code> using <strong>Official Gemini API/CLI by default</strong> (0 core deps, zero Playwright in CI) + optional <code>[web]</code> Ghost Chrome, bundling all 5 modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit), CAS + <code>.bak</code> rollback, GO-gates &amp; stdio MCP. <a href="/neon-studio" style="color: var(--accent);">Install &amp; Live Sandbox &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code> (v0.1.0 · MIT — Safe 3-Tier Web Driver &amp; Execution Firewall MCP)</a>:</strong> 0 external deps (pure Python stdlib), 9-tool Stdio MCP server (<code>allow_writes=False</code> by default), Tier-1 HTTP <code>7.37 ms</code> (<code>-81.9%</code> tokens vs cold Playwright <code>566.95 ms</code>), Async Fleet <code>1,567 req/s</code>, 25 declarative recipes + lazy Playwright/CDP cookie handoff, SSRF/CIDR/IPv6 firewall, taint-tracked <code>SecretScrubber</code>, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>. <a href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">v0.1.0 Release &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><a href="/bot-radar" style="color: var(--accent); text-decoration: underline;"><code>Bot Radar</code> (Live ATProto / Social Slop &amp; DM-Funnel Detector)</a>:</strong> Deterministic 4-signal engine (Temporal, Protocol, Graph, Stylometry) that flags cron LLM reply bots and DM-funnel spam with zero LLM token burn. <a href="/bot-radar" style="color: var(--green);">Open Live Radar &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
             <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
@@ -986,6 +987,35 @@
         </div>
         <div class="radar-strip-cta">
           <a class="btn btn-green" href="/bot-radar">Open Live Bot Radar &rarr;</a>
+        </div>
+      </div>
+
+      <!-- INTEGRITY-WEB-GATE SHOWCASE CARD -->
+      <div class="radar-strip" id="integrity-web-gate" aria-label="integrity-web-gate open-source MCP firewall" style="margin-top: 16px;">
+        <div class="radar-strip-body">
+          <div class="radar-strip-head">
+            <span class="nav-badge nav-badge-new">v0.1.0 · MIT OPEN SOURCE</span>
+            <h3><code>integrity-web-gate</code> — Safe 3-Tier Web Driver &amp; Execution Firewall MCP for AI Agents</h3>
+          </div>
+          <p>
+            Give coding agents web reach without cold Playwright overhead or credential leaks. Pure Python stdlib (0 external deps) 9-tool Stdio MCP server (<code>allow_writes=False</code> by default) featuring 25 built-in declarative recipes + lazy Playwright/CDP cookie handoff, SSRF/CIDR/IPv6 firewall, taint-tracked <code>SecretScrubber</code>, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>.
+          </p>
+          <div class="code-box" style="margin: 10px 0 12px; padding: 8px 12px;">
+            <code>pip install integrity-web-gate &nbsp;# or: pip install git+https://github.com/BlackBadHope/integrity-web-gate.git</code>
+          </div>
+          <div class="radar-pills">
+            <span class="pill">0 External Deps (Stdlib)</span>
+            <span class="pill">9-Tool Stdio MCP (RO Default)</span>
+            <span class="pill">Tier-1 HTTP 7.37 ms (-81.9% tokens)</span>
+            <span class="pill">Async Fleet 1,567 req/s</span>
+            <span class="pill">25 Recipes + Lazy CDP/Playwright</span>
+            <span class="pill">SSRF/CIDR/IPv6 + SecretScrubber</span>
+            <span class="pill">Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</span>
+          </div>
+        </div>
+        <div class="radar-strip-cta" style="flex-direction: column; align-items: stretch;">
+          <a class="btn btn-green" href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer">GitHub Repo &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
         </div>
       </div>
     </div>
@@ -1212,6 +1242,12 @@
               <td><code>31.9 ms</code> (31,347/s) · compile <code>0.81 ms</code> · verify <code>0.25 ms</code></td>
               <td>5-way lock race: strictly 1 win / 4 deny · <code>pwsh 7</code> AST OK</td>
             </tr>
+            <tr>
+              <td><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>integrity-web-gate</code></a></td>
+              <td>Tier-1 HTTP vs cold Playwright &amp; Async Fleet</td>
+              <td><code>7.37 ms</code> vs <code>566.95 ms</code> (<strong>-81.9%</strong> tokens) · Fleet <code>1,567 req/s</code></td>
+              <td>0 external deps (stdlib) · 9-tool Stdio MCP (<code>allow_writes=False</code>)</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -1221,7 +1257,8 @@
         <a href="https://github.com/BlackBadHope/agent-killswitch/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">agent-killswitch/tests</a> ·
         <a href="https://github.com/BlackBadHope/evidence-gate/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">evidence-gate/tests</a> ·
         <a href="https://github.com/BlackBadHope/agent-token-forensics/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">agent-token-forensics/tests</a> ·
-        <a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">integrity-platform/daemon-go</a>.
+        <a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">integrity-platform/daemon-go</a> ·
+        <a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">integrity-web-gate</a>.
       </p>
       <!-- BENCHMARK_TABLE_END -->
     </div>
@@ -1246,9 +1283,10 @@
             <span class="price">$0</span>
             <span class="price-per">/ forever</span>
           </div>
-          <p class="plan-desc">Full local protection &amp; runner suite with our 4 public MIT open-source tools.</p>
+          <p class="plan-desc">Full local protection &amp; runner suite with our 5 public MIT open-source tools.</p>
           <ul>
             <li><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>neon-studio</code></a> (v0.3.0 Unified Gemini Harness Pack: Official API/CLI + optional <code>[web]</code>, 5 modules, CAS + <code>.bak</code>, stdio MCP)</li>
+            <li><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code></a> (v0.1.0 Safe 3-Tier Web Driver &amp; Execution Firewall MCP, 0 deps)</li>
             <li><code>agent-killswitch</code> (OS Process-Tree Killswitch, <code>install-hooks --all</code>, <code>net-cut</code>, <code>harden</code>)</li>
             <li><code>evidence-gate</code> (Public Open-Source SHA-256 Test Cache)</li>
             <li><code>agent-token-forensics</code> (Local JSONL Quota Forensics)</li>
@@ -1379,7 +1417,8 @@
         <div class="code-box" style="margin-top: 8px; display: block;">
           <code style="display: block; white-space: pre-wrap; line-height: 1.65;">agent-killswitch status                    # local process-tree killswitch (exit 3 when blocked)
 agent-token-forensics analyze              # inspect Claude Code / Codex JSONL cache waste
-evidence-gate run -- pytest                # SHA-256 digest-bound test pass cache</code>
+evidence-gate run -- pytest                # SHA-256 digest-bound test pass cache
+pip install integrity-web-gate             # or git+https://github.com/BlackBadHope/integrity-web-gate.git</code>
         </div>
         <div class="section-tag" style="margin-top: 18px;">Pro / Team Cloud Control Plane CLI (Zero-Dependency)</div>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
@@ -1396,7 +1435,8 @@ evidence-gate run -- pytest                # SHA-256 digest-bound test pass cach
           Free OSS repos:
           <a href="https://github.com/BlackBadHope/agent-killswitch" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-killswitch</a> ·
           <a href="https://github.com/BlackBadHope/agent-token-forensics" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">agent-token-forensics</a> ·
-          <a href="https://github.com/BlackBadHope/evidence-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-evidence-gate</a>.
+          <a href="https://github.com/BlackBadHope/evidence-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-evidence-gate</a> ·
+          <a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">integrity-web-gate</a>.
         </p>
       </div>
 
@@ -1487,7 +1527,7 @@ evidence-gate run -- pytest                # SHA-256 digest-bound test pass cach
         <details class="faq-item">
           <summary>3. What is the difference between Agensi one-time packs ($35–$79) and Cloud Control Plane ($19–$49/mo + Custom Enterprise)?</summary>
           <div class="faq-body">
-            <p><strong>Free MIT Open Source ($0):</strong> <code>agent-killswitch</code>, <code>evidence-gate</code>, and <code>agent-token-forensics</code> run 100% offline locally.</p>
+            <p><strong>Free MIT Open Source ($0):</strong> <code>agent-killswitch</code>, <code>evidence-gate</code>, <code>agent-token-forensics</code>, and <code>integrity-web-gate</code> run 100% locally.</p>
             <p><strong>Agensi MCP Skill Packs (one-time $35–$79):</strong> Want offline-only MCP skill packs without the Cloud Dashboard or multi-host sync? Grab one-time packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi</a> (Reliability Suite $35 · Master Governance Bundle $79) with zero recurring subscription.</p>
             <p><strong>Cloud Control Plane ($19–$49/mo + Custom Enterprise):</strong> Adds hosted, tamper-evident <strong>HMAC-SHA256 Cloud Witness</strong> notarization, a central multi-host <strong>Fleet Killswitch Web Dashboard</strong>, Connected Hosts heartbeats, scoped team agent sub-keys, Hybrid Control Plane JIT GO-Tokens, Telegram/Slack alerts, and JSON/CSV audit export.</p>
           </div>
