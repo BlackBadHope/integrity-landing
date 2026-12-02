@@ -38,6 +38,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg">
     <img src="docs/assets/architecture-light.svg" alt="integrity-landing Cloudflare Pages UI, Edge Middleware, Functions API, and KV Bindings Architecture" width="100%">
   </picture>
 </p>

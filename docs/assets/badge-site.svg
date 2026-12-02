@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="201" height="22" viewBox="0 0 201 22" role="img" aria-label="live: integrityharness.dev">
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="24" viewBox="0 0 216 24" role="img" aria-label="live: integrityharness.dev">
   <title>live: integrityharness.dev</title>
-  <desc>Badge displaying live integrityharness.dev</desc>
-  <clipPath id="r"><rect width="201" height="22" rx="5" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="45" height="22" fill="#1E293B"/>
-    <rect x="45" width="156" height="22" fill="#0D9488"/>
+  <defs><clipPath id="clip-liveintegrityharnessdev"><rect width="216" height="24" rx="6"/></clipPath></defs>
+  <g clip-path="url(#clip-liveintegrityharnessdev)">
+    <rect width="50" height="24" fill="#161b22"/>
+    <rect x="50" width="166" height="24" fill="#0d1117"/>
+    <line x1="50" y1="0" x2="50" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">
-    <text x="22.5" y="14.8">live</text>
-    <text x="123.0" y="14.8">integrityharness.dev</text>
-  </g>
+  <rect x="0.5" y="0.5" width="215" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  <text x="25.0" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">live</text>
+  <text x="133.0" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">integrityharness.dev</text>
 </svg>
