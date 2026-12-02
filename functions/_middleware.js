@@ -28,5 +28,18 @@ export async function onRequest(context) {
     });
   }
 
+  if (
+    (method === "GET" || method === "HEAD") &&
+    (url.pathname === "/pricing" || url.pathname === "/pricing/")
+  ) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: `${CANONICAL_ORIGIN}/#pricing`,
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
   return next();
 }

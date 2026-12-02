@@ -59,3 +59,19 @@ test("Passes through canonical integrityharness.dev without redirect loop", asyn
   assert.equal(nextCalled, true);
   assert.equal(res.status, 200);
 });
+
+test("301 redirects /pricing and /pricing/ to canonical /#pricing anchor", async () => {
+  for (const path of ["/pricing", "/pricing/"]) {
+    let nextCalled = false;
+    const res = await onRequest({
+      request: new Request(`https://integrityharness.dev${path}`, { method: "GET" }),
+      next: async () => {
+        nextCalled = true;
+        return new Response("404", { status: 404 });
+      },
+    });
+    assert.equal(nextCalled, false);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("location"), "https://integrityharness.dev/#pricing");
+  }
+});

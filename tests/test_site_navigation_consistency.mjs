@@ -49,7 +49,7 @@ const CANONICAL_FOOTER_HREFS = [
   "/terms",
   "/.well-known/jwks.json",
   "/api/v1/health",
-  "https://www.creem.io/my-orders",
+  "https://www.creem.io/my-orders/login",
 ];
 
 function extractHrefs(htmlFragment) {
