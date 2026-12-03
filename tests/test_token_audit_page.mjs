@@ -246,6 +246,8 @@ test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image t
   assert.ok(html.includes("https://www.agensi.io/r/BLACKHOPE"), "missing Agensi storefront referral link");
   assert.match(html, /\$35\s*<span>one-time<\/span>/, "missing $35 one-time label");
   assert.match(html, /\$79\s*<span>one-time<\/span>/, "missing $79 one-time label");
+  assert.ok(html.includes("41 tests"), "token-audit.html must reflect v0.2.0 41 tests count");
+  assert.ok(!html.includes("39 tests"), "stale v0.1.2 39 tests count must not remain");
 
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
   assert.ok(indexHtml.includes('href="/token-audit"'), "index.html must link /token-audit");
