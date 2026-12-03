@@ -240,6 +240,12 @@ test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image t
   assert.ok(html.includes('id="post-audit-oss"'), "missing post-audit GitHub/CLI funnel bar");
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "missing Pro Creem checkout");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "missing Team Creem checkout");
+  assert.ok(html.includes('id="lifetime-packs"'), "missing one-time lifetime Agensi packs CTA section");
+  assert.ok(html.includes("https://www.agensi.io/bundles/production-agent-reliability-suite"), "missing Agensi $35 Reliability Suite checkout");
+  assert.ok(html.includes("https://www.agensi.io/bundles/master-all-access-agent-governance-bundle"), "missing Agensi $79 Master Governance Bundle checkout");
+  assert.ok(html.includes("https://www.agensi.io/r/BLACKHOPE"), "missing Agensi storefront referral link");
+  assert.match(html, /\$35\s*<span>one-time<\/span>/, "missing $35 one-time label");
+  assert.match(html, /\$79\s*<span>one-time<\/span>/, "missing $79 one-time label");
 
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
   assert.ok(indexHtml.includes('href="/token-audit"'), "index.html must link /token-audit");
