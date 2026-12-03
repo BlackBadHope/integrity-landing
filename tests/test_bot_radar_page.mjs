@@ -23,7 +23,7 @@ import {
   scoreS3Graph,
   scoreS4Stylometry,
 } from "../functions/_lib/bot_radar_engine.js";
-import { handleBotRadarRequest } from "../functions/api/v1/bot-radar.js";
+import { handleBotRadarRequest, resetBotRadarRateLimitState } from "../functions/api/v1/bot-radar.js";
 import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
 import { onRequest as middlewareOnRequest } from "../functions/_middleware.js";
 
@@ -414,7 +414,7 @@ test("GET /api/v1/bot-radar returns 200 with Cache-Control and security headers"
     { fetchFn: mockFetch, timeoutMs: 3000 }
   );
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get("cache-control"), "public, max-age=300");
+  assert.equal(res.headers.get("cache-control"), "public, max-age=60, s-maxage=60");
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");
   assert.match(res.headers.get("strict-transport-security") || "", /max-age=31536000/);
 
@@ -515,4 +515,75 @@ test("bot-radar.html has canonical URL, valid meta tags, exact Creem/OSS CTAs, a
   });
   assert.equal(redir.status, 301);
   assert.equal(redir.headers.get("location"), "https://integrityharness.dev/bot-radar?handle=b0rk.jvns.ca");
+});
+
+test("[SECURITY P1-4] bot-radar enforces edge cache (60s TTL) and per-IP rate limiting (429 + Retry-After)", async () => {
+  resetBotRadarRateLimitState();
+  const cacheStore = new Map();
+  const mockCache = {
+    async match(req) {
+      const hit = cacheStore.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      cacheStore.set(req.url, res.clone());
+    },
+  };
+
+  let upstreamCalls = 0;
+  const fakeFetch = async (url) => {
+    upstreamCalls += 1;
+    if (String(url).includes("getProfile")) {
+      return new Response(
+        JSON.stringify({
+          did: "did:plc:cachetest123",
+          handle: "alice.bsky.social",
+          displayName: "Alice",
+          followersCount: 120,
+          followsCount: 80,
+          postsCount: 40,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response(JSON.stringify({ feed: [] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+
+  // 1st request -> MISS + upstream fetch + Cache-Control max-age=60
+  const r1 = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?handle=alice.bsky.social", {
+      headers: { "CF-Connecting-IP": "198.51.100.77" },
+    }),
+    { fetchFn: fakeFetch, cache: mockCache, nowMs: 1_700_000_000_000, rateLimitMax: 2 }
+  );
+  assert.equal(r1.status, 200);
+  assert.equal(r1.headers.get("X-Bot-Radar-Cache"), "MISS");
+  assert.match(r1.headers.get("Cache-Control") || "", /max-age=60/);
+  const callsAfterFirst = upstreamCalls;
+  assert.ok(callsAfterFirst >= 1);
+
+  // 2nd request (same handle, different casing) -> HIT with ZERO additional upstream calls
+  const r2 = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?handle=ALICE.BSKY.SOCIAL", {
+      headers: { "CF-Connecting-IP": "198.51.100.77" },
+    }),
+    { fetchFn: fakeFetch, cache: mockCache, nowMs: 1_700_000_005_000, rateLimitMax: 2 }
+  );
+  assert.equal(r2.status, 200);
+  assert.equal(r2.headers.get("X-Bot-Radar-Cache"), "HIT");
+  assert.equal(upstreamCalls, callsAfterFirst, "Cached HIT must not invoke upstream Bluesky API");
+
+  // 3rd request from same IP within window (limit=2) -> 429 Too Many Requests + Retry-After
+  const r3 = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?handle=alice.bsky.social", {
+      headers: { "CF-Connecting-IP": "198.51.100.77" },
+    }),
+    { fetchFn: fakeFetch, cache: mockCache, nowMs: 1_700_000_010_000, rateLimitMax: 2 }
+  );
+  assert.equal(r3.status, 429);
+  assert.ok(Number(r3.headers.get("Retry-After")) >= 1);
+  resetBotRadarRateLimitState();
 });

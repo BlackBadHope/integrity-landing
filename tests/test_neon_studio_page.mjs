@@ -52,7 +52,7 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "must link Integrity Pro Creem checkout");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "must link Integrity Team Creem checkout");
   assert.ok(html.includes("https://github.com/BlackBadHope/neon-studio"), "must link GitHub repo");
-  assert.ok(html.includes("v0.3.0"), "must advertise Neon Studio v0.3.0");
+  assert.ok(html.includes("v0.4.0"), "must advertise Neon Studio v0.4.0");
   assert.ok(
     html.includes("irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex"),
     "must include Windows 1-click install.ps1 command"
@@ -62,12 +62,13 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
     "must include macOS/Linux 1-click install.sh command"
   );
   assert.ok(html.includes("UNIFIED GEMINI HARNESS PACK"), "must highlight Unified Gemini Harness Pack in hero");
-  assert.ok(html.includes("Zero-Playwright CI Core"), "must highlight zero-Playwright CI core");
-  assert.ok(html.includes("releases/tag/v0.3.0"), "must link v0.3.0 GitHub release notes");
+  assert.ok(html.includes("100% ToS-Compliant"), "must highlight 100% ToS-compliant posture");
+  assert.ok(html.includes("releases/tag/v0.4.0"), "must link v0.4.0 GitHub release notes");
   assert.ok(html.includes("15m TTL") && html.includes("path_prefix"), "must document 15m TTL and path_prefix GO-gates");
   assert.ok(html.includes("85% auto-brake") && html.includes(">=85%"), "must document TokenHealth 85% auto-brake");
-  assert.ok(html.includes("Ghost Chrome Bridge Note"), "must include optional [web] Ghost Chrome transparency note");
+  assert.ok(html.includes("Human-in-the-Loop Copy-Paste Web Bridge"), "must document ToS-compliant HITL Copy-Paste Web Bridge");
   assert.ok(html.includes("neon-studio mcp"), "must document built-in stdio MCP server");
+  assert.doesNotMatch(html, /Ghost-Mode|Ghost Chrome|Playwright|pipx?\s+install\s+neon-studio|\bSW_[A-Z]+\b|UltraWeb[A-Za-z]+/i, "must not contain consumer browser automation or PyPI squatting claims");
 });
 
 test("index.html links to /neon-studio in nav and Local Data Plane", () => {

@@ -906,7 +906,7 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="/" class="is-active" aria-current="page">Overview</a>
       <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.4</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
@@ -921,7 +921,7 @@
   <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/" class="is-active" aria-current="page">Overview</a>
     <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.4</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
@@ -1007,12 +1007,12 @@
           <h3>Developer Machine / Private Server</h3>
           <p>Runs locally as six public, MIT open-source tools wrapped around your coding agents.</p>
           <ul class="check-list">
-            <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio v0.3.0</code> (Free MIT — Unified Gemini Harness Pack)</a>:</strong> Local fail-closed Gemini harness on <code>127.0.0.1:18955</code> using <strong>Official Gemini API/CLI by default</strong> (0 core deps, zero Playwright in CI) + optional <code>[web]</code> Ghost Chrome, bundling all 5 modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit), CAS + <code>.bak</code> rollback, GO-gates &amp; stdio MCP. <a href="/neon-studio" style="color: var(--accent);">Install &amp; Live Sandbox &rarr;</a></span></li>
-            <li><span class="mark">+</span><span><strong><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code> (v0.1.0 · MIT — Safe 3-Tier Web Driver &amp; Execution Firewall MCP)</a>:</strong> 0 external deps (pure Python stdlib), 9-tool Stdio MCP server (<code>allow_writes=False</code> by default), Tier-1 HTTP <code>7.37 ms</code> (<code>-81.9%</code> tokens vs cold Playwright <code>566.95 ms</code>), Async Fleet <code>1,567 req/s</code>, 25 declarative recipes + lazy Playwright/CDP cookie handoff, SSRF/CIDR/IPv6 firewall, taint-tracked <code>SecretScrubber</code>, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>. <a href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">v0.1.0 Release &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio v0.4.0</code> (Free MIT — 100% ToS-Compliant Gemini Harness Pack)</a>:</strong> Local fail-closed Gemini harness on <code>127.0.0.1:18955</code> using <strong>Official Gemini API</strong>, <strong>Official Gemini CLI</strong> &amp; <strong>Human-in-the-Loop Copy-Paste Web Bridge</strong> (0 core deps, zero consumer browser automation), bundling all 5 modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit), CAS + <code>.bak</code> rollback, GO-gates &amp; stdio MCP. <a href="/neon-studio" style="color: var(--accent);">Install &amp; Live Sandbox &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code> (v0.2.0 · MIT — Safe 3-Tier Web Driver &amp; Execution Firewall MCP)</a>:</strong> 0 external deps (pure Python stdlib), 9-tool Stdio MCP server (<code>allow_writes=False</code> by default), fuzzer-hardened (1,826 &rarr; 0 B3 findings across PathJail, SecretScrubber &amp; SSRF), Tier-1 HTTP <code>7.37 ms</code> (<code>-81.9%</code> tokens vs cold browser), Async Fleet <code>1,567 req/s</code>, 25 declarative recipes, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>. <a href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">v0.2.0 Release &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><a href="/bot-radar" style="color: var(--accent); text-decoration: underline;"><code>Bot Radar</code> (Live ATProto / Social Slop &amp; DM-Funnel Detector)</a>:</strong> Deterministic 4-signal engine (Temporal, Protocol, Graph, Stylometry) that flags cron LLM reply bots and DM-funnel spam with zero LLM token burn. <a href="/bot-radar" style="color: var(--green);">Open Live Radar &rarr;</a></span></li>
-            <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (OS Process-Ancestry Killswitch):</strong> Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
-            <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (Public Open-Source Evidence Cache):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
-            <li><span class="mark">+</span><span><strong><a href="/token-audit" style="color: var(--green); text-decoration: underline;"><code>agent-token-forensics</code> (Local Quota Forensics &amp; Offline Browser Auditor)</a>:</strong> Read-only JSONL analyzer pinpointing prompt-cache busts, retry loops, &gt;80k uncompacted tails, and oversized tool blobs — 100% offline. <a href="/token-audit" style="color: var(--accent);">Drop a .jsonl in Browser &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (<code>v0.3.3</code> · PyPI <code>integrity-killswitch</code> + Official MCP Registry):</strong> Fail-closed missing state, atomic lockfile, Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs — LLMs can tighten access, never restore it.</span></li>
+            <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (<code>v0.1.2</code> · PyPI <code>integrity-evidence-gate</code>):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites.</span></li>
+            <li><span class="mark">+</span><span><strong><a href="/token-audit" style="color: var(--green); text-decoration: underline;"><code>agent-token-forensics</code> (<code>v0.2.0</code> · PyPI + Official MCP Registry)</a>:</strong> Hardened read-only JSONL analyzer &amp; allowlisted-root MCP server pinpointing prompt-cache busts, retry loops, &gt;80k uncompacted tails, and oversized tool blobs — 100% offline. <a href="/token-audit" style="color: var(--accent);">Drop a .jsonl in Browser &rarr;</a></span></li>
             <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
           </ul>
         </div>
@@ -1062,28 +1062,28 @@
       <div class="radar-strip" id="integrity-web-gate" aria-label="integrity-web-gate open-source MCP firewall" style="margin-top: 16px;">
         <div class="radar-strip-body">
           <div class="radar-strip-head">
-            <span class="nav-badge nav-badge-new">v0.1.0 · MIT OPEN SOURCE</span>
+            <span class="nav-badge nav-badge-new">v0.2.0 · MIT OPEN SOURCE</span>
             <h3><code>integrity-web-gate</code> — Safe 3-Tier Web Driver &amp; Execution Firewall MCP for AI Agents</h3>
           </div>
           <p>
-            Give coding agents web reach without cold Playwright overhead or credential leaks. Pure Python stdlib (0 external deps) 9-tool Stdio MCP server (<code>allow_writes=False</code> by default) featuring 25 built-in declarative recipes + lazy Playwright/CDP cookie handoff, SSRF/CIDR/IPv6 firewall, taint-tracked <code>SecretScrubber</code>, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>.
+            Give coding agents web reach without cold browser overhead or credential leaks. Pure Python stdlib (0 external deps) 9-tool Stdio MCP server (<code>allow_writes=False</code> by default) — fuzzer-hardened (1,826 &rarr; 0 B3 findings) with 25 built-in declarative recipes, PathJail + SSRF/CIDR/IPv6 firewall, taint-tracked <code>SecretScrubber</code>, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>.
           </p>
           <div class="code-box" style="margin: 10px 0 12px; padding: 8px 12px;">
-            <code>pip install integrity-web-gate &nbsp;# or: pip install git+https://github.com/BlackBadHope/integrity-web-gate.git</code>
+            <code>pip install git+https://github.com/BlackBadHope/integrity-web-gate.git</code>
           </div>
           <div class="radar-pills">
             <span class="pill">0 External Deps (Stdlib)</span>
             <span class="pill">9-Tool Stdio MCP (RO Default)</span>
+            <span class="pill">1,826 &rarr; 0 Fuzzer-Hardened</span>
             <span class="pill">Tier-1 HTTP 7.37 ms (-81.9% tokens)</span>
             <span class="pill">Async Fleet 1,567 req/s</span>
-            <span class="pill">25 Recipes + Lazy CDP/Playwright</span>
             <span class="pill">SSRF/CIDR/IPv6 + SecretScrubber</span>
             <span class="pill">Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</span>
           </div>
         </div>
         <div class="radar-strip-cta" style="flex-direction: column; align-items: stretch;">
           <a class="btn btn-green" href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer">GitHub Repo &rarr;</a>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">Release v0.2.0</a>
         </div>
       </div>
     </div>
@@ -1483,10 +1483,11 @@
         </div>
         <div class="section-tag" style="margin-top: 14px;">First 15-Second Verification Commands</div>
         <div class="code-box" style="margin-top: 8px; display: block;">
-          <code style="display: block; white-space: pre-wrap; line-height: 1.65;">agent-killswitch status                    # local process-tree killswitch (exit 3 when blocked)
-agent-token-forensics analyze              # inspect Claude Code / Codex JSONL cache waste
-evidence-gate run -- pytest                # SHA-256 digest-bound test pass cache
-pip install integrity-web-gate             # or git+https://github.com/BlackBadHope/integrity-web-gate.git</code>
+          <code style="display: block; white-space: pre-wrap; line-height: 1.65;">agent-killswitch status                    # v0.3.3 local process-tree killswitch (exit 3 when blocked)
+agent-token-forensics analyze              # v0.2.0 inspect Claude Code / Codex JSONL cache waste
+evidence-gate run -- pytest                # v0.1.2 SHA-256 digest-bound test pass cache
+pip install git+https://github.com/BlackBadHope/integrity-web-gate.git   # v0.2.0 MCP web firewall
+pip install git+https://github.com/BlackBadHope/neon-studio.git          # v0.4.0 100% ToS-clean Gemini harness</code>
         </div>
         <div class="section-tag" style="margin-top: 18px;">Pro / Team Cloud Control Plane CLI (Zero-Dependency)</div>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
@@ -1708,7 +1709,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.3</a>
+        <a href="/neon-studio">Neon Studio v0.4</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1725,7 +1726,7 @@ Remove-Item -Recurse -Force "$HOME\.agent-killswitch", "$HOME\.evidence-gate", "
       </div>
     </div>
     <div class="site-footer-bottom">
-      <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+      <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
       <span>Zero source code upload &middot; MIT Local Data Plane</span>
     </div>
   </div>

@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequest } from "../functions/_middleware.js";
 
-test("301 redirects HTML pages on integrity.subnet.zp.ua and www.integrityharness.dev preserving path & query", async () => {
+test("301 redirects HTML pages on www.integrityharness.dev and env EXTRA_REDIRECT_HOSTS preserving path & query", async () => {
   let nextCalled = false;
   const res = await onRequest({
-    request: new Request("https://integrity.subnet.zp.ua/activate.html?utm_source=linkedin&ref=old", {
+    request: new Request("https://www.integrityharness.dev/activate.html?utm_source=linkedin&ref=old", {
       method: "GET",
     }),
     next: async () => {
@@ -20,19 +20,20 @@ test("301 redirects HTML pages on integrity.subnet.zp.ua and www.integrityharnes
     "https://integrityharness.dev/activate.html?utm_source=linkedin&ref=old"
   );
 
-  const wwwRes = await onRequest({
-    request: new Request("https://www.integrityharness.dev/", { method: "HEAD" }),
+  const aliasRes = await onRequest({
+    request: new Request("https://alias.integrityharness.dev/", { method: "HEAD" }),
+    env: { EXTRA_REDIRECT_HOSTS: "alias.integrityharness.dev" },
     next: async () => new Response("ok"),
   });
-  assert.equal(wwwRes.status, 301);
-  assert.equal(wwwRes.headers.get("location"), "https://integrityharness.dev/");
+  assert.equal(aliasRes.status, 301);
+  assert.equal(aliasRes.headers.get("location"), "https://integrityharness.dev/");
 });
 
-test("Passes through /api/* on integrity.subnet.zp.ua without redirect (Creem webhook & CLI safe)", async () => {
+test("Passes through /api/* on www.integrityharness.dev without redirect (Creem webhook & CLI safe)", async () => {
   for (const [url, method] of [
-    ["https://integrity.subnet.zp.ua/api/v1/health", "GET"],
-    ["https://integrity.subnet.zp.ua/api/creem-webhook", "POST"],
-    ["https://integrity.subnet.zp.ua/api/v1/killswitch/state", "GET"],
+    ["https://www.integrityharness.dev/api/v1/health", "GET"],
+    ["https://www.integrityharness.dev/api/creem-webhook", "POST"],
+    ["https://www.integrityharness.dev/api/v1/killswitch/state", "GET"],
   ]) {
     let nextCalled = false;
     const res = await onRequest({

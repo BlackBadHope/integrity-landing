@@ -50,7 +50,7 @@
 | `index.html`, `neon-studio.html`, `activate.html`, `dashboard.html` | Static Cloudflare Pages UI with strict self-only CSP (zero external CDNs, fonts, or scripts). |
 | `privacy.html`, `security.html`, `terms.html` | Public legal, privacy, and security disclosure pages. |
 | `_headers` | Global edge security headers (`HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, self-only CSP). |
-| `functions/_middleware.js` | Canonical host 301 redirect (`integrity.subnet.zp.ua` / `www.integrityharness.dev` → `integrityharness.dev`) with `/api/*` passthrough. |
+| `functions/_middleware.js` | Canonical host 301 redirect (`www.integrityharness.dev` + optional `EXTRA_REDIRECT_HOSTS` → `integrityharness.dev`) with `/api/*` & `/.well-known/*` passthrough. |
 | `functions/_lib/control_plane.js` | Shared zero-dependency Web Crypto helpers (`SERVICE_VERSION = "1.3.0"`), HMAC-SHA256 signing, plan limits, and anti-SSRF guards. |
 | `functions/api/v1/*`, `functions/api/waitlist.js`, `functions/api/creem-webhook.js` | Edge Control Plane v1 REST API backed by Cloudflare KV namespaces. |
 | `functions/api/v2/[[path]].js`, `functions/.well-known/jwks.json.js` | Strangler v2 service-binding proxy forwarding Platform 2.0 requests and Ed25519 JWKS discovery to `V2_CONTROL_PLANE`. |
@@ -137,10 +137,18 @@ Part of the **[Integrity Harness](https://integrityharness.dev)** mechanical saf
 
 | Repository | Role | Runtime & Status |
 | :--- | :--- | :--- |
-| **[agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)** | OS process-tree emergency stop (`panic` / `resume` blocked for LLM ancestors with `exit 3`), 5-IDE hooks & firewall cutoff | Python 3.10+ stdlib · `v0.3.1` · 66 tests · MIT |
-| **[agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics)** | Strictly read-only JSONL analyzer for prompt-cache bust cliffs, compaction inflections & identical retry loops | Python 3.10+ stdlib · `v0.1.1` · 39 tests · MIT |
-| **[evidence-gate](https://github.com/BlackBadHope/evidence-gate)** | SHA-256 digest-bound test ledger & anti-loop rate-limit FSM to eliminate redundant suite re-runs | Python 3.10+ stdlib · `v0.1.1` · 35/36 tests · MIT |
-| **[integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate)** | Safe 3-Tier Web Driver & Execution Firewall MCP (`allow_writes=False` default), 25 declarative recipes + lazy Playwright/CDP cookie handoff, SSRF/CIDR/IPv6 firewall, taint-tracked `SecretScrubber` & transactional rollback | Python stdlib (0 deps) · `v0.1.0` · MIT |
-| **[integrity-platform](https://github.com/BlackBadHope/integrity-platform)** | Platform 2.0 core: Go daemon (`integrityd`) + Cloudflare Durable Object SQLite + Ed25519 JWKS Witness | Go 1.23+ · Cloudflare Workers DO |
-| **[neon-studio](https://github.com/BlackBadHope/neon-studio)** | Fail-closed local Gemini coding harness with atomic CAS patches, secret scrubber & 3-stage cross-review | `v0.3.0` · MIT |
-| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · `v1.3.0` · 38 tests |
+| **[agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)** | OS process-tree emergency stop (`panic` / `resume` blocked for LLM ancestors with `exit 3`), fail-closed missing state, atomic lockfile, 5-IDE hooks & firewall cutoff | Python 3.10+ stdlib · `v0.3.3` · PyPI `integrity-killswitch` + Official MCP Registry · MIT |
+| **[agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics)** | Hardened strictly read-only JSONL analyzer & allowlisted-root MCP server for prompt-cache bust cliffs, compaction inflections & identical retry loops | Python 3.10+ stdlib · `v0.2.0` · PyPI `agent-token-forensics` + Official MCP Registry · MIT |
+| **[evidence-gate](https://github.com/BlackBadHope/evidence-gate)** | SHA-256 digest-bound test ledger & anti-loop rate-limit FSM to eliminate redundant suite re-runs | Python 3.10+ stdlib · `v0.1.2` · PyPI `integrity-evidence-gate` · MIT |
+| **[integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate)** | Safe 3-Tier Web Driver & Execution Firewall MCP (`allow_writes=False` default), fuzzer-hardened (1,826 → 0 B3 findings across PathJail/SecretScrubber/SSRF), 25 declarative recipes & transactional rollback | Python stdlib (0 deps) · `v0.2.0` · MIT (`git+https://...`) |
+| **[integrity-platform](https://github.com/BlackBadHope/integrity-platform)** | Platform 2.0 core: hardened Go daemon (`integrityd`) + Cloudflare Durable Object SQLite + Ed25519 JWKS Witness | Go 1.23+ · Cloudflare Workers DO · `v2.0.0-alpha.2` · MIT |
+| **[neon-studio](https://github.com/BlackBadHope/neon-studio)** | 100% ToS-compliant local Gemini coding harness (Official Gemini API, Official Gemini CLI & HITL Copy-Paste Bridge) with atomic CAS patches, secret scrubber & 3-stage cross-review | `v0.4.0` · MIT (`git+https://...`) |
+| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · MIT |
+
+---
+
+## License & Independent Status
+
+- **License:** [MIT License](./LICENSE) — Copyright (c) 2026 BlackBadHope.
+- **Security Policy:** See [SECURITY.md](./SECURITY.md).
+- **Disclaimer:** Integrity Harness is an independent open-source project by BlackBadHope and is not affiliated with, endorsed by, or sponsored by Google, Anthropic, OpenAI, Cloudflare, Cursor, or any other third-party vendor.

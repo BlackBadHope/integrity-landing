@@ -213,18 +213,24 @@ export function verifyOwnerAdminToken(request, env) {
 
 /**
  * Verify owner authority for restore/admin actions:
- *   - Scoped agent sub-keys (`role === "agent"`) are ALWAYS denied unless platform OWNER_ADMIN_SECRET is supplied.
+ *   - Scoped agent sub-keys (`role === "agent"`) are ALWAYS denied — even if a platform
+ *     `OWNER_ADMIN_SECRET` header is supplied (strict separation of agent vs owner/admin auth).
  *   - Primary tenant key holders unlock owner controls via their per-tenant `IHO-...` token
  *     (matched via SHA-256 against `license.owner_token_hash`) OR platform `OWNER_ADMIN_SECRET`.
  */
 export async function verifyTenantOwnerToken(request, env, auth) {
-  if (verifyOwnerAdminToken(request, env)) return true;
-  if (!auth || !auth.ok || auth.role === "agent") return false;
+  if (!auth || !auth.ok) return false;
+  if (auth.role === "agent") return false;
   const provided = String(request.headers.get("x-owner-admin-token") || "").trim();
+  if (!provided) return false;
   const expectedHash = String(auth.license?.owner_token_hash || "").trim().toLowerCase();
-  if (!provided || !expectedHash) return false;
-  const providedHash = await sha256Hex(provided);
-  return timingSafeEqualStr(providedHash, expectedHash);
+  if (expectedHash) {
+    const providedHash = await sha256Hex(provided);
+    if (timingSafeEqualStr(providedHash, expectedHash)) {
+      return true;
+    }
+  }
+  return verifyOwnerAdminToken(request, env);
 }
 
 export function validateWebhookUrl(raw) {
@@ -252,8 +258,6 @@ export function validateWebhookUrl(raw) {
     host.endsWith(".internal") ||
     host === "integrityharness.dev" ||
     host.endsWith(".integrityharness.dev") ||
-    host === "integrity.subnet.zp.ua" ||
-    host.endsWith(".integrity.subnet.zp.ua") ||
     host === "integrity-harness.pages.dev" ||
     host.endsWith(".integrity-harness.pages.dev") ||
     host.startsWith("[") ||

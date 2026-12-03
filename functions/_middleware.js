@@ -1,19 +1,29 @@
 const CANONICAL_ORIGIN = "https://integrityharness.dev";
-const REDIRECT_HOSTS = new Set([
-  "integrity.subnet.zp.ua",
+const DEFAULT_REDIRECT_HOSTS = new Set([
   "www.integrityharness.dev",
 ]);
 
+function isRedirectHost(host, env) {
+  if (DEFAULT_REDIRECT_HOSTS.has(host)) return true;
+  const extra = String(env?.EXTRA_REDIRECT_HOSTS || "").trim();
+  if (!extra) return false;
+  return extra
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(host);
+}
+
 export async function onRequest(context) {
-  const { request, next } = context;
+  const { request, next, env } = context;
   const method = (request.method || "GET").toUpperCase();
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
 
   // Preserve all /api/* and /.well-known/* endpoints (Creem webhooks, CLI health/sync,
-  // and Ed25519 JWKS discovery) on legacy alias hosts without redirecting so zero integrations break.
+  // and Ed25519 JWKS discovery) on alias hosts without redirecting so zero integrations break.
   if (
-    REDIRECT_HOSTS.has(host) &&
+    isRedirectHost(host, env) &&
     (method === "GET" || method === "HEAD") &&
     !url.pathname.startsWith("/api/") &&
     !url.pathname.startsWith("/.well-known/")

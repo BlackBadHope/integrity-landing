@@ -67,7 +67,7 @@
       <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.3</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.4</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
@@ -82,7 +82,7 @@
     <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/">Overview</a>
     <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.3</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.4</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
@@ -98,7 +98,7 @@
     <article class="wrap">
       <a class="back" href="/">&larr; Back to Integrity Harness</a>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective date: November 29, 2026 &middot; Operator: Integrity Harness (BlackBadHope)</p>
+      <p class="updated">Effective date: December 3, 2026 &middot; Data Controller / Independent Operator: BlackBadHope (Integrity Harness, independent open-source project &amp; SaaS operator) &middot; Contact: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a></p>
 
       <h2>1. Local-First Principle (Zero Source Code Upload)</h2>
       <p>
@@ -126,20 +126,28 @@
         <li><strong>Cloudflare Pages &amp; Workers KV:</strong> Hosts the web application, API functions, and tenant control-plane metadata. All traffic is protected by <strong>TLS encryption in transit</strong> (with HSTS), and stored KV values benefit from <strong>Cloudflare KV encryption-at-rest</strong>.</li>
         <li><strong>SHA-256 Key Hashing &amp; One-Time Owner Tokens:</strong> Primary Bearer license keys (<code>IH-</code>), scoped agent sub-keys (<code>IHA-</code>), and tenant owner tokens (<code>IHO-</code>) are verified via <strong>SHA-256 cryptographic hashes</strong> (<code>key:&lt;sha256&gt;</code>, <code>subkey:&lt;sha256&gt;</code>, <code>owner_token_hash</code>). One-time <code>IHO-</code> owner unlock tokens are permanently burned from KV upon first claim, and authentication records never store plaintext keys or owner tokens.</li>
         <li><strong>Write-Only Alert Webhook Configuration:</strong> Optional Telegram bot tokens and Slack/Discord webhook URLs saved for fleet alerts are stored in Cloudflare KV (encrypted at rest by Cloudflare) and exposed strictly as <strong>write-only</strong> configuration — API reads return only configured flags and destination hostname metadata, never raw tokens or webhook URLs.</li>
+        <li><strong>Telegram (Operator Operational Alerts Subprocessor):</strong> When a user submits the waitlist form or completes a Creem.io subscription event, our Cloudflare Pages Functions forward a minimal operational alert (plan tier, event type, and waitlist/order reference — never passwords, license secrets, or source code) to the operator via the Telegram Bot API so support and fulfillment issues are caught immediately.</li>
         <li><strong>Creem.io:</strong> Merchant of Record for subscription checkout, billing, receipts, and tax compliance.</li>
       </ul>
 
-      <h2>5. Data Retention &amp; Deletion</h2>
+      <h2>5. Data Retention, GDPR Rights &amp; Deletion</h2>
       <p>
-        We retain license and waitlist records only for as long as needed to operate your subscription or fulfill legal
-        accounting obligations. You may request export or deletion of your email and tenant metadata at any time by
-        emailing <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>. We process deletion requests within 14 days.
+        We process data under contractual necessity (to deliver paid Cloud Control Plane access), consent (waitlist signups),
+        and legitimate interest (abuse prevention and security auditing). Under GDPR and equivalent privacy laws, you have the
+        right to access, rectify, export, restrict, or erase your personal data. We retain license and waitlist records only
+        for as long as needed to operate your subscription or fulfill legal accounting obligations. Email
+        <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> to exercise any privacy right; deletion
+        requests are completed within 14 days.
       </p>
 
-      <h2>6. Contact</h2>
+      <h2>6. Governing Law &amp; Contact</h2>
       <p>
-        For privacy questions or data deletion requests, contact us at
-        <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.
+        Data controller: <strong>BlackBadHope / Integrity Harness</strong> (independent operator; not affiliated with Google,
+        Anthropic, OpenAI, Cloudflare, or other third-party vendors). Privacy inquiries, security notices, and data subject
+        requests: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> (or
+        <a href="mailto:security@integrityharness.dev">security@integrityharness.dev</a> for security reports). This Privacy
+        Policy is governed by the laws of Ukraine, without prejudice to mandatory consumer and data protection rights in your
+        jurisdiction (including EU/EEA GDPR).
       </p>
     </article>
   </main>
@@ -170,7 +178,7 @@
         <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.3</a>
+        <a href="/neon-studio">Neon Studio v0.4</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -187,7 +195,7 @@
         </div>
       </div>
       <div class="site-footer-bottom">
-        <span>&copy; 2026 Integrity Harness &middot; Built by BlackBadHope</span>
+        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
         <span>Zero source code upload &middot; MIT Local Data Plane</span>
       </div>
     </div>

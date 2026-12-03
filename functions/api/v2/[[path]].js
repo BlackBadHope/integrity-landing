@@ -1,14 +1,12 @@
 /**
  * Strangler Proxy for Platform 2.0 Control Plane (`/api/v2/*`).
  *
- * Routes `/api/v2/*` requests arriving on Cloudflare Pages custom domains
- * (e.g. `integrity.subnet.zp.ua`, `integrityharness.dev`) to the Platform 2.0
- * Durable Objects Worker via `env.V2_CONTROL_PLANE` Service Binding when bound,
- * or falls back to HTTPS `fetch` against `env.V2_CONTROL_PLANE_URL` (defaulting
- * to the live Platform 2.0 staging Worker).
+ * Routes `/api/v2/*` requests arriving on `https://integrityharness.dev` to the
+ * Platform 2.0 Durable Objects Worker via `env.V2_CONTROL_PLANE` Service Binding
+ * when bound, or via explicit `env.CONTROL_PLANE_ORIGIN` (or legacy
+ * `env.V2_CONTROL_PLANE_URL`). Fails closed with 503 JSON when unconfigured.
  */
 
-const DEFAULT_V2_CONTROL_PLANE_URL = "https://integrity-control-plane-v2-staging.dirl2030.workers.dev";
 const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "DELETE", "OPTIONS"]);
 const FORWARDED_HEADERS = [
   "authorization",
@@ -20,25 +18,42 @@ const FORWARDED_HEADERS = [
   "cf-connecting-ip",
 ];
 
+function jsonError(status, error, message, extraHeaders = {}) {
+  return new Response(JSON.stringify({ error, message }), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...extraHeaders,
+    },
+  });
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const method = String(request.method || "GET").toUpperCase();
 
   if (!ALLOWED_METHODS.has(method)) {
-    return new Response(
-      JSON.stringify({ error: "METHOD_NOT_ALLOWED", message: `Method ${method} is not allowed on /api/v2/*` }),
-      {
-        status: 405,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          Allow: "GET, POST, PUT, DELETE, OPTIONS",
-        },
-      },
+    return jsonError(405, "METHOD_NOT_ALLOWED", `Method ${method} is not allowed on /api/v2/*`, {
+      Allow: "GET, POST, PUT, DELETE, OPTIONS",
+    });
+  }
+
+  const hasBinding = Boolean(env?.V2_CONTROL_PLANE && typeof env.V2_CONTROL_PLANE.fetch === "function");
+  const configuredOrigin = String(env?.CONTROL_PLANE_ORIGIN || env?.V2_CONTROL_PLANE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (!hasBinding && !configuredOrigin) {
+    return jsonError(
+      503,
+      "CONTROL_PLANE_UNCONFIGURED",
+      "Platform 2.0 control plane origin is not configured (set V2_CONTROL_PLANE binding or CONTROL_PLANE_ORIGIN)"
     );
   }
 
   const incomingUrl = new URL(request.url);
-  const baseUrl = String(env?.V2_CONTROL_PLANE_URL || DEFAULT_V2_CONTROL_PLANE_URL).replace(/\/+$/, "");
+  const baseUrl = configuredOrigin || "https://v2-control-plane.internal";
   const targetUrl = `${baseUrl}${incomingUrl.pathname}${incomingUrl.search}`;
 
   const headers = new Headers();
@@ -63,10 +78,9 @@ export async function onRequest(context) {
     body,
   });
 
-  const upstreamRes =
-    env?.V2_CONTROL_PLANE && typeof env.V2_CONTROL_PLANE.fetch === "function"
-      ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
-      : await fetch(upstreamReq);
+  const upstreamRes = hasBinding
+    ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
+    : await fetch(upstreamReq);
 
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,

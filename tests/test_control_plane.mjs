@@ -1146,7 +1146,6 @@ test("[P0-7 + P1-4 + P2] ks_panic survives stale ks overwrite, anti-SSRF self-bl
   // Anti-SSRF blocks self-referential control plane domains
   assert.equal(validateWebhookUrl("https://integrityharness.dev/api/waitlist").ok, false);
   assert.equal(validateWebhookUrl("https://www.integrityharness.dev/api/waitlist").ok, false);
-  assert.equal(validateWebhookUrl("https://integrity.subnet.zp.ua/api/waitlist").ok, false);
   assert.equal(validateWebhookUrl("https://integrity-harness.pages.dev/api/waitlist").ok, false);
 
   // Exact plan limits (no substring "49"/"149" traps)
@@ -1388,7 +1387,7 @@ test("[STRANGLER v2] Creem webhook syncs plan provisioning and suspension to Pla
   });
   const buySig = await hmacSha256Hex(buyBody, env.CREEM_WEBHOOK_SECRET);
   const rBuy = await creemWebhook({
-    request: new Request("https://integrity.subnet.zp.ua/api/creem-webhook", {
+    request: new Request("https://integrityharness.dev/api/creem-webhook", {
       method: "POST",
       headers: { "content-type": "application/json", "creem-signature": buySig },
       body: buyBody,
@@ -1410,7 +1409,7 @@ test("[STRANGLER v2] Creem webhook syncs plan provisioning and suspension to Pla
   });
   const cancelSig = await hmacSha256Hex(cancelBody, env.CREEM_WEBHOOK_SECRET);
   const rCancel = await creemWebhook({
-    request: new Request("https://integrity.subnet.zp.ua/api/creem-webhook", {
+    request: new Request("https://integrityharness.dev/api/creem-webhook", {
       method: "POST",
       headers: { "content-type": "application/json", "creem-signature": cancelSig },
       body: cancelBody,
@@ -1460,14 +1459,14 @@ test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwk
 
   // 1. POST /api/v2/go/issue with auth + tenant + origin + IP + JSON body
   const postRes = await v2ApiProxy({
-    request: new Request("https://integrity.subnet.zp.ua/api/v2/go/issue?strict=1", {
+    request: new Request("https://integrityharness.dev/api/v2/go/issue?strict=1", {
       method: "POST",
       headers: {
         Authorization: "Bearer intg_v2_test_token_1234",
         "Content-Type": "application/json",
         "X-Integrity-Tenant": "tenant-acme-prod",
         "X-Bootstrap-Secret": "boot_test_secret",
-        Origin: "https://integrity.subnet.zp.ua",
+        Origin: "https://integrityharness.dev",
         "CF-Connecting-IP": "203.0.113.42",
       },
       body: JSON.stringify({ category: "deploy", ttl_seconds: 300 }),
@@ -1484,15 +1483,15 @@ test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwk
   assert.equal(seen[0].contentType, "application/json");
   assert.equal(seen[0].tenant, "tenant-acme-prod");
   assert.equal(seen[0].bootstrap, "boot_test_secret");
-  assert.equal(seen[0].origin, "https://integrity.subnet.zp.ua");
+  assert.equal(seen[0].origin, "https://integrityharness.dev");
   assert.equal(seen[0].ip, "203.0.113.42");
   assert.deepEqual(JSON.parse(seen[0].bodyText), { category: "deploy", ttl_seconds: 300 });
 
   // 2. GET /.well-known/jwks.json
   const jwksRes = await v2JwksProxy({
-    request: new Request("https://integrity.subnet.zp.ua/.well-known/jwks.json", {
+    request: new Request("https://integrityharness.dev/.well-known/jwks.json", {
       method: "GET",
-      headers: { Origin: "https://integrity.subnet.zp.ua", "CF-Connecting-IP": "203.0.113.42" },
+      headers: { Origin: "https://integrityharness.dev", "CF-Connecting-IP": "203.0.113.42" },
     }),
     env,
   });
@@ -1503,12 +1502,12 @@ test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwk
   assert.equal(seen.length, 2);
   assert.equal(seen[1].method, "GET");
   assert.equal(seen[1].pathname, "/.well-known/jwks.json");
-  assert.equal(seen[1].origin, "https://integrity.subnet.zp.ua");
+  assert.equal(seen[1].origin, "https://integrityharness.dev");
 
-  // 3. _middleware.js MUST exempt /.well-known/* (and /api/*) from 301 redirect on legacy alias host
+  // 3. _middleware.js MUST exempt /.well-known/* (and /api/*) from 301 redirect on alias host
   let nextCalled = false;
   const jwksMwRes = await middlewareRedirect({
-    request: new Request("https://integrity.subnet.zp.ua/.well-known/jwks.json", { method: "GET" }),
+    request: new Request("https://www.integrityharness.dev/.well-known/jwks.json", { method: "GET" }),
     next: async () => {
       nextCalled = true;
       return new Response(JSON.stringify({ keys: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -1517,11 +1516,85 @@ test("[STRANGLER v2] Pages proxy handlers forward /api/v2/* and /.well-known/jwk
   assert.equal(nextCalled, true);
   assert.equal(jwksMwRes.status, 200);
 
-  // While HTML pages on legacy alias host STILL 301 redirect to https://integrityharness.dev
+  // While HTML pages on alias host STILL 301 redirect to https://integrityharness.dev
   const htmlMwRes = await middlewareRedirect({
-    request: new Request("https://integrity.subnet.zp.ua/security.html", { method: "GET" }),
+    request: new Request("https://www.integrityharness.dev/security.html", { method: "GET" }),
     next: async () => new Response("unexpected", { status: 200 }),
   });
   assert.equal(htmlMwRes.status, 301);
   assert.equal(htmlMwRes.headers.get("Location"), "https://integrityharness.dev/security.html");
+});
+
+test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWNER_ADMIN_SECRET cannot bypass agent role", async () => {
+  // 1. Unconfigured v2 proxy MUST fail closed with 503 JSON (no hardcoded staging origin fallback)
+  const unconfApi = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/health", { method: "GET" }),
+    env: {},
+  });
+  assert.equal(unconfApi.status, 503);
+  assert.equal((await unconfApi.json()).error, "CONTROL_PLANE_UNCONFIGURED");
+
+  const unconfJwks = await v2JwksProxy({
+    request: new Request("https://integrityharness.dev/.well-known/jwks.json", { method: "GET" }),
+    env: {},
+  });
+  assert.equal(unconfJwks.status, 503);
+  assert.equal((await unconfJwks.json()).error, "CONTROL_PLANE_UNCONFIGURED");
+
+  // 2. Scoped agent sub-key (role === "agent") MUST NEVER unlock owner controls even with OWNER_ADMIN_SECRET
+  const env = makeEnv();
+  const masterKey = await issueActiveLicense(env, "ord_p119_1", "sec@acme.dev");
+  const claimRes = await licenseClaim({
+    request: new Request("https://integrityharness.dev/api/v1/license/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order_id: "ord_p119_1", email: "sec@acme.dev" }),
+    }),
+    env,
+  });
+  const ownerToken = (await claimRes.json()).owner_token;
+  assert.ok(ownerToken);
+
+  // Create scoped agent sub-key
+  const createKeyRes = await keysPost({
+    request: new Request("https://integrityharness.dev/api/v1/keys/manage", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${masterKey}`,
+        "x-owner-admin-token": ownerToken,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ label: "ci-agent", host_id: "ci-01" }),
+    }),
+    env,
+  });
+  assert.equal(createKeyRes.status, 201);
+  const agentKey = (await createKeyRes.json()).agent_key;
+  assert.ok(agentKey.startsWith("IHA-"));
+
+  // Agent triggers PANIC (allowed tighten)
+  const panicRes = await ksPost({
+    request: new Request("https://integrityharness.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: { authorization: `Bearer ${agentKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "panic", reason: "test_lock" }),
+    }),
+    env,
+  });
+  assert.equal(panicRes.status, 200);
+
+  // Agent attempts RESUME while supplying global OWNER_ADMIN_SECRET -> MUST BE REJECTED (403)!
+  const bypassAttempt = await ksPost({
+    request: new Request("https://integrityharness.dev/api/v1/killswitch/state", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${agentKey}`,
+        "x-owner-admin-token": env.OWNER_ADMIN_SECRET,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ action: "resume" }),
+    }),
+    env,
+  });
+  assert.equal(bypassAttempt.status, 403, "OWNER_ADMIN_SECRET must NEVER bypass role === 'agent' restriction");
 });

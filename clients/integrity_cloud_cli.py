@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_BASE_URL = "https://integrity.subnet.zp.ua"
+DEFAULT_BASE_URL = "https://integrityharness.dev"
 USER_AGENT = "integrity-harness-cli/1.3"
 MAX_PAYLOAD_BYTES = 16 * 1024
 _UNSAFE_ID_CHARS = re.compile(r"[^A-Za-z0-9._:-]+")
