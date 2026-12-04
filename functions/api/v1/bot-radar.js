@@ -11,9 +11,13 @@ import { jsonResponse } from "../../_lib/control_plane.js";
 import {
   BotRadarFetchError,
   analyzeActor,
+  createActorSample,
+  detectPlatformAndHandle,
   fetchBlueskyActor,
+  fetchXActor,
   isValidBlueskyActor,
-  normalizeHandle,
+  isValidXHandle,
+  normalizeXHandle,
 } from "../../_lib/bot_radar_engine.js";
 
 const DEFAULT_LIMIT = 30;
@@ -126,13 +130,28 @@ export async function handleBotRadarRequest(request, options = {}) {
   }
 
   const rawHandle = url.searchParams.get("handle") || url.searchParams.get("actor") || "";
-  const handle = normalizeHandle(rawHandle);
-  if (!handle || !isValidBlueskyActor(handle)) {
+  const rawPlatform = url.searchParams.get("platform") || "";
+  const { platform, handle } = detectPlatformAndHandle(rawHandle, rawPlatform);
+
+  if (platform === "x") {
+    if (!handle || !isValidXHandle(handle)) {
+      return jsonResponse(
+        {
+          ok: false,
+          platform: "x",
+          handle: handle || null,
+          error: "Invalid X (x.com) handle. Use e.g. levelsio, grok, or https://x.com/handle",
+        },
+        400
+      );
+    }
+  } else if (!handle || !isValidBlueskyActor(handle)) {
     return jsonResponse(
       {
         ok: false,
+        platform: "bluesky",
         handle: handle || null,
-        error: "Invalid Bluesky handle or DID. Use e.g. b0rk.jvns.ca, name.bsky.social, or did:plc:...",
+        error: "Invalid Bluesky handle or DID. Use e.g. b0rk.jvns.ca, name.bsky.social, or did:plc:... (or select X / paste x.com/handle)",
       },
       400
     );
@@ -142,7 +161,7 @@ export async function handleBotRadarRequest(request, options = {}) {
 
   // Check Cloudflare Edge Cache (caches.default) using canonicalized key
   const edgeCache = resolveDefaultEdgeCache(options);
-  const cacheKeyUrl = `https://integrityharness.dev/api/v1/bot-radar?handle=${encodeURIComponent(handle)}&limit=${limit}`;
+  const cacheKeyUrl = `https://integrityharness.dev/api/v1/bot-radar?platform=${encodeURIComponent(platform)}&handle=${encodeURIComponent(handle)}&limit=${limit}`;
   const cacheKeyReq = new Request(cacheKeyUrl, { method: "GET" });
 
   if (edgeCache && typeof edgeCache.match === "function") {
@@ -163,17 +182,32 @@ export async function handleBotRadarRequest(request, options = {}) {
   }
 
   try {
-    const actor = await fetchBlueskyActor(handle, { limit, timeoutMs, fetchFn });
+    let actor;
+    let scanCoverage = "full_bluesky_public_feed";
+    let profileUrl = `https://bsky.app/profile/${encodeURIComponent(handle)}`;
+    if (platform === "x") {
+      const xFetched = await fetchXActor(handle, { limit, timeoutMs, fetchFn });
+      actor = xFetched.actor;
+      scanCoverage = xFetched.scan_coverage;
+      profileUrl = `https://x.com/${encodeURIComponent(actor.handle || handle)}`;
+    } else {
+      actor = await fetchBlueskyActor(handle, { limit, timeoutMs, fetchFn });
+    }
     const result = analyzeActor(actor);
     const resp = jsonResponse(
       {
         ok: true,
+        platform,
+        profile_url: profileUrl,
+        scan_coverage: scanCoverage,
+        prototype_notice:
+          "Experimental zero-LLM prototype heuristics. Scores are preliminary telemetry and may contain inaccuracies.",
         ...result,
       },
       200,
       {
         "Cache-Control": `public, max-age=${EDGE_CACHE_TTL_SEC}, s-maxage=${EDGE_CACHE_TTL_SEC}`,
-        "X-Bot-Radar-Engine": "zero-llm-deterministic-v1",
+        "X-Bot-Radar-Engine": "zero-llm-deterministic-v2.2",
         "X-Bot-Radar-Cache": "MISS",
       }
     );
@@ -191,18 +225,125 @@ export async function handleBotRadarRequest(request, options = {}) {
   } catch (err) {
     if (err instanceof BotRadarFetchError) {
       if (err.code === "INVALID_HANDLE") {
-        return jsonResponse({ ok: false, handle, error: "Invalid Bluesky handle or DID" }, 400);
+        return jsonResponse({ ok: false, platform, handle, error: err.message }, 400);
       }
       if (err.code === "NOT_FOUND") {
-        return jsonResponse({ ok: false, handle, error: "Bluesky actor not found" }, 404);
+        return jsonResponse(
+          { ok: false, platform, handle, error: platform === "x" ? "X account not found" : "Bluesky actor not found" },
+          404
+        );
       }
       if (err.code === "TIMEOUT") {
-        return jsonResponse({ ok: false, handle, error: "Upstream Bluesky API timed out" }, 504);
+        return jsonResponse(
+          { ok: false, platform, handle, error: platform === "x" ? "Upstream X API timed out" : "Upstream Bluesky API timed out" },
+          504
+        );
       }
-      return jsonResponse({ ok: false, handle, error: "Upstream Bluesky API error" }, 502);
+      return jsonResponse(
+        { ok: false, platform, handle, error: platform === "x" ? "Upstream X API error" : "Upstream Bluesky API error" },
+        502
+      );
     }
-    return jsonResponse({ ok: false, handle, error: "Upstream Bluesky API error" }, 502);
+    return jsonResponse(
+      { ok: false, platform, handle, error: platform === "x" ? "Upstream X API error" : "Upstream Bluesky API error" },
+      502
+    );
   }
+}
+
+export async function handleBotRadarPostRequest(request, options = {}) {
+  const nowMs = typeof options.nowMs === "number" ? options.nowMs : Date.now();
+  const rlMax =
+    typeof options.rateLimitMax === "number" && options.rateLimitMax > 0
+      ? options.rateLimitMax
+      : DEFAULT_RL_MAX_REQUESTS;
+  const rlWindowMs =
+    typeof options.rateLimitWindowMs === "number" && options.rateLimitWindowMs > 0
+      ? options.rateLimitWindowMs
+      : DEFAULT_RL_WINDOW_MS;
+
+  const clientIp = extractClientIp(request);
+  const rl = checkPerIpRateLimit(clientIp, { nowMs, maxRequests: rlMax, windowMs: rlWindowMs });
+  if (!rl.allowed) {
+    return jsonResponse(
+      { ok: false, error: "Rate limit exceeded for Bot Radar lookups.", retry_after_seconds: rl.retryAfterSec },
+      429,
+      { "Retry-After": String(rl.retryAfterSec), "Cache-Control": "no-store" }
+    );
+  }
+
+  let body;
+  try {
+    const rawText = await request.text();
+    if (rawText.length > 48_000) {
+      return jsonResponse({ ok: false, error: "Payload too large (max 48 KB)." }, 413);
+    }
+    body = JSON.parse(rawText);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400);
+  }
+
+  const platform = String(body?.platform || "x").toLowerCase() === "bluesky" ? "bluesky" : "x";
+  const handle = platform === "x" ? normalizeXHandle(body?.handle || "pasted_x_account") : String(body?.handle || "").trim().replace(/^@+/, "");
+  const rawPosts = Array.isArray(body?.posts) ? body.posts.slice(0, MAX_LIMIT) : [];
+  if (rawPosts.length === 0) {
+    return jsonResponse({ ok: false, error: "Provide at least 1 post in `posts` array for pasted-post analysis." }, 400);
+  }
+
+  const posts = rawPosts
+    .map((p, idx) => {
+      if (typeof p === "string") {
+        const txt = p.trim().slice(0, 1000);
+        return txt ? { post_id: `paste-${idx}`, text: txt, is_reply: txt.startsWith("@") } : null;
+      }
+      if (p && typeof p === "object" && String(p.text || "").trim()) {
+        return {
+          post_id: String(p.post_id || `paste-${idx}`),
+          text: String(p.text).trim().slice(0, 1000),
+          created_at: String(p.created_at || ""),
+          is_reply: Boolean(p.is_reply || String(p.text).trim().startsWith("@")),
+          reply_parent_author: p.reply_parent_author ? String(p.reply_parent_author) : null,
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
+
+  if (posts.length === 0) {
+    return jsonResponse({ ok: false, error: "No non-empty post texts found." }, 400);
+  }
+
+  const actor = createActorSample({
+    platform,
+    actor_id: handle || "pasted_account",
+    handle: handle || "pasted_account",
+    display_name: String(body?.display_name || ""),
+    bio: String(body?.bio || "").slice(0, 500),
+    followers_count: body?.followers_count ?? null,
+    follows_count: body?.follows_count ?? null,
+    posts_count: body?.posts_count ?? posts.length,
+    posts,
+  });
+
+  const result = analyzeActor(actor);
+  const profileUrl =
+    platform === "x" && isValidXHandle(handle)
+      ? `https://x.com/${encodeURIComponent(handle)}`
+      : "";
+
+  return jsonResponse(
+    {
+      ok: true,
+      platform,
+      profile_url: profileUrl,
+      scan_coverage: "user_pasted_posts_5family",
+      prototype_notice:
+        "Experimental zero-LLM prototype heuristics over user-supplied sample posts. Preliminary telemetry only.",
+      ...result,
+    },
+    200,
+    { "Cache-Control": "no-store", "X-Bot-Radar-Engine": "zero-llm-deterministic-v2.2" }
+  );
 }
 
 export async function onRequestGet(context) {
@@ -213,4 +354,8 @@ export async function onRequestGet(context) {
     timeoutMs: DEFAULT_TIMEOUT_MS,
     waitUntil: typeof context?.waitUntil === "function" ? context.waitUntil.bind(context) : undefined,
   });
+}
+
+export async function onRequestPost(context) {
+  return handleBotRadarPostRequest(context.request);
 }

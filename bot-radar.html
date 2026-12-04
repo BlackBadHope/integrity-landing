@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bot Radar — Free Zero-LLM Bluesky Bot &amp; Spam Forensics Scanner | Integrity Harness</title>
-  <meta name="description" content="Inspect any public Bluesky handle or DID with 5 orthogonal deterministic signal families (cron cadence, ATProto reply.root invariants, graph fanout, LLM stylometry, velocity). Zero LLM token burn." />
+  <title>Bot Radar — Free Zero-LLM X (x.com) &amp; Bluesky Bot Forensics Scanner &amp; Prototype Index | Integrity Harness</title>
+  <meta name="description" content="Inspect public X (x.com) and Bluesky accounts with 5 orthogonal deterministic signal families plus our experimental multi-platform prototype bot index &amp; benchmarks. Zero LLM token burn." />
   <link rel="canonical" href="https://integrityharness.dev/bot-radar" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://integrityharness.dev/bot-radar" />
-  <meta property="og:title" content="Bot Radar — Free Zero-LLM Bluesky Bot &amp; Spam Forensics Scanner" />
-  <meta property="og:description" content="Deterministic 5-family forensics for Bluesky handles &amp; DIDs: cron lock, ATProto malformed reply.root bugs, stranger drive-by fanout, LLM stylometry &amp; DM-funnel spam. Zero LLM cost." />
+  <meta property="og:title" content="Bot Radar — Zero-LLM X (x.com) &amp; Bluesky Bot Forensics + Public Prototype Index" />
+  <meta property="og:description" content="Deterministic 5-family bot forensics for X (x.com) &amp; Bluesky + searchable experimental multi-platform prototype database (640+ indexed accounts, clusters &amp; benchmarks). Zero LLM cost." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Bot Radar — Zero-LLM Bluesky Bot Forensics | Integrity Harness" />
-  <meta name="twitter:description" content="Scan any public Bluesky handle with 5 deterministic signal families and zero LLM token burn." />
+  <meta name="twitter:title" content="Bot Radar — Zero-LLM X (x.com) &amp; Bluesky Bot Forensics | Integrity Harness" />
+  <meta name="twitter:description" content="Scan X (x.com) &amp; Bluesky accounts + browse our experimental 640+ account multi-platform prototype bot index &amp; benchmarks. Zero LLM cost." />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
   <link rel="stylesheet" href="/site-shell.css" />
   <style>
@@ -120,6 +120,70 @@
     .fp-code { padding: 3px 8px; border-radius: 4px; background: var(--bg-code); border: 1px solid var(--border-strong); color: var(--green); font-weight: 700; }
     .copy-feedback { color: var(--green); font-size: 12px; min-width: 72px; text-align: right; }
 
+    .platform-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .plat-tab { padding: 6px 13px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-muted); font-family: var(--mono); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .plat-tab:hover { border-color: var(--accent); color: var(--text); }
+    .plat-tab.is-active { background: var(--blue-bg); border-color: var(--blue-border); color: #ffffff; }
+    .plat-hint { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); margin-left: auto; }
+
+    .paste-drawer { margin-top: 14px; border: 1px solid var(--border); border-radius: 6px; background: #090c12; padding: 10px 14px; }
+    .paste-drawer summary { cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--accent); user-select: none; }
+    .paste-drawer-body { margin-top: 10px; display: grid; gap: 10px; }
+    .paste-textarea { width: 100%; min-height: 92px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: #05070b; color: var(--text); font-family: var(--mono); font-size: 12.5px; resize: vertical; }
+    .paste-textarea:focus { outline: none; border-color: var(--accent); }
+    .paste-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+    .coverage-note { margin-bottom: 14px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--amber-border); background: var(--amber-bg); color: #fde68a; font-family: var(--mono); font-size: 12px; display: none; }
+    .coverage-note.visible { display: block; }
+    .profile-ext-link { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 12px; color: var(--accent); text-decoration: underline; margin-left: 8px; }
+    .profile-ext-link:hover { color: #ffffff; }
+
+    /* Prototype Database & Benchmarks Leaderboard */
+    .proto-disclaimer { background: rgba(245, 158, 11, 0.08); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 22px; font-size: 13.5px; color: #fde68a; line-height: 1.55; }
+    .proto-disclaimer strong { color: #fef3c7; }
+    .bench-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .bench-kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-family: var(--mono); }
+    .bench-kpi .k-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .bench-kpi .k-val { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.15; }
+    .bench-kpi .k-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .db-shell { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+    .db-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+    .db-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .db-tab { padding: 5px 11px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-code); color: var(--text-muted); font-family: var(--mono); font-size: 11.5px; cursor: pointer; }
+    .db-tab.is-active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+    .db-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .db-search, .db-select { padding: 6px 10px; border-radius: 5px; border: 1px solid var(--border-strong); background: #07090d; color: var(--text); font-family: var(--mono); font-size: 12px; }
+    .db-search { min-width: 210px; }
+
+    .db-table-wrap { overflow-x: auto; }
+    .db-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.2px; }
+    .db-table th { text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); border-bottom: 1px solid var(--border); background: #0b0f17; white-space: nowrap; }
+    .db-table td { padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; }
+    .db-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .user-cell { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+    .user-link { color: #f8fafc; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(148, 163, 184, 0.45); word-break: break-all; }
+    .user-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+    .mini-bar-track { height: 5px; width: 140px; max-width: 100%; border-radius: 999px; background: #192130; overflow: hidden; }
+    .mini-bar-fill { height: 100%; border-radius: 999px; background: var(--green); }
+    .mini-bar-fill.bot { background: linear-gradient(90deg, #f97316, #ef4444); }
+    .mini-bar-fill.suspicious { background: linear-gradient(90deg, #f59e0b, #fb923c); }
+    .plat-pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-muted); white-space: nowrap; }
+    .plat-pill.x { border-color: rgba(255, 255, 255, 0.35); color: #ffffff; background: #111827; }
+    .plat-pill.bluesky { border-color: var(--blue-border); color: #93c5fd; background: var(--blue-bg); }
+    .db-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: var(--bg-elev); border-top: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .clusters-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 16px; }
+    .cluster-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; font-family: var(--mono); font-size: 12px; }
+    .cluster-card h4 { font-size: 13px; color: var(--text); margin-bottom: 8px; }
+    .rule-bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 11.5px; }
+    .rule-bar-name { flex: 0 0 210px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rule-bar-wrap { flex: 1; height: 7px; border-radius: 999px; background: #18202e; overflow: hidden; }
+    .rule-bar-val { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); }
+
+    @media (max-width: 960px) {
+      .bench-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .clusters-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
     section { padding: 56px 0; border-bottom: 1px solid var(--border); }
     .section-head { margin-bottom: 24px; max-width: 740px; }
     .section-tag { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; }
@@ -202,46 +266,71 @@
   <section class="hero">
     <div class="container">
       <div class="eyebrow">
-        <strong>ZERO-LLM FORENSICS</strong> &middot; 5 DETERMINISTIC SIGNAL FAMILIES &middot; BLUESKY ATPROTO
+        <strong>ZERO-LLM FORENSICS v2.2</strong> &middot; X (X.COM) &amp; BLUESKY &middot; PUBLIC PROTOTYPE INDEX
       </div>
-      <h1>Spot Bluesky Cron &amp; LLM Reply Bots Before Your Agent Burns a Single Token.</h1>
+      <h1>Spot X (x.com) &amp; Bluesky Reply Bots Before Your Agent Burns a Single Token.</h1>
       <p class="hero-sub">
-        Paste any public Bluesky handle or DID. <strong>Bot Radar</strong> inspects up to 30 recent authored posts across
-        cadence entropy, ATProto <code>reply.root</code> invariants, stranger drive-by fanout, stylometry, and velocity —
-        <strong>100% deterministic, zero LLM inference cost, zero login required</strong>.
+        Paste any public <strong>X (x.com)</strong> handle/URL or <strong>Bluesky</strong> handle/DID. <strong>Bot Radar</strong> runs
+        5 orthogonal deterministic signal families (cadence, structural forensics, fanout, stylometry, velocity) —
+        <strong>zero LLM token burn, zero login</strong> — plus a searchable <strong>public prototype index &amp; benchmarks</strong> below.
       </p>
 
       <div class="scanner-shell">
         <div class="scanner-topbar">
           <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div>GET /api/v1/bot-radar?handle=&lt;actor&gt;&amp;limit=30</div>
-          <div>zero-llm-deterministic-v1</div>
+          <div id="endpoint-preview">GET /api/v1/bot-radar?platform=x&amp;handle=&lt;handle&gt;</div>
+          <div>zero-llm-deterministic-v2.2</div>
         </div>
         <div class="scanner-body">
+          <div class="platform-tabs" role="tablist" aria-label="Target platform">
+            <button type="button" class="plat-tab is-active" id="tab-plat-x" data-platform="x" role="tab" aria-selected="true">X (x.com)</button>
+            <button type="button" class="plat-tab" id="tab-plat-bluesky" data-platform="bluesky" role="tab" aria-selected="false">Bluesky (ATProto)</button>
+            <span class="plat-hint">Tip: pasting a full <code>x.com/handle</code> URL auto-selects X</span>
+          </div>
+
           <form class="scan-form" id="radar-form" novalidate>
             <div class="input-wrap">
               <span class="input-prefix" aria-hidden="true">@</span>
-              <input id="handle-input" class="scan-input" name="handle" type="text" autocomplete="off" spellcheck="false" placeholder="themartygriffin.bsky.social or did:plc:..." aria-label="Bluesky handle or DID" />
+              <input id="handle-input" class="scan-input" name="handle" type="text" autocomplete="off" spellcheck="false" placeholder="levelsio, x.com/grok, or name.bsky.social" aria-label="X (x.com) or Bluesky handle" />
             </div>
             <button class="btn btn-green" type="submit" id="scan-btn">Scan Account</button>
           </form>
 
           <div class="presets-row" aria-label="Quick example handles">
-            <span>Try live examples:</span>
-            <button type="button" class="preset-pill" data-preset="@themartygriffin.bsky.social">@themartygriffin.bsky.social</button>
-            <button type="button" class="preset-pill" data-preset="@chiitan.love">@chiitan.love</button>
-            <button type="button" class="preset-pill" data-preset="@b0rk.jvns.ca">@b0rk.jvns.ca</button>
-            <button type="button" class="preset-pill" data-preset="@bsky.app">@bsky.app</button>
+            <span>X (x.com):</span>
+            <button type="button" class="preset-pill" data-platform="x" data-preset="levelsio">x/@levelsio</button>
+            <button type="button" class="preset-pill" data-platform="x" data-preset="grok">x/@grok</button>
+            <button type="button" class="preset-pill" data-platform="x" data-preset="openai">x/@openai</button>
+            <button type="button" class="preset-pill" data-platform="x" data-preset="blueemi99">x/@blueemi99</button>
+            <span>Bluesky:</span>
+            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@themartygriffin.bsky.social">@themartygriffin.bsky.social</button>
+            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@b0rk.jvns.ca">@b0rk.jvns.ca</button>
+            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@bsky.app">@bsky.app</button>
           </div>
+
+          <details class="paste-drawer" id="x-paste-drawer">
+            <summary>+ Deep 5-Family X Scan: Paste recent replies/posts (when X blocks public timeline scraping)</summary>
+            <div class="paste-drawer-body">
+              <textarea id="paste-posts-input" class="paste-textarea" placeholder="Paste 5-30 recent replies from an X account (one post per line). Prefix with @target if it's a reply. Zero LLM cost — analyzed deterministically via POST /api/v1/bot-radar."></textarea>
+              <div class="paste-actions">
+                <span>Analyzes stylometry, DM-funnel cues, slop templates &amp; length variance without storing text.</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="paste-scan-btn">Analyze Pasted Posts</button>
+              </div>
+            </div>
+          </details>
 
           <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
 
           <div id="result-area" class="result-area" aria-live="polite">
+            <div id="coverage-note" class="coverage-note"></div>
             <div class="verdict-header">
               <div class="verdict-card">
                 <div class="actor-top">
                   <div>
-                    <div class="actor-handle" id="res-handle">@—</div>
+                    <div class="actor-handle">
+                      <span id="res-handle">@—</span>
+                      <a id="res-profile-link" class="profile-ext-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Profile &#8599;</a>
+                    </div>
                     <div class="actor-name" id="res-display-name"></div>
                   </div>
                   <span class="badge" id="res-verdict-badge">—</span>
@@ -282,6 +371,91 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="copy-verdict-btn">Copy Shareable Verdict</button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prototype-index">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">Experimental Public Database &amp; Benchmarks</div>
+        <h2>Multi-Platform Prototype Bot Index (Live Snapshot)</h2>
+        <p class="section-desc">
+          Browse our public deterministic scan ledger with direct clickable user links, campaign cluster fingerprints, and rule benchmarks across X (x.com), Bluesky, GitHub, OpenAI/Cursor/Google dev forums, and Habr.
+        </p>
+      </div>
+
+      <div class="proto-disclaimer" id="proto-disclaimer">
+        <strong>Experimental Prototype — Data May Be Inaccurate:</strong> All scores, labels, and clusters below are preliminary automated outputs from our zero-LLM deterministic prototype engine (<code>v2.1–v2.2</code>). Scheduled brand accounts, newsrooms, or sparse profiles can trigger false positives or false negatives. Treat strictly as experimental research telemetry — never as definitive proof.
+      </div>
+
+      <div class="bench-kpi-grid" id="bench-kpi-grid">
+        <div class="bench-kpi"><div class="k-label">Indexed Accounts</div><div class="k-val" id="kpi-total">—</div><div class="k-sub" id="kpi-platforms">Loading snapshot...</div></div>
+        <div class="bench-kpi"><div class="k-label">Flagged (Prototype)</div><div class="k-val" id="kpi-bots">—</div><div class="k-sub" id="kpi-humans">—</div></div>
+        <div class="bench-kpi"><div class="k-label">Bot Clusters</div><div class="k-val" id="kpi-clusters">—</div><div class="k-sub">SHA-256 rule fingerprints</div></div>
+        <div class="bench-kpi"><div class="k-label">Calibration FP</div><div class="k-val">0 / 10</div><div class="k-sub">0/6 human · 0/4 brand</div></div>
+        <div class="bench-kpi"><div class="k-label">Inference Cost</div><div class="k-val">$0.00</div><div class="k-sub">0 LLM tokens · JS=Py parity</div></div>
+      </div>
+
+      <div class="db-shell">
+        <div class="db-controls">
+          <div class="db-tabs" id="db-platform-tabs" role="tablist" aria-label="Database views">
+            <button type="button" class="db-tab is-active" data-db-tab="all">All</button>
+            <button type="button" class="db-tab" data-db-tab="x">X (x.com)</button>
+            <button type="button" class="db-tab" data-db-tab="bluesky">Bluesky</button>
+            <button type="button" class="db-tab" data-db-tab="forums">Dev Forums</button>
+            <button type="button" class="db-tab" data-db-tab="habr">Habr</button>
+            <button type="button" class="db-tab" data-db-tab="github">GitHub</button>
+            <button type="button" class="db-tab" data-db-tab="benchmarks">Clusters &amp; Benchmarks</button>
+          </div>
+          <div class="db-filters">
+            <select id="db-verdict-filter" class="db-select" aria-label="Filter by verdict">
+              <option value="all">All verdicts</option>
+              <option value="likely_bot">Likely bot</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="likely_human">Likely human</option>
+            </select>
+            <input id="db-search" class="db-search" type="search" placeholder="Search handle, rule, fingerprint..." aria-label="Search indexed accounts" />
+          </div>
+        </div>
+
+        <div id="db-table-panel" class="db-table-wrap">
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Account (External Link)</th>
+                <th>Platform</th>
+                <th>Score</th>
+                <th>Verdict / Archetype</th>
+                <th>Fingerprint &amp; Top Signal</th>
+                <th>Live</th>
+              </tr>
+            </thead>
+            <tbody id="db-tbody">
+              <tr><td colspan="7" style="color: var(--text-dim); padding: 18px;">Loading prototype index from /data/bot-radar-index.json...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="db-benchmarks-panel" class="clusters-grid" hidden>
+          <div class="cluster-card">
+            <h4>Top Bot Campaign Clusters (Prototype Fingerprints)</h4>
+            <div id="db-clusters-list"></div>
+          </div>
+          <div class="cluster-card">
+            <h4>Top Fired Deterministic Rules &amp; Calibration Metrics</h4>
+            <div id="db-rules-list"></div>
+          </div>
+        </div>
+
+        <div class="db-footer">
+          <span id="db-count-info">Snapshot loading...</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="db-load-more" hidden>Load 50 More</button>
+            <a class="btn btn-secondary btn-sm" href="/data/bot-radar-index.json" target="_blank" rel="noopener noreferrer">Raw JSON &#8599;</a>
           </div>
         </div>
       </div>
@@ -438,7 +612,12 @@
   const scanBtn = document.getElementById("scan-btn");
   const statusBanner = document.getElementById("status-banner");
   const resultArea = document.getElementById("result-area");
+  const coverageNote = document.getElementById("coverage-note");
+  const endpointPreview = document.getElementById("endpoint-preview");
+  const pasteInput = document.getElementById("paste-posts-input");
+  const pasteScanBtn = document.getElementById("paste-scan-btn");
   const resHandle = document.getElementById("res-handle");
+  const resProfileLink = document.getElementById("res-profile-link");
   const resDisplayName = document.getElementById("res-display-name");
   const resVerdictBadge = document.getElementById("res-verdict-badge");
   const resActorMeta = document.getElementById("res-actor-meta");
@@ -456,8 +635,38 @@
   const copyVerdictBtn = document.getElementById("copy-verdict-btn");
   const copyFeedback = document.getElementById("copy-feedback");
 
+  let activePlatform = "x";
   let lastResult = null;
   let activeController = null;
+
+  function setPlatform(plat) {
+    activePlatform = plat === "bluesky" ? "bluesky" : "x";
+    document.querySelectorAll(".plat-tab").forEach((btn) => {
+      const isMatch = btn.getAttribute("data-platform") === activePlatform;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+    });
+    if (activePlatform === "x") {
+      input.placeholder = "levelsio, grok, or https://x.com/handle";
+      endpointPreview.textContent = "GET /api/v1/bot-radar?platform=x&handle=<handle>";
+    } else {
+      input.placeholder = "themartygriffin.bsky.social or did:plc:...";
+      endpointPreview.textContent = "GET /api/v1/bot-radar?handle=<actor>&limit=30";
+    }
+  }
+
+  document.querySelectorAll(".plat-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setPlatform(btn.getAttribute("data-platform") || "x");
+    });
+  });
+
+  function detectInputPlatform(raw, fallbackPlat) {
+    const s = String(raw || "").trim();
+    if (/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i.test(s)) return "x";
+    if (/^did:(?:plc|web):/i.test(s) || /\.[a-z]{2,}$/i.test(s.replace(/^@+/, ""))) return "bluesky";
+    return fallbackPlat || activePlatform;
+  }
 
   const SIGNAL_META = [
     {
@@ -577,9 +786,37 @@
     lastResult = data;
     const actor = data.actor || {};
     const vClass = verdictClass(data.verdict);
+    const plat = data.platform || actor.platform || activePlatform;
 
-    resHandle.textContent = "@" + (actor.handle || actor.actor_id || "unknown");
+    resHandle.textContent = (plat === "x" ? "x/@" : "@") + (actor.handle || actor.actor_id || "unknown");
     resDisplayName.textContent = actor.display_name ? actor.display_name : "";
+
+    const profUrl = data.profile_url || (
+      plat === "x" && actor.handle
+        ? "https://x.com/" + encodeURIComponent(actor.handle)
+        : (plat === "bluesky" && actor.handle ? "https://bsky.app/profile/" + encodeURIComponent(actor.handle) : "")
+    );
+    if (profUrl) {
+      resProfileLink.href = profUrl;
+      resProfileLink.textContent = plat === "x" ? "Open on x.com \u2197" : "Open on bsky.app \u2197";
+      resProfileLink.hidden = false;
+    } else {
+      resProfileLink.hidden = true;
+    }
+
+    if (data.scan_coverage === "profile_only_x_rate_limited" || data.scan_coverage === "x_oembed_minimal_paste_recommended") {
+      coverageNote.textContent =
+        "Prototype Notice (X Profile Forensics): X currently rate-limits unauthenticated public timelines. " +
+        "Velocity, ratio & bio heuristics ran live; expand 'Deep 5-Family X Scan' above and paste recent replies for full S1-S4 stylometry.";
+      coverageNote.classList.add("visible");
+    } else if (data.scan_coverage === "user_pasted_posts_5family") {
+      coverageNote.textContent =
+        "Prototype Deep Scan: Analyzed " + (data.sample_size ?? 0) + " pasted posts deterministically (zero LLM tokens, nothing stored). Preliminary telemetry only.";
+      coverageNote.classList.add("visible");
+    } else {
+      coverageNote.classList.remove("visible");
+      coverageNote.textContent = "";
+    }
 
     resVerdictBadge.className = "badge " + vClass;
     resVerdictBadge.textContent = verdictLabel(data.verdict);
@@ -685,16 +922,24 @@
     resultArea.classList.add("visible");
   }
 
-  async function runScan(rawHandle, updateUrl) {
-    const handle = cleanHandle(rawHandle);
+  async function runScan(rawHandle, updateUrl, explicitPlatform) {
+    const plat = explicitPlatform || detectInputPlatform(rawHandle, activePlatform);
+    setPlatform(plat);
+    const handle = cleanHandle(rawHandle)
+      .replace(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i, "")
+      .replace(/^(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i, "")
+      .replace(/^@+/, "");
     if (!handle) {
-      setStatus("error", "Enter a Bluesky handle (e.g. b0rk.jvns.ca) or DID (did:plc:...).");
+      setStatus("error", plat === "x"
+        ? "Enter an X (x.com) handle (e.g. levelsio, grok) or URL (https://x.com/handle)."
+        : "Enter a Bluesky handle (e.g. b0rk.jvns.ca) or DID (did:plc:...).");
       return;
     }
 
     input.value = handle;
     if (updateUrl && window.history && typeof window.history.replaceState === "function") {
       const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("platform", plat);
       nextUrl.searchParams.set("handle", handle);
       window.history.replaceState({}, "", nextUrl.toString());
     }
@@ -703,17 +948,18 @@
     activeController = new AbortController();
 
     scanBtn.disabled = true;
-    setStatus("loading", "Scanning @" + handle + " via /api/v1/bot-radar (zero LLM tokens)...");
+    setStatus("loading", "Scanning " + (plat === "x" ? "x/@" : "@") + handle + " via /api/v1/bot-radar (zero LLM tokens)...");
 
     try {
-      const resp = await fetch(
-        "/api/v1/bot-radar?handle=" + encodeURIComponent(handle) + "&limit=30",
-        {
-          method: "GET",
-          headers: { Accept: "application/json" },
-          signal: activeController.signal,
-        }
-      );
+      const reqUrl =
+        "/api/v1/bot-radar?handle=" + encodeURIComponent(handle) +
+        "&platform=" + encodeURIComponent(plat) +
+        "&limit=30";
+      const resp = await fetch(reqUrl, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: activeController.signal,
+      });
       const payload = await resp.json().catch(() => null);
       if (!resp.ok || !payload || payload.ok !== true) {
         const msg = (payload && payload.error) ? payload.error : ("Scan failed (HTTP " + resp.status + ")");
@@ -732,30 +978,69 @@
     }
   }
 
+  async function runPastedPostsScan() {
+    const rawLines = String(pasteInput.value || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (rawLines.length === 0) {
+      setStatus("error", "Paste at least 1 post/reply line into the Deep X Scan box first.");
+      return;
+    }
+    const handle = cleanHandle(input.value) || "pasted_x_account";
+    pasteScanBtn.disabled = true;
+    setStatus("loading", "Running zero-LLM 5-family analysis on " + rawLines.length + " pasted posts...");
+    try {
+      const resp = await fetch("/api/v1/bot-radar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ platform: activePlatform, handle, posts: rawLines.slice(0, 40) }),
+      });
+      const payload = await resp.json().catch(() => null);
+      if (!resp.ok || !payload || payload.ok !== true) {
+        setStatus("error", (payload && payload.error) || ("Paste scan failed (HTTP " + resp.status + ")"));
+        return;
+      }
+      setStatus("", "");
+      renderResult(payload);
+    } catch {
+      setStatus("error", "Network error during pasted-post analysis.");
+    } finally {
+      pasteScanBtn.disabled = false;
+    }
+  }
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     runScan(input.value, true);
   });
 
+  if (pasteScanBtn) {
+    pasteScanBtn.addEventListener("click", runPastedPostsScan);
+  }
+
   document.querySelectorAll(".preset-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       const preset = btn.getAttribute("data-preset") || "";
-      runScan(preset, true);
+      const plat = btn.getAttribute("data-platform") || "";
+      runScan(preset, true, plat || undefined);
     });
   });
 
   copyVerdictBtn.addEventListener("click", async () => {
     if (!lastResult) return;
     const h = lastResult.actor?.handle || "";
+    const plat = lastResult.platform || lastResult.actor?.platform || activePlatform;
     const probPct = (Number(lastResult.bot_probability || 0) * 100).toFixed(1) + "%";
-    const shareUrl = "https://integrityharness.dev/bot-radar?handle=" + encodeURIComponent(h);
+    const shareUrl =
+      "https://integrityharness.dev/bot-radar?platform=" + encodeURIComponent(plat) +
+      "&handle=" + encodeURIComponent(h);
     const rules = (lastResult.fired_rules || []).slice(0, 3).join(", ") || "none";
     const summary =
-      "Bot Radar (Zero-LLM): @" + h +
+      "Bot Radar (Zero-LLM Prototype): " + (plat === "x" ? "x/@" : "@") + h +
       " -> " + verdictLabel(lastResult.verdict) +
       " (" + Number(lastResult.bot_score || 0).toFixed(1) + "/100, P=" + probPct + ")" +
       " | archetype=" + lastResult.archetype +
-      " | action=" + lastResult.recommended_action +
       " | fp=" + lastResult.campaign_fingerprint +
       " | rules=[" + rules + "] " + shareUrl;
 
@@ -779,10 +1064,279 @@
     }
   });
 
+  // -------------------------------------------------------------------------
+  // Public Prototype Database & Benchmarks Explorer (/data/bot-radar-index.json)
+  // -------------------------------------------------------------------------
+  const dbTbody = document.getElementById("db-tbody");
+  const dbTablePanel = document.getElementById("db-table-panel");
+  const dbBenchPanel = document.getElementById("db-benchmarks-panel");
+  const dbCountInfo = document.getElementById("db-count-info");
+  const dbLoadMoreBtn = document.getElementById("db-load-more");
+  const dbVerdictFilter = document.getElementById("db-verdict-filter");
+  const dbSearch = document.getElementById("db-search");
+  const dbClustersList = document.getElementById("db-clusters-list");
+  const dbRulesList = document.getElementById("db-rules-list");
+  const kpiTotal = document.getElementById("kpi-total");
+  const kpiPlatforms = document.getElementById("kpi-platforms");
+  const kpiBots = document.getElementById("kpi-bots");
+  const kpiHumans = document.getElementById("kpi-humans");
+  const kpiClusters = document.getElementById("kpi-clusters");
+
+  let indexData = null;
+  let dbTab = "all";
+  let dbLimit = 50;
+
+  function prettyPlatform(p) {
+    if (p === "x") return "X (x.com)";
+    if (p === "bluesky") return "Bluesky";
+    if (p === "openai_community") return "OpenAI Forum";
+    if (p === "cursor_forum") return "Cursor Forum";
+    if (p === "google_ai_forum") return "Google AI";
+    if (p === "habr") return "Habr";
+    if (p === "github") return "GitHub";
+    return p || "other";
+  }
+
+  function matchesDbTab(entry) {
+    if (dbTab === "all") return true;
+    if (dbTab === "forums") {
+      return entry.platform === "openai_community" || entry.platform === "cursor_forum" || entry.platform === "google_ai_forum";
+    }
+    return entry.platform === dbTab;
+  }
+
+  function renderBenchmarksPanel() {
+    if (!indexData || !indexData.benchmarks) return;
+    const b = indexData.benchmarks;
+    dbClustersList.textContent = "";
+    const clusters = Array.isArray(b.top_clusters) ? b.top_clusters : [];
+    for (const c of clusters) {
+      const row = document.createElement("div");
+      row.style.cssText = "padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);";
+      const top = document.createElement("div");
+      top.style.cssText = "display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;";
+      const fp = document.createElement("code");
+      fp.className = "fp-code";
+      fp.textContent = c.fingerprint;
+      const cnt = document.createElement("strong");
+      cnt.textContent = c.count + " accounts (" + c.archetype + ")";
+      top.appendChild(fp);
+      top.appendChild(cnt);
+      row.appendChild(top);
+      const samples = document.createElement("div");
+      samples.style.cssText = "color: var(--text-muted); font-size: 11px;";
+      samples.textContent = "Samples: " + (c.sample_handles || []).map((h) => "@" + h).join(", ");
+      row.appendChild(samples);
+      dbClustersList.appendChild(row);
+    }
+
+    dbRulesList.textContent = "";
+    const rules = Array.isArray(b.top_fired_rules) ? b.top_fired_rules : [];
+    const maxHits = rules.length > 0 ? Math.max(1, rules[0].hits) : 1;
+    for (const r of rules) {
+      const row = document.createElement("div");
+      row.className = "rule-bar-row";
+      const nm = document.createElement("span");
+      nm.className = "rule-bar-name";
+      nm.title = r.rule;
+      nm.textContent = r.rule;
+      const wrap = document.createElement("div");
+      wrap.className = "rule-bar-wrap";
+      const fill = document.createElement("div");
+      fill.className = "rule-bar-val";
+      fill.style.width = Math.max(3, Math.round((r.hits / maxHits) * 100)) + "%";
+      wrap.appendChild(fill);
+      const val = document.createElement("span");
+      val.style.cssText = "min-width: 40px; text-align: right; color: var(--text);";
+      val.textContent = String(r.hits);
+      row.appendChild(nm);
+      row.appendChild(wrap);
+      row.appendChild(val);
+      dbRulesList.appendChild(row);
+    }
+  }
+
+  function renderDbTable() {
+    if (!indexData) return;
+    if (dbTab === "benchmarks") {
+      dbTablePanel.hidden = true;
+      dbBenchPanel.hidden = false;
+      dbLoadMoreBtn.hidden = true;
+      renderBenchmarksPanel();
+      dbCountInfo.textContent =
+        "Prototype snapshot " + (indexData.generated_at || "") +
+        " · " + (indexData.benchmarks?.total_indexed_actors || 0) + " total actors across " +
+        (indexData.benchmarks?.platforms_count || 0) + " platforms";
+      return;
+    }
+    dbTablePanel.hidden = false;
+    dbBenchPanel.hidden = true;
+
+    const vFilter = dbVerdictFilter.value;
+    const q = String(dbSearch.value || "").trim().toLowerCase();
+    const filtered = (indexData.entries || []).filter((e) => {
+      if (!matchesDbTab(e)) return false;
+      if (vFilter !== "all" && e.verdict !== vFilter) return false;
+      if (q) {
+        const hay = (
+          (e.handle || "") + " " + (e.archetype || "") + " " +
+          (e.campaign_fingerprint || "") + " " + (e.fired_rules || []).join(" ")
+        ).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    dbTbody.textContent = "";
+    const slice = filtered.slice(0, dbLimit);
+    if (slice.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 7;
+      td.style.cssText = "padding: 18px; color: var(--text-dim);";
+      td.textContent = "No matching entries in this prototype slice.";
+      tr.appendChild(td);
+      dbTbody.appendChild(tr);
+    } else {
+      slice.forEach((e, idx) => {
+        const tr = document.createElement("tr");
+        const vc = verdictClass(e.verdict);
+
+        const tdRank = document.createElement("td");
+        tdRank.style.color = "var(--text-dim)";
+        tdRank.textContent = String(idx + 1);
+        tr.appendChild(tdRank);
+
+        const tdUser = document.createElement("td");
+        const uCell = document.createElement("div");
+        uCell.className = "user-cell";
+        if (e.profile_url && /^https:\/\//i.test(e.profile_url)) {
+          const a = document.createElement("a");
+          a.className = "user-link";
+          a.href = e.profile_url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "@" + e.handle + " \u2197";
+          uCell.appendChild(a);
+        } else {
+          const sp = document.createElement("span");
+          sp.textContent = "@" + e.handle;
+          uCell.appendChild(sp);
+        }
+        const barTrack = document.createElement("div");
+        barTrack.className = "mini-bar-track";
+        const barFill = document.createElement("div");
+        barFill.className = "mini-bar-fill " + (vc === "human" ? "" : vc);
+        barFill.style.width = Math.max(4, Math.min(100, Number(e.bot_score || 0))) + "%";
+        barTrack.appendChild(barFill);
+        uCell.appendChild(barTrack);
+        tdUser.appendChild(uCell);
+        tr.appendChild(tdUser);
+
+        const tdPlat = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = "plat-pill " + (e.platform === "x" ? "x" : e.platform === "bluesky" ? "bluesky" : "");
+        pill.textContent = prettyPlatform(e.platform);
+        tdPlat.appendChild(pill);
+        tr.appendChild(tdPlat);
+
+        const tdScore = document.createElement("td");
+        const scStrong = document.createElement("strong");
+        scStrong.textContent = Number(e.bot_score || 0).toFixed(1);
+        tdScore.appendChild(scStrong);
+        const pSpan = document.createElement("div");
+        pSpan.style.cssText = "font-size: 10.5px; color: var(--text-dim);";
+        pSpan.textContent = "P=" + (Number(e.bot_probability || 0) * 100).toFixed(0) + "%";
+        tdScore.appendChild(pSpan);
+        tr.appendChild(tdScore);
+
+        const tdVerdict = document.createElement("td");
+        const vBadge = document.createElement("span");
+        vBadge.className = "badge " + vc;
+        vBadge.textContent = verdictLabel(e.verdict);
+        tdVerdict.appendChild(vBadge);
+        const archDiv = document.createElement("div");
+        archDiv.style.cssText = "font-size: 10.5px; color: var(--text-muted); margin-top: 4px;";
+        archDiv.textContent = e.archetype || "unknown";
+        tdVerdict.appendChild(archDiv);
+        tr.appendChild(tdVerdict);
+
+        const tdFp = document.createElement("td");
+        const fpCode = document.createElement("code");
+        fpCode.className = "fp-code";
+        fpCode.textContent = e.campaign_fingerprint || "—";
+        tdFp.appendChild(fpCode);
+        const ruleDiv = document.createElement("div");
+        ruleDiv.style.cssText = "font-size: 10.5px; color: var(--text-dim); margin-top: 4px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
+        ruleDiv.textContent = (e.fired_rules && e.fired_rules[0]) ? e.fired_rules[0] : "no rules fired";
+        tdFp.appendChild(ruleDiv);
+        tr.appendChild(tdFp);
+
+        const tdAct = document.createElement("td");
+        if (e.platform === "x" || e.platform === "bluesky") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-secondary btn-sm";
+          btn.textContent = "Scan";
+          btn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            runScan(e.handle, true, e.platform);
+          });
+          tdAct.appendChild(btn);
+        } else {
+          const span = document.createElement("span");
+          span.style.color = "var(--text-dim)";
+          span.textContent = "ledger";
+          tdAct.appendChild(span);
+        }
+        tr.appendChild(tdAct);
+
+        dbTbody.appendChild(tr);
+      });
+    }
+
+    dbLoadMoreBtn.hidden = slice.length >= filtered.length;
+    dbCountInfo.textContent =
+      "Showing " + slice.length + " of " + filtered.length + " matching (" +
+      (indexData.entries || []).length + " total in prototype snapshot " + (indexData.generated_at || "") + ")";
+  }
+
+  document.querySelectorAll(".db-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dbTab = btn.getAttribute("data-db-tab") || "all";
+      dbLimit = 50;
+      document.querySelectorAll(".db-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderDbTable();
+    });
+  });
+  if (dbVerdictFilter) dbVerdictFilter.addEventListener("change", () => { dbLimit = 50; renderDbTable(); });
+  if (dbSearch) dbSearch.addEventListener("input", () => { dbLimit = 50; renderDbTable(); });
+  if (dbLoadMoreBtn) dbLoadMoreBtn.addEventListener("click", () => { dbLimit += 50; renderDbTable(); });
+
+  async function loadPrototypeIndex() {
+    try {
+      const resp = await fetch("/data/bot-radar-index.json", { headers: { Accept: "application/json" } });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      indexData = await resp.json();
+      const b = indexData.benchmarks || {};
+      kpiTotal.textContent = formatNum(b.total_indexed_actors || 0);
+      kpiPlatforms.textContent = (b.platforms_count || 0) + " platforms (X, Bluesky, GitHub...)";
+      kpiBots.textContent = formatNum((b.by_verdict?.likely_bot || 0) + (b.by_verdict?.suspicious || 0));
+      kpiHumans.textContent = formatNum(b.by_verdict?.likely_human || 0) + " likely_human";
+      kpiClusters.textContent = formatNum(b.unique_bot_clusters || 0);
+      renderDbTable();
+    } catch {
+      dbCountInfo.textContent = "Prototype index snapshot unavailable.";
+    }
+  }
+  loadPrototypeIndex();
+
   const params = new URLSearchParams(window.location.search);
+  const initialPlatform = params.get("platform") || "";
   const initialHandle = params.get("handle") || params.get("actor");
+  if (initialPlatform) setPlatform(initialPlatform);
   if (initialHandle && cleanHandle(initialHandle)) {
-    runScan(initialHandle, false);
+    runScan(initialHandle, false, initialPlatform || undefined);
   }
 })();
 </script>

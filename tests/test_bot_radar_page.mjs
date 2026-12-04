@@ -517,6 +517,79 @@ test("bot-radar.html has canonical URL, valid meta tags, exact Creem/OSS CTAs, a
   assert.equal(redir.headers.get("location"), "https://integrityharness.dev/bot-radar?handle=b0rk.jvns.ca");
 });
 
+test("GET & POST /api/v1/bot-radar support X (x.com) live profiles and pasted-post deep scans", async () => {
+  const { handleBotRadarPostRequest } = await import("../functions/api/v1/bot-radar.js");
+  resetBotRadarRateLimitState();
+
+  const mockFxFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("api.fxtwitter.com/levelsio")) {
+      return new Response(
+        JSON.stringify({
+          code: 200,
+          user: {
+            id: "12345",
+            screen_name: "levelsio",
+            name: "levelsio",
+            description: "Building startups with code",
+            followers: 997000,
+            following: 3300,
+            tweets: 180000,
+            joined: "Mon Jul 08 09:31:59 +0000 2013",
+            verification: { verified: true },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response("Too Many Requests", { status: 429 });
+  };
+
+  const resX = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?platform=x&handle=https://x.com/levelsio"),
+    { fetchFn: mockFxFetch, cache: null }
+  );
+  assert.equal(resX.status, 200);
+  const bx = await resX.json();
+  assert.equal(bx.ok, true);
+  assert.equal(bx.platform, "x");
+  assert.equal(bx.actor.handle, "levelsio");
+  assert.equal(bx.profile_url, "https://x.com/levelsio");
+  assert.equal(bx.scan_coverage, "profile_only_x_rate_limited");
+
+  const resPost = await handleBotRadarPostRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        platform: "x",
+        handle: "replybot_demo",
+        posts: [
+          "@user1 Great point! Shoot me a DM and let's connect in the DMs about @boardyai.",
+          "@user2 Spot on! Check your DMs, happy to make a warm intro via @boardyai.",
+        ],
+      }),
+    })
+  );
+  assert.equal(resPost.status, 200);
+  const bp = await resPost.json();
+  assert.equal(bp.ok, true);
+  assert.equal(bp.verdict, "likely_bot");
+  assert.equal(bp.scan_coverage, "user_pasted_posts_5family");
+});
+
+test("Public prototype index JSON exists, has disclaimer & benchmarks, and has zero private leaks", () => {
+  const idxPath = path.join(path.dirname(botRadarHtmlPath), "data", "bot-radar-index.json");
+  assert.ok(fs.existsSync(idxPath), "data/bot-radar-index.json must exist");
+  const raw = fs.readFileSync(idxPath, "utf8");
+  const data = JSON.parse(raw);
+  assert.match(data.disclaimer || "", /prototype/i);
+  assert.ok(Array.isArray(data.entries) && data.entries.length >= 50, "expected >=50 indexed entries");
+  assert.ok(data.benchmarks && data.benchmarks.total_indexed_actors === data.entries.length);
+  const leakRe = /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b|[A-Z]:\\Users\\|BEGIN\s+[A-Z ]*PRIVATE\s+KEY|ghp_[A-Za-z0-9]{20,}/;
+  assert.doesNotMatch(raw, leakRe);
+});
+
 test("[SECURITY P1-4] bot-radar enforces edge cache (60s TTL) and per-IP rate limiting (429 + Retry-After)", async () => {
   resetBotRadarRateLimitState();
   const cacheStore = new Map();
