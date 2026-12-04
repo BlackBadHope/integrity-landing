@@ -1,0 +1,46 @@
+# Integrity Harness
+
+> Local-first runtime governance, OS killswitch, digest-bound test caching, token/cache forensics, and execution firewall tools for autonomous AI coding agents (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
+
+## Core Open-Source Products (MIT)
+
+- [Integrity Platform / integrityd](https://github.com/BlackBadHope/integrity-platform): Go 1.23 single-binary runtime harness (`v2.0.0-alpha.2`, zero runtime dependencies) with Ed25519 JIT GO-Tokens, immutable P0 audit ledger, and OCSF v1.3 NDJSON telemetry export (`GET /api/v2/audit/export`).
+- [agent-killswitch (`integrity-killswitch`)](https://github.com/BlackBadHope/agent-killswitch): OS process-tree killswitch (`v0.3.3`), 1-command 5-IDE hook auto-installer, Cloud PANIC sync, and OS network/ACL/freeze cutoff for autonomous coding agents.
+- [evidence-gate (`integrity-evidence-gate`)](https://github.com/BlackBadHope/evidence-gate): Digest-bound test execution cache and rate-limited monitor gate (`v0.1.2`) preventing redundant agent test loops and unverified passes.
+- [agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics): Read-only JSONL token and prompt-cache burn forensics (`v0.2.0`) for Claude Code, Codex CLI, Cursor, Gemini, and Antigravity.
+- [Neon Studio (`neon-studio`)](https://github.com/BlackBadHope/neon-studio): Local-first Gemini Harness Pack (`v0.4.0`, 100% Google ToS-compliant) combining Official Gemini API, Gemini CLI, and Human-in-the-Loop bridge with built-in Killswitch, Token Forensics, Evidence Gate, and P0 audit ledger.
+- [integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate): 3-tier Web Driver and SSRF/Execution Firewall MCP server (`v0.2.0`) with declarative recipes for AI agents and DevOps UIs.
+
+## Quick Install
+
+```bash
+# Python CLI tools (zero required third-party runtime dependencies)
+pipx install integrity-killswitch
+pipx install integrity-evidence-gate
+pipx install agent-token-forensics
+pipx install neon-studio
+pipx install integrity-web-gate
+
+# Go daemon (Go 1.23+)
+go install github.com/BlackBadHope/integrity-platform/daemon-go/cmd/integrityd@latest
+```
+
+## Web Tools & Documentation
+
+- [Homepage](https://integrityharness.dev): Platform overview, architecture, and Cloud Control Plane.
+- [Browser Token Audit](https://integrityharness.dev/token-audit.html): Zero-upload, 100% client-side JSONL prompt-cache and token burn analyzer.
+- [Neon Studio](https://integrityharness.dev/neon-studio.html): Local-first Gemini workspace harness documentation and downloads.
+- [Security & Trust](https://integrityharness.dev/security.html): Threat model, Ed25519 GO-Token verification, and secret boundaries.
+- [Bot Radar](https://integrityharness.dev/bot-radar.html): Agent fleet visibility and telemetry view.
+
+## Pricing Model
+
+- **Open-Source CLIs (MIT):** Free forever, local-first, no telemetry required.
+- **Cloud Control Plane SaaS (optional):** Pro Solo `$19/mo`, Team `$49/mo`, Enterprise `$149/mo` (Cloud PANIC sync, fleet dashboard, hosted OCSF export).
+- **Local MCP Skill Packs (Agensi, one-time):** Single pack `$35`, Master Governance Bundle `$79`.
+
+## Links
+
+- GitHub Organization / Maintainer: https://github.com/BlackBadHope
+- Website: https://integrityharness.dev
+- Portfolio: https://blackbadhope.pages.dev
