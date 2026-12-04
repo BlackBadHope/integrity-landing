@@ -266,46 +266,50 @@
   <section class="hero">
     <div class="container">
       <div class="eyebrow">
-        <strong>ZERO-LLM FORENSICS v2.2</strong> &middot; X (X.COM) &amp; BLUESKY &middot; PUBLIC PROTOTYPE INDEX
+        <strong>ZERO-LLM FORENSICS v2.3</strong> &middot; ALL 7 PLATFORMS LIVE &middot; PUBLIC PROTOTYPE INDEX
       </div>
-      <h1>Spot X (x.com) &amp; Bluesky Reply Bots Before Your Agent Burns a Single Token.</h1>
+      <h1>Spot Reply Bots Across X, Bluesky, GitHub, Dev Forums &amp; Habr — Zero LLM Cost.</h1>
       <p class="hero-sub">
-        Paste any public <strong>X (x.com)</strong> handle/URL or <strong>Bluesky</strong> handle/DID. <strong>Bot Radar</strong> runs
+        Pick any of our <strong>7 indexed platforms</strong> (or paste any profile URL). <strong>Bot Radar</strong> runs
         5 orthogonal deterministic signal families (cadence, structural forensics, fanout, stylometry, velocity) —
-        <strong>zero LLM token burn, zero login</strong> — plus a searchable <strong>public prototype index &amp; benchmarks</strong> below.
+        <strong>zero LLM token burn, zero login</strong> — plus a searchable <strong>643-account prototype index &amp; benchmarks</strong> below.
       </p>
 
       <div class="scanner-shell">
         <div class="scanner-topbar">
           <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div id="endpoint-preview">GET /api/v1/bot-radar?platform=x&amp;handle=&lt;handle&gt;</div>
-          <div>zero-llm-deterministic-v2.2</div>
+          <div>zero-llm-deterministic-v2.3 &middot; 7 platforms</div>
         </div>
         <div class="scanner-body">
           <div class="platform-tabs" role="tablist" aria-label="Target platform">
             <button type="button" class="plat-tab is-active" id="tab-plat-x" data-platform="x" role="tab" aria-selected="true">X (x.com)</button>
-            <button type="button" class="plat-tab" id="tab-plat-bluesky" data-platform="bluesky" role="tab" aria-selected="false">Bluesky (ATProto)</button>
-            <span class="plat-hint">Tip: pasting a full <code>x.com/handle</code> URL auto-selects X</span>
+            <button type="button" class="plat-tab" id="tab-plat-bluesky" data-platform="bluesky" role="tab" aria-selected="false">Bluesky</button>
+            <button type="button" class="plat-tab" id="tab-plat-github" data-platform="github" role="tab" aria-selected="false">GitHub</button>
+            <button type="button" class="plat-tab" id="tab-plat-openai" data-platform="openai_community" role="tab" aria-selected="false">OpenAI Forum</button>
+            <button type="button" class="plat-tab" id="tab-plat-cursor" data-platform="cursor_forum" role="tab" aria-selected="false">Cursor Forum</button>
+            <button type="button" class="plat-tab" id="tab-plat-google" data-platform="google_ai_forum" role="tab" aria-selected="false">Google AI</button>
+            <button type="button" class="plat-tab" id="tab-plat-habr" data-platform="habr" role="tab" aria-selected="false">Habr</button>
           </div>
 
           <form class="scan-form" id="radar-form" novalidate>
             <div class="input-wrap">
               <span class="input-prefix" aria-hidden="true">@</span>
-              <input id="handle-input" class="scan-input" name="handle" type="text" autocomplete="off" spellcheck="false" placeholder="levelsio, x.com/grok, or name.bsky.social" aria-label="X (x.com) or Bluesky handle" />
+              <input id="handle-input" class="scan-input" name="handle" type="text" autocomplete="off" spellcheck="false" placeholder="levelsio, x.com/grok, github.com/user, or name.bsky.social" aria-label="Account handle or profile URL" />
             </div>
             <button class="btn btn-green" type="submit" id="scan-btn">Scan Account</button>
           </form>
 
           <div class="presets-row" aria-label="Quick example handles">
-            <span>X (x.com):</span>
+            <span>Try live across all 7 platforms:</span>
             <button type="button" class="preset-pill" data-platform="x" data-preset="levelsio">x/@levelsio</button>
             <button type="button" class="preset-pill" data-platform="x" data-preset="grok">x/@grok</button>
-            <button type="button" class="preset-pill" data-platform="x" data-preset="openai">x/@openai</button>
-            <button type="button" class="preset-pill" data-platform="x" data-preset="blueemi99">x/@blueemi99</button>
-            <span>Bluesky:</span>
-            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@themartygriffin.bsky.social">@themartygriffin.bsky.social</button>
-            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@b0rk.jvns.ca">@b0rk.jvns.ca</button>
-            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="@bsky.app">@bsky.app</button>
+            <button type="button" class="preset-pill" data-platform="bluesky" data-preset="themartygriffin.bsky.social">bsky/@themartygriffin</button>
+            <button type="button" class="preset-pill" data-platform="github" data-preset="tonydzi">gh/@tonydzi</button>
+            <button type="button" class="preset-pill" data-platform="openai_community" data-preset="logankilpatrick">openai/@logankilpatrick</button>
+            <button type="button" class="preset-pill" data-platform="cursor_forum" data-preset="Colin">cursor/@Colin</button>
+            <button type="button" class="preset-pill" data-platform="google_ai_forum" data-preset="Vincent_Nallatamby">google/@Vincent_Nallatamby</button>
+            <button type="button" class="preset-pill" data-platform="habr" data-preset="TimurTukaev">habr/@TimurTukaev</button>
           </div>
 
           <details class="paste-drawer" id="x-paste-drawer">
@@ -639,20 +643,29 @@
   let lastResult = null;
   let activeController = null;
 
+  const PLATFORM_CONFIG = {
+    x: { placeholder: "levelsio, grok, or https://x.com/handle", label: "x.com", prefix: "x/@" },
+    bluesky: { placeholder: "themartygriffin.bsky.social or did:plc:...", label: "bsky.app", prefix: "@" },
+    github: { placeholder: "tonydzi or https://github.com/username", label: "github.com", prefix: "gh/@" },
+    openai_community: { placeholder: "logankilpatrick or community.openai.com/u/user", label: "community.openai.com", prefix: "openai/@" },
+    cursor_forum: { placeholder: "Colin or forum.cursor.com/u/user", label: "forum.cursor.com", prefix: "cursor/@" },
+    google_ai_forum: { placeholder: "Vincent_Nallatamby or discuss.ai.google.dev/u/user", label: "discuss.ai.google.dev", prefix: "google/@" },
+    habr: { placeholder: "TimurTukaev or habr.com/en/users/user/", label: "habr.com", prefix: "habr/@" },
+  };
+
   function setPlatform(plat) {
-    activePlatform = plat === "bluesky" ? "bluesky" : "x";
+    activePlatform = PLATFORM_CONFIG[plat] ? plat : "x";
     document.querySelectorAll(".plat-tab").forEach((btn) => {
       const isMatch = btn.getAttribute("data-platform") === activePlatform;
       btn.classList.toggle("is-active", isMatch);
       btn.setAttribute("aria-selected", isMatch ? "true" : "false");
     });
-    if (activePlatform === "x") {
-      input.placeholder = "levelsio, grok, or https://x.com/handle";
-      endpointPreview.textContent = "GET /api/v1/bot-radar?platform=x&handle=<handle>";
-    } else {
-      input.placeholder = "themartygriffin.bsky.social or did:plc:...";
-      endpointPreview.textContent = "GET /api/v1/bot-radar?handle=<actor>&limit=30";
-    }
+    const cfg = PLATFORM_CONFIG[activePlatform];
+    input.placeholder = cfg.placeholder;
+    endpointPreview.textContent =
+      activePlatform === "bluesky"
+        ? "GET /api/v1/bot-radar?handle=<actor>&limit=30"
+        : "GET /api/v1/bot-radar?platform=" + activePlatform + "&handle=<handle>";
   }
 
   document.querySelectorAll(".plat-tab").forEach((btn) => {
@@ -664,7 +677,13 @@
   function detectInputPlatform(raw, fallbackPlat) {
     const s = String(raw || "").trim();
     if (/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i.test(s)) return "x";
-    if (/^did:(?:plc|web):/i.test(s) || /\.[a-z]{2,}$/i.test(s.replace(/^@+/, ""))) return "bluesky";
+    if (/^(?:https?:\/\/)?(?:www\.)?github\.com\//i.test(s)) return "github";
+    if (/^(?:https?:\/\/)?community\.openai\.com\//i.test(s)) return "openai_community";
+    if (/^(?:https?:\/\/)?forum\.cursor\.com\//i.test(s)) return "cursor_forum";
+    if (/^(?:https?:\/\/)?discuss\.ai\.google\.dev\//i.test(s)) return "google_ai_forum";
+    if (/^(?:https?:\/\/)?(?:www\.)?habr\.com\//i.test(s)) return "habr";
+    if (/^(?:https?:\/\/)?bsky\.app\/profile\//i.test(s)) return "bluesky";
+    if (/^did:(?:plc|web):/i.test(s) || /\.(?:bsky\.social|app|ca|dev|io|love|xyz|com|org|net)$/i.test(s.replace(/^@+/, ""))) return "bluesky";
     return fallbackPlat || activePlatform;
   }
 
@@ -788,17 +807,14 @@
     const vClass = verdictClass(data.verdict);
     const plat = data.platform || actor.platform || activePlatform;
 
-    resHandle.textContent = (plat === "x" ? "x/@" : "@") + (actor.handle || actor.actor_id || "unknown");
+    const cfg = PLATFORM_CONFIG[plat] || PLATFORM_CONFIG.bluesky;
+    resHandle.textContent = cfg.prefix + (actor.handle || actor.actor_id || "unknown");
     resDisplayName.textContent = actor.display_name ? actor.display_name : "";
 
-    const profUrl = data.profile_url || (
-      plat === "x" && actor.handle
-        ? "https://x.com/" + encodeURIComponent(actor.handle)
-        : (plat === "bluesky" && actor.handle ? "https://bsky.app/profile/" + encodeURIComponent(actor.handle) : "")
-    );
+    const profUrl = data.profile_url || "";
     if (profUrl) {
       resProfileLink.href = profUrl;
-      resProfileLink.textContent = plat === "x" ? "Open on x.com \u2197" : "Open on bsky.app \u2197";
+      resProfileLink.textContent = "Open on " + cfg.label + " \u2197";
       resProfileLink.hidden = false;
     } else {
       resProfileLink.hidden = true;
@@ -808,6 +824,10 @@
       coverageNote.textContent =
         "Prototype Notice (X Profile Forensics): X currently rate-limits unauthenticated public timelines. " +
         "Velocity, ratio & bio heuristics ran live; expand 'Deep 5-Family X Scan' above and paste recent replies for full S1-S4 stylometry.";
+      coverageNote.classList.add("visible");
+    } else if (data.scan_coverage === "discourse_profile_hidden_404") {
+      coverageNote.textContent =
+        "Prototype Notice: This forum user has hidden public activity (404/403). Profile metadata analyzed only — low confidence.";
       coverageNote.classList.add("visible");
     } else if (data.scan_coverage === "user_pasted_posts_5family") {
       coverageNote.textContent =
@@ -926,8 +946,14 @@
     const plat = explicitPlatform || detectInputPlatform(rawHandle, activePlatform);
     setPlatform(plat);
     const handle = cleanHandle(rawHandle)
-      .replace(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i, "")
-      .replace(/^(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i, "")
+      .replace(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com|github\.com)\//i, "")
+      .replace(/^(?:www\.|mobile\.)?(?:x\.com|twitter\.com|github\.com)\//i, "")
+      .replace(/^https?:\/\/(?:community\.openai\.com|forum\.cursor\.com|discuss\.ai\.google\.dev)\/(?:u|users)\//i, "")
+      .replace(/^(?:community\.openai\.com|forum\.cursor\.com|discuss\.ai\.google\.dev)\/(?:u|users)\//i, "")
+      .replace(/^https?:\/\/(?:www\.)?habr\.com\/(?:[a-z]{2}\/)?users\//i, "")
+      .replace(/^(?:www\.)?habr\.com\/(?:[a-z]{2}\/)?users\//i, "")
+      .replace(/^https?:\/\/bsky\.app\/profile\//i, "")
+      .replace(/\/.*$/, "")
       .replace(/^@+/, "");
     if (!handle) {
       setStatus("error", plat === "x"
@@ -1273,7 +1299,7 @@
         tr.appendChild(tdFp);
 
         const tdAct = document.createElement("td");
-        if (e.platform === "x" || e.platform === "bluesky") {
+        if (PLATFORM_CONFIG[e.platform]) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "btn btn-secondary btn-sm";

@@ -10,12 +10,19 @@
 import { jsonResponse } from "../../_lib/control_plane.js";
 import {
   BotRadarFetchError,
+  DISCOURSE_PLATFORMS,
   analyzeActor,
   createActorSample,
   detectPlatformAndHandle,
   fetchBlueskyActor,
+  fetchDiscourseActor,
+  fetchGitHubActor,
+  fetchHabrActor,
   fetchXActor,
   isValidBlueskyActor,
+  isValidDiscourseHandle,
+  isValidGitHubHandle,
+  isValidHabrHandle,
   isValidXHandle,
   normalizeXHandle,
 } from "../../_lib/bot_radar_engine.js";
@@ -145,13 +152,25 @@ export async function handleBotRadarRequest(request, options = {}) {
         400
       );
     }
+  } else if (platform === "github") {
+    if (!handle || !isValidGitHubHandle(handle)) {
+      return jsonResponse({ ok: false, platform: "github", handle: handle || null, error: "Invalid GitHub username." }, 400);
+    }
+  } else if (platform in DISCOURSE_PLATFORMS) {
+    if (!handle || !isValidDiscourseHandle(handle)) {
+      return jsonResponse({ ok: false, platform, handle: handle || null, error: `Invalid ${platform} username.` }, 400);
+    }
+  } else if (platform === "habr") {
+    if (!handle || !isValidHabrHandle(handle)) {
+      return jsonResponse({ ok: false, platform: "habr", handle: handle || null, error: "Invalid Habr username." }, 400);
+    }
   } else if (!handle || !isValidBlueskyActor(handle)) {
     return jsonResponse(
       {
         ok: false,
         platform: "bluesky",
         handle: handle || null,
-        error: "Invalid Bluesky handle or DID. Use e.g. b0rk.jvns.ca, name.bsky.social, or did:plc:... (or select X / paste x.com/handle)",
+        error: "Invalid Bluesky handle or DID. Use e.g. b0rk.jvns.ca, name.bsky.social, or did:plc:... (or select another platform / paste profile URL)",
       },
       400
     );
@@ -190,6 +209,21 @@ export async function handleBotRadarRequest(request, options = {}) {
       actor = xFetched.actor;
       scanCoverage = xFetched.scan_coverage;
       profileUrl = `https://x.com/${encodeURIComponent(actor.handle || handle)}`;
+    } else if (platform === "github") {
+      const ghFetched = await fetchGitHubActor(handle, { limit, timeoutMs, fetchFn });
+      actor = ghFetched.actor;
+      scanCoverage = ghFetched.scan_coverage;
+      profileUrl = `https://github.com/${encodeURIComponent(actor.handle || handle)}`;
+    } else if (platform in DISCOURSE_PLATFORMS) {
+      const dFetched = await fetchDiscourseActor(platform, handle, { limit, timeoutMs, fetchFn });
+      actor = dFetched.actor;
+      scanCoverage = dFetched.scan_coverage;
+      profileUrl = `${DISCOURSE_PLATFORMS[platform]}/u/${encodeURIComponent(actor.handle || handle)}`;
+    } else if (platform === "habr") {
+      const hFetched = await fetchHabrActor(handle, { limit, timeoutMs, fetchFn });
+      actor = hFetched.actor;
+      scanCoverage = hFetched.scan_coverage;
+      profileUrl = `https://habr.com/en/users/${encodeURIComponent(actor.handle || handle)}/`;
     } else {
       actor = await fetchBlueskyActor(handle, { limit, timeoutMs, fetchFn });
     }
@@ -207,7 +241,7 @@ export async function handleBotRadarRequest(request, options = {}) {
       200,
       {
         "Cache-Control": `public, max-age=${EDGE_CACHE_TTL_SEC}, s-maxage=${EDGE_CACHE_TTL_SEC}`,
-        "X-Bot-Radar-Engine": "zero-llm-deterministic-v2.2",
+        "X-Bot-Radar-Engine": "zero-llm-deterministic-v2.3",
         "X-Bot-Radar-Cache": "MISS",
       }
     );
@@ -223,29 +257,30 @@ export async function handleBotRadarRequest(request, options = {}) {
 
     return resp;
   } catch (err) {
+    const platLabel = platform === "bluesky" ? "Bluesky" : platform;
     if (err instanceof BotRadarFetchError) {
       if (err.code === "INVALID_HANDLE") {
         return jsonResponse({ ok: false, platform, handle, error: err.message }, 400);
       }
       if (err.code === "NOT_FOUND") {
         return jsonResponse(
-          { ok: false, platform, handle, error: platform === "x" ? "X account not found" : "Bluesky actor not found" },
+          { ok: false, platform, handle, error: platform === "bluesky" ? "Bluesky actor not found" : `${platLabel} account not found` },
           404
         );
       }
       if (err.code === "TIMEOUT") {
         return jsonResponse(
-          { ok: false, platform, handle, error: platform === "x" ? "Upstream X API timed out" : "Upstream Bluesky API timed out" },
+          { ok: false, platform, handle, error: `Upstream ${platLabel} API timed out` },
           504
         );
       }
       return jsonResponse(
-        { ok: false, platform, handle, error: platform === "x" ? "Upstream X API error" : "Upstream Bluesky API error" },
+        { ok: false, platform, handle, error: `Upstream ${platLabel} API error` },
         502
       );
     }
     return jsonResponse(
-      { ok: false, platform, handle, error: platform === "x" ? "Upstream X API error" : "Upstream Bluesky API error" },
+      { ok: false, platform, handle, error: `Upstream ${platLabel} API error` },
       502
     );
   }

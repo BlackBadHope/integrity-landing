@@ -28,6 +28,13 @@ export const PLATFORM_ALIASES = Object.freeze({
   gh: "github",
   devto: "devto",
   "dev.to": "devto",
+  openai: "openai_community",
+  openai_community: "openai_community",
+  cursor: "cursor_forum",
+  cursor_forum: "cursor_forum",
+  google_ai: "google_ai_forum",
+  google_ai_forum: "google_ai_forum",
+  habr: "habr",
 });
 
 export const CANONICAL_CRON_PERIODS_SEC = Object.freeze([60, 120, 180, 300, 600, 900, 1800, 3600]);
@@ -1609,13 +1616,321 @@ export function isValidXHandle(handle) {
 export function detectPlatformAndHandle(rawInput, explicitPlatform = "") {
   const raw = String(rawInput ?? "").trim();
   const normPlat = normalizePlatform(explicitPlatform || "");
-  if (normPlat === "x") {
-    return { platform: "x", handle: normalizeXHandle(raw) };
-  }
+  if (normPlat === "x") return { platform: "x", handle: normalizeXHandle(raw) };
+  if (normPlat === "github") return { platform: "github", handle: normalizeSimpleHandle(raw, "github.com") };
+  if (normPlat === "openai_community") return { platform: "openai_community", handle: normalizeDiscourseHandle(raw, "community.openai.com") };
+  if (normPlat === "cursor_forum") return { platform: "cursor_forum", handle: normalizeDiscourseHandle(raw, "forum.cursor.com") };
+  if (normPlat === "google_ai_forum") return { platform: "google_ai_forum", handle: normalizeDiscourseHandle(raw, "discuss.ai.google.dev") };
+  if (normPlat === "habr") return { platform: "habr", handle: normalizeHabrHandle(raw) };
+
   if (/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\//i.test(raw)) {
     return { platform: "x", handle: normalizeXHandle(raw) };
   }
+  if (/^(?:https?:\/\/)?(?:www\.)?github\.com\//i.test(raw)) {
+    return { platform: "github", handle: normalizeSimpleHandle(raw, "github.com") };
+  }
+  if (/^(?:https?:\/\/)?community\.openai\.com\//i.test(raw)) {
+    return { platform: "openai_community", handle: normalizeDiscourseHandle(raw, "community.openai.com") };
+  }
+  if (/^(?:https?:\/\/)?forum\.cursor\.com\//i.test(raw)) {
+    return { platform: "cursor_forum", handle: normalizeDiscourseHandle(raw, "forum.cursor.com") };
+  }
+  if (/^(?:https?:\/\/)?discuss\.ai\.google\.dev\//i.test(raw)) {
+    return { platform: "google_ai_forum", handle: normalizeDiscourseHandle(raw, "discuss.ai.google.dev") };
+  }
+  if (/^(?:https?:\/\/)?(?:www\.)?habr\.com\//i.test(raw)) {
+    return { platform: "habr", handle: normalizeHabrHandle(raw) };
+  }
+  if (/^(?:https?:\/\/)?bsky\.app\/profile\//i.test(raw)) {
+    const cleaned = raw.replace(/^https?:\/\/bsky\.app\/profile\//i, "").split(/[/?#]/, 1)[0];
+    return { platform: "bluesky", handle: normalizeHandle(cleaned) };
+  }
   return { platform: "bluesky", handle: normalizeHandle(raw) };
+}
+
+export const DISCOURSE_PLATFORMS = Object.freeze({
+  openai_community: "https://community.openai.com",
+  cursor_forum: "https://forum.cursor.com",
+  google_ai_forum: "https://discuss.ai.google.dev",
+});
+
+const GITHUB_HANDLE_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+const DISCOURSE_HANDLE_RE = /^[a-zA-Z0-9._-]{1,60}$/;
+const HABR_HANDLE_RE = /^[a-zA-Z0-9._-]{1,60}$/;
+
+function normalizeSimpleHandle(raw, host) {
+  let s = String(raw ?? "").trim();
+  s = s.replace(new RegExp(`^https?:\\/\\/(?:www\\.)?${host.replace(/\./g, "\\.")}\\/`, "i"), "");
+  s = s.replace(new RegExp(`^(?:www\\.)?${host.replace(/\./g, "\\.")}\\/`, "i"), "");
+  s = s.split(/[?#]/, 1)[0].replace(/^@+/, "");
+  if (s.includes("/")) s = s.split("/", 1)[0];
+  return s.trim();
+}
+
+function normalizeDiscourseHandle(raw, host) {
+  let s = String(raw ?? "").trim();
+  s = s.replace(new RegExp(`^https?:\\/\\/${host.replace(/\./g, "\\.")}\\/(?:u|users)\\/`, "i"), "");
+  s = s.replace(new RegExp(`^${host.replace(/\./g, "\\.")}\\/(?:u|users)\\/`, "i"), "");
+  s = s.split(/[?#]/, 1)[0].replace(/^@+/, "");
+  if (s.includes("/")) s = s.split("/", 1)[0];
+  return s.replace(/\.json$/i, "").trim();
+}
+
+function normalizeHabrHandle(raw) {
+  let s = String(raw ?? "").trim();
+  s = s.replace(/^https?:\/\/(?:www\.)?habr\.com\/(?:[a-z]{2}\/)?users\//i, "");
+  s = s.replace(/^(?:www\.)?habr\.com\/(?:[a-z]{2}\/)?users\//i, "");
+  s = s.split(/[?#]/, 1)[0].replace(/^@+/, "");
+  if (s.includes("/")) s = s.split("/", 1)[0];
+  return s.trim();
+}
+
+export function isValidGitHubHandle(handle) {
+  return GITHUB_HANDLE_RE.test(String(handle || "").trim());
+}
+
+export function isValidDiscourseHandle(handle) {
+  return DISCOURSE_HANDLE_RE.test(String(handle || "").trim());
+}
+
+export function isValidHabrHandle(handle) {
+  return HABR_HANDLE_RE.test(String(handle || "").trim());
+}
+
+function stripHtmlSimple(html) {
+  return String(html || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export async function fetchGitHubActor(username, { limit = 30, timeoutMs = 9000, fetchFn = fetch } = {}) {
+  const clean = normalizeSimpleHandle(username, "github.com");
+  if (!isValidGitHubHandle(clean)) {
+    throw new BotRadarFetchError("INVALID_HANDLE", "Invalid GitHub username.", 400);
+  }
+  const q = encodeURIComponent(clean);
+  const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
+  const [profile, events] = await Promise.all([
+    fetchJsonWithTimeout(`https://api.github.com/users/${q}`, { timeoutMs, fetchFn }),
+    fetchJsonWithTimeout(`https://api.github.com/users/${q}/events/public?per_page=${clampedLimit}`, { timeoutMs, fetchFn }).catch(() => []),
+  ]);
+
+  const posts = [];
+  for (const ev of Array.isArray(events) ? events : []) {
+    if (!ev || typeof ev !== "object") continue;
+    const etype = String(ev.type || "");
+    const payload = ev.payload || {};
+    const repo = String(ev?.repo?.name || "");
+    const createdAt = String(ev.created_at || "");
+    let text = "";
+    let isReply = false;
+    let rootId = repo || null;
+
+    if (etype === "IssueCommentEvent") {
+      text = String(payload?.comment?.body || "");
+      isReply = true;
+      rootId = `${repo}#${payload?.issue?.number || ""}`;
+    } else if (etype === "PullRequestReviewCommentEvent") {
+      text = String(payload?.comment?.body || "");
+      isReply = true;
+      rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
+    } else if (etype === "IssuesEvent") {
+      text = `${payload?.issue?.title || ""} ${payload?.issue?.body || ""}`.trim();
+      rootId = `${repo}#${payload?.issue?.number || ""}`;
+    } else if (etype === "PullRequestEvent") {
+      text = `${payload?.pull_request?.title || ""} ${payload?.pull_request?.body || ""}`.trim();
+      rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
+    } else if (etype === "PushEvent" && Array.isArray(payload?.commits)) {
+      text = payload.commits.map((c) => String(c?.message || "")).filter(Boolean).join(" | ");
+    }
+    if (!text.trim()) continue;
+    posts.push(
+      createPostSample({
+        post_id: String(ev.id || `${etype}-${posts.length}`),
+        created_at: createdAt,
+        text: text.slice(0, 1200),
+        is_reply: isReply,
+        reply_parent_author: isReply ? repo.split("/", 1)[0] || null : null,
+        reply_root_id: rootId,
+      })
+    );
+    if (posts.length >= clampedLimit) break;
+  }
+
+  const actor = createActorSample({
+    platform: "github",
+    actor_id: String(profile.id || clean),
+    handle: String(profile.login || clean),
+    display_name: String(profile.name || ""),
+    bio: String(profile.bio || ""),
+    created_at: profile.created_at || null,
+    followers_count: profile.followers ?? null,
+    follows_count: profile.following ?? null,
+    posts_count: (profile.public_repos || 0) + (profile.public_gists || 0),
+    posts,
+  });
+  return { actor, scan_coverage: posts.length > 0 ? "full_github_public_events" : "github_profile_only" };
+}
+
+export async function fetchDiscourseActor(platform, username, { limit = 30, timeoutMs = 9000, fetchFn = fetch } = {}) {
+  const baseUrl = DISCOURSE_PLATFORMS[platform];
+  if (!baseUrl) {
+    throw new BotRadarFetchError("INVALID_HANDLE", `Unsupported Discourse platform: ${platform}`, 400);
+  }
+  const clean = normalizeDiscourseHandle(username, baseUrl.replace(/^https?:\/\//, ""));
+  if (!isValidDiscourseHandle(clean)) {
+    throw new BotRadarFetchError("INVALID_HANDLE", `Invalid ${platform} username.`, 400);
+  }
+  const q = encodeURIComponent(clean);
+  const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
+
+  const profileResp = await fetchJsonWithTimeout(`${baseUrl}/u/${q}.json`, { timeoutMs, fetchFn });
+  const u = profileResp?.user || profileResp || {};
+
+  let actions = [];
+  let hiddenProfile = false;
+  try {
+    const actResp = await fetchJsonWithTimeout(`${baseUrl}/user_actions.json?username=${q}&filter=4,5`, { timeoutMs, fetchFn });
+    actions = Array.isArray(actResp?.user_actions) ? actResp.user_actions : [];
+  } catch (err) {
+    if (err instanceof BotRadarFetchError && (err.code === "NOT_FOUND" || err.status === 403 || err.status === 404)) {
+      hiddenProfile = true;
+      actions = [];
+    }
+  }
+
+  const posts = [];
+  for (const act of actions.slice(0, clampedLimit)) {
+    const excerpt = stripHtmlSimple(act?.excerpt || act?.cooked || "");
+    const title = String(act?.title || "").trim();
+    const isReply = Number(act?.action_type) === 5;
+    const text = isReply ? (excerpt || title) : `${title}. ${excerpt}`.replace(/^\.\s*|\s*\.$/g, "");
+    if (!text) continue;
+    posts.push(
+      createPostSample({
+        post_id: String(act?.post_id || `${act?.topic_id || "t"}-${posts.length}`),
+        created_at: String(act?.created_at || ""),
+        text: text.slice(0, 1200),
+        is_reply: isReply,
+        reply_root_id: act?.topic_id ? String(act.topic_id) : null,
+        reply_parent_author: act?.target_username ? String(act.target_username).toLowerCase() : null,
+      })
+    );
+  }
+
+  const actor = createActorSample({
+    platform,
+    actor_id: String(u.id || clean),
+    handle: String(u.username || clean),
+    display_name: String(u.name || ""),
+    bio: stripHtmlSimple(u.bio_cooked || u.bio_raw || ""),
+    created_at: u.created_at || null,
+    posts_count: u.post_count ?? posts.length,
+    posts,
+  });
+  return {
+    actor,
+    scan_coverage: posts.length > 0
+      ? "full_discourse_public_actions"
+      : (hiddenProfile ? "discourse_profile_hidden_404" : "discourse_profile_sparse"),
+  };
+}
+
+function parseRssItems(xmlText, isReply, limit = 20) {
+  const items = [];
+  const itemRe = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = itemRe.exec(String(xmlText || ""))) !== null) {
+    const block = m[1];
+    const tag = (name) => {
+      const tm = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, "i"));
+      return tm ? tm[1].trim() : "";
+    };
+    const title = stripHtmlSimple(tag("title"));
+    const desc = stripHtmlSimple(tag("description"));
+    const link = stripHtmlSimple(tag("link"));
+    const guid = stripHtmlSimple(tag("guid")) || link;
+    const pubIso = parseXDateToIso(stripHtmlSimple(tag("pubDate"))) || "";
+    const text = isReply ? (desc || title) : (title && desc ? `${title}. ${desc}` : title || desc);
+    if (!text) continue;
+    items.push(
+      createPostSample({
+        post_id: guid || `habr-${items.length}`,
+        created_at: pubIso,
+        text: text.slice(0, 1200),
+        is_reply: isReply,
+        reply_root_id: link ? link.split("#", 1)[0] : null,
+        has_external_card: Boolean(link),
+        external_url: link || null,
+      })
+    );
+    if (items.length >= limit) break;
+  }
+  return items;
+}
+
+export async function fetchHabrActor(alias, { limit = 30, timeoutMs = 9000, fetchFn = fetch } = {}) {
+  const clean = normalizeHabrHandle(alias);
+  if (!isValidHabrHandle(clean)) {
+    throw new BotRadarFetchError("INVALID_HANDLE", "Invalid Habr username.", 400);
+  }
+  const q = encodeURIComponent(clean);
+  const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
+
+  async function fetchTextSafe(url) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const resp = await fetchFn(url, {
+        method: "GET",
+        headers: { "User-Agent": USER_AGENT, Accept: "application/rss+xml, application/xml, text/xml" },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (resp.status === 404) return { status: 404, text: "" };
+      if (!resp.ok) return { status: resp.status, text: "" };
+      return { status: resp.status, text: await resp.text() };
+    } catch (err) {
+      clearTimeout(timer);
+      if (err?.name === "AbortError" || err?.name === "TimeoutError") {
+        throw new BotRadarFetchError("TIMEOUT", "Upstream Habr RSS timed out", 504);
+      }
+      return { status: 502, text: "" };
+    }
+  }
+
+  const [artResp, cmtResp] = await Promise.all([
+    fetchTextSafe(`https://habr.com/ru/rss/users/${q}/publications/articles/?fl=ru,en`),
+    fetchTextSafe(`https://habr.com/ru/rss/users/${q}/comments/?fl=ru,en`),
+  ]);
+
+  if (artResp.status === 404 && cmtResp.status === 404) {
+    throw new BotRadarFetchError("NOT_FOUND", "Habr user not found", 404);
+  }
+
+  const posts = [
+    ...parseRssItems(artResp.text, false, Math.ceil(clampedLimit / 2)),
+    ...parseRssItems(cmtResp.text, true, clampedLimit),
+  ]
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+    .slice(0, clampedLimit);
+
+  const actor = createActorSample({
+    platform: "habr",
+    actor_id: clean,
+    handle: clean,
+    posts_count: posts.length,
+    posts,
+  });
+  return { actor, scan_coverage: posts.length > 0 ? "full_habr_public_rss" : "habr_rss_empty" };
 }
 
 function parseXDateToIso(raw) {

@@ -590,6 +590,84 @@ test("Public prototype index JSON exists, has disclaimer & benchmarks, and has z
   assert.doesNotMatch(raw, leakRe);
 });
 
+test("GET /api/v1/bot-radar supports all remaining indexed platforms: github, discourse (openai/cursor/google), habr", async () => {
+  resetBotRadarRateLimitState();
+
+  const mockMultiFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("api.github.com/users/tonydzi/events/public")) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: "e1",
+            type: "IssueCommentEvent",
+            created_at: "2026-12-04T02:00:00Z",
+            repo: { name: "anthropics/claude-code" },
+            payload: { issue: { number: 42 }, comment: { body: "I fixed this regex bug in PR #42 using pytest." } },
+          },
+        ]),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (s.includes("api.github.com/users/tonydzi")) {
+      return new Response(
+        JSON.stringify({ id: 99, login: "tonydzi", name: "Tony", followers: 120, following: 20, public_repos: 15, created_at: "2020-01-01T00:00:00Z" }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (s.includes("community.openai.com/u/logankilpatrick.json")) {
+      return new Response(
+        JSON.stringify({ user: { id: 7, username: "logankilpatrick", name: "Logan", created_at: "2022-01-01T00:00:00Z", post_count: 50 } }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (s.includes("community.openai.com/user_actions.json")) {
+      return new Response(
+        JSON.stringify({
+          user_actions: [
+            { post_id: 1, topic_id: 10, action_type: 5, created_at: "2026-12-03T01:00:00Z", excerpt: "We shipped the SDK fix in v2.1.0." },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (s.includes("habr.com/ru/rss/users/TimurTukaev/")) {
+      const xml = "<rss><channel><item><title>AI notes</title><description>Built a real CLI in Rust with cargo test.</description><link>https://habr.com/ru/articles/1/</link><pubDate>Tue, 02 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>";
+      return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml" } });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+
+  const ghRes = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?platform=github&handle=https://github.com/tonydzi"),
+    { fetchFn: mockMultiFetch, cache: null }
+  );
+  assert.equal(ghRes.status, 200);
+  const gh = await ghRes.json();
+  assert.equal(gh.platform, "github");
+  assert.equal(gh.profile_url, "https://github.com/tonydzi");
+  assert.equal(gh.sample_size, 1);
+
+  const oaRes = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?handle=https://community.openai.com/u/logankilpatrick"),
+    { fetchFn: mockMultiFetch, cache: null }
+  );
+  assert.equal(oaRes.status, 200);
+  const oa = await oaRes.json();
+  assert.equal(oa.platform, "openai_community");
+  assert.equal(oa.profile_url, "https://community.openai.com/u/logankilpatrick");
+
+  const hbRes = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?platform=habr&handle=TimurTukaev"),
+    { fetchFn: mockMultiFetch, cache: null }
+  );
+  assert.equal(hbRes.status, 200);
+  const hb = await hbRes.json();
+  assert.equal(hb.platform, "habr");
+  assert.equal(hb.profile_url, "https://habr.com/en/users/TimurTukaev/");
+  assert.ok(hb.sample_size >= 1);
+});
+
 test("[SECURITY P1-4] bot-radar enforces edge cache (60s TTL) and per-IP rate limiting (429 + Retry-After)", async () => {
   resetBotRadarRateLimitState();
   const cacheStore = new Map();
