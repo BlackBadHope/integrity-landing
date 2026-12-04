@@ -275,7 +275,7 @@ export async function handleBotRadarRequest(request, options = {}) {
         );
       }
       return jsonResponse(
-        { ok: false, platform, handle, error: `Upstream ${platLabel} API error` },
+        { ok: false, platform, handle, error: err.message || `Upstream ${platLabel} API error` },
         502
       );
     }

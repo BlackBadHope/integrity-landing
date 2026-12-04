@@ -1711,6 +1711,36 @@ function stripHtmlSimple(html) {
     .trim();
 }
 
+function parseAtomEntries(xmlText, limit = 30) {
+  const items = [];
+  const entryRe = /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi;
+  let m;
+  while ((m = entryRe.exec(String(xmlText || ""))) !== null) {
+    const block = m[1];
+    const tag = (name) => {
+      const tm = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, "i"));
+      return tm ? tm[1].trim() : "";
+    };
+    const title = stripHtmlSimple(tag("title"));
+    const content = stripHtmlSimple(tag("content"));
+    const updated = stripHtmlSimple(tag("updated")) || stripHtmlSimple(tag("published"));
+    const id = stripHtmlSimple(tag("id"));
+    const text = content && content.length > title.length ? `${title}. ${content}` : (title || content);
+    if (!text) continue;
+    const isReply = /commented on|reviewed/i.test(title);
+    items.push(
+      createPostSample({
+        post_id: id || `gh-atom-${items.length}`,
+        created_at: updated,
+        text: text.slice(0, 1200),
+        is_reply: isReply,
+      })
+    );
+    if (items.length >= limit) break;
+  }
+  return items;
+}
+
 export async function fetchGitHubActor(username, { limit = 30, timeoutMs = 9000, fetchFn = fetch } = {}) {
   const clean = normalizeSimpleHandle(username, "github.com");
   if (!isValidGitHubHandle(clean)) {
@@ -1718,66 +1748,112 @@ export async function fetchGitHubActor(username, { limit = 30, timeoutMs = 9000,
   }
   const q = encodeURIComponent(clean);
   const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
-  const [profile, events] = await Promise.all([
-    fetchJsonWithTimeout(`https://api.github.com/users/${q}`, { timeoutMs, fetchFn }),
-    fetchJsonWithTimeout(`https://api.github.com/users/${q}/events/public?per_page=${clampedLimit}`, { timeoutMs, fetchFn }).catch(() => []),
-  ]);
 
-  const posts = [];
-  for (const ev of Array.isArray(events) ? events : []) {
-    if (!ev || typeof ev !== "object") continue;
-    const etype = String(ev.type || "");
-    const payload = ev.payload || {};
-    const repo = String(ev?.repo?.name || "");
-    const createdAt = String(ev.created_at || "");
-    let text = "";
-    let isReply = false;
-    let rootId = repo || null;
-
-    if (etype === "IssueCommentEvent") {
-      text = String(payload?.comment?.body || "");
-      isReply = true;
-      rootId = `${repo}#${payload?.issue?.number || ""}`;
-    } else if (etype === "PullRequestReviewCommentEvent") {
-      text = String(payload?.comment?.body || "");
-      isReply = true;
-      rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
-    } else if (etype === "IssuesEvent") {
-      text = `${payload?.issue?.title || ""} ${payload?.issue?.body || ""}`.trim();
-      rootId = `${repo}#${payload?.issue?.number || ""}`;
-    } else if (etype === "PullRequestEvent") {
-      text = `${payload?.pull_request?.title || ""} ${payload?.pull_request?.body || ""}`.trim();
-      rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
-    } else if (etype === "PushEvent" && Array.isArray(payload?.commits)) {
-      text = payload.commits.map((c) => String(c?.message || "")).filter(Boolean).join(" | ");
+  let profile = null;
+  let events = [];
+  try {
+    profile = await fetchJsonWithTimeout(`https://api.github.com/users/${q}`, { timeoutMs, fetchFn });
+    events = await fetchJsonWithTimeout(`https://api.github.com/users/${q}/events/public?per_page=${clampedLimit}`, { timeoutMs, fetchFn }).catch(() => []);
+  } catch (err) {
+    if (err instanceof BotRadarFetchError && err.code === "NOT_FOUND") {
+      throw err;
     }
-    if (!text.trim()) continue;
-    posts.push(
-      createPostSample({
-        post_id: String(ev.id || `${etype}-${posts.length}`),
-        created_at: createdAt,
-        text: text.slice(0, 1200),
-        is_reply: isReply,
-        reply_parent_author: isReply ? repo.split("/", 1)[0] || null : null,
-        reply_root_id: rootId,
-      })
-    );
-    if (posts.length >= clampedLimit) break;
+    // Shared Cloudflare Workers egress IP often hits GitHub 60/hr unauth REST limit -> fallback to unthrottled Atom feed
+    profile = null;
   }
 
+  const posts = [];
+  if (profile) {
+    for (const ev of Array.isArray(events) ? events : []) {
+      if (!ev || typeof ev !== "object") continue;
+      const etype = String(ev.type || "");
+      const payload = ev.payload || {};
+      const repo = String(ev?.repo?.name || "");
+      const createdAt = String(ev.created_at || "");
+      let text = "";
+      let isReply = false;
+      let rootId = repo || null;
+
+      if (etype === "IssueCommentEvent") {
+        text = String(payload?.comment?.body || "");
+        isReply = true;
+        rootId = `${repo}#${payload?.issue?.number || ""}`;
+      } else if (etype === "PullRequestReviewCommentEvent") {
+        text = String(payload?.comment?.body || "");
+        isReply = true;
+        rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
+      } else if (etype === "IssuesEvent") {
+        text = `${payload?.issue?.title || ""} ${payload?.issue?.body || ""}`.trim();
+        rootId = `${repo}#${payload?.issue?.number || ""}`;
+      } else if (etype === "PullRequestEvent") {
+        text = `${payload?.pull_request?.title || ""} ${payload?.pull_request?.body || ""}`.trim();
+        rootId = `${repo}#pr${payload?.pull_request?.number || ""}`;
+      } else if (etype === "PushEvent" && Array.isArray(payload?.commits)) {
+        text = payload.commits.map((c) => String(c?.message || "")).filter(Boolean).join(" | ");
+      }
+      if (!text.trim()) continue;
+      posts.push(
+        createPostSample({
+          post_id: String(ev.id || `${etype}-${posts.length}`),
+          created_at: createdAt,
+          text: text.slice(0, 1200),
+          is_reply: isReply,
+          reply_parent_author: isReply ? repo.split("/", 1)[0] || null : null,
+          reply_root_id: rootId,
+        })
+      );
+      if (posts.length >= clampedLimit) break;
+    }
+    const actor = createActorSample({
+      platform: "github",
+      actor_id: String(profile.id || clean),
+      handle: String(profile.login || clean),
+      display_name: String(profile.name || ""),
+      bio: String(profile.bio || ""),
+      created_at: profile.created_at || null,
+      followers_count: profile.followers ?? null,
+      follows_count: profile.following ?? null,
+      posts_count: (profile.public_repos || 0) + (profile.public_gists || 0),
+      posts,
+    });
+    return { actor, scan_coverage: posts.length > 0 ? "full_github_public_events" : "github_profile_only" };
+  }
+
+  // Atom feed fallback (unthrottled on Cloudflare Edge)
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let atomResp;
+  try {
+    atomResp = await fetchFn(`https://github.com/${q}.atom`, {
+      method: "GET",
+      headers: { "User-Agent": USER_AGENT, Accept: "application/atom+xml, application/xml, text/xml" },
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    clearTimeout(timer);
+    if (err?.name === "AbortError" || err?.name === "TimeoutError") {
+      throw new BotRadarFetchError("TIMEOUT", "Upstream GitHub feed timed out", 504);
+    }
+    throw new BotRadarFetchError("UPSTREAM_ERROR", "Upstream GitHub feed request failed", 502);
+  }
+  clearTimeout(timer);
+
+  if (atomResp.status === 404) {
+    throw new BotRadarFetchError("NOT_FOUND", "GitHub user not found", 404);
+  }
+  if (!atomResp.ok) {
+    throw new BotRadarFetchError("UPSTREAM_ERROR", `Upstream GitHub returned HTTP ${atomResp.status}`, 502);
+  }
+  const atomXml = await atomResp.text();
+  const atomPosts = parseAtomEntries(atomXml, clampedLimit);
   const actor = createActorSample({
     platform: "github",
-    actor_id: String(profile.id || clean),
-    handle: String(profile.login || clean),
-    display_name: String(profile.name || ""),
-    bio: String(profile.bio || ""),
-    created_at: profile.created_at || null,
-    followers_count: profile.followers ?? null,
-    follows_count: profile.following ?? null,
-    posts_count: (profile.public_repos || 0) + (profile.public_gists || 0),
-    posts,
+    actor_id: clean,
+    handle: clean,
+    posts_count: atomPosts.length,
+    posts: atomPosts,
   });
-  return { actor, scan_coverage: posts.length > 0 ? "full_github_public_events" : "github_profile_only" };
+  return { actor, scan_coverage: atomPosts.length > 0 ? "full_github_public_atom" : "github_atom_empty" };
 }
 
 export async function fetchDiscourseActor(platform, username, { limit = 30, timeoutMs = 9000, fetchFn = fetch } = {}) {
@@ -1792,9 +1868,46 @@ export async function fetchDiscourseActor(platform, username, { limit = 30, time
   const q = encodeURIComponent(clean);
   const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
 
-  const profileResp = await fetchJsonWithTimeout(`${baseUrl}/u/${q}.json`, { timeoutMs, fetchFn });
-  const u = profileResp?.user || profileResp || {};
+  let profileResp = null;
+  try {
+    profileResp = await fetchJsonWithTimeout(`${baseUrl}/u/${q}.json`, { timeoutMs, fetchFn });
+  } catch (err) {
+    if (err instanceof BotRadarFetchError && err.code === "NOT_FOUND") {
+      throw err;
+    }
+    // Try Discourse public RSS feed fallback when JSON endpoint blocks cloud WAF/edge IPs
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Math.min(4500, timeoutMs));
+    try {
+      const rssResp = await fetchFn(`${baseUrl}/u/${q}/activity.rss`, {
+        method: "GET",
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; IntegrityHarness-BotRadar/2.3)", Accept: "application/rss+xml, application/xml" },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (rssResp.ok) {
+        const xml = await rssResp.text();
+        const rssPosts = parseRssItems(xml, true, clampedLimit);
+        const actor = createActorSample({
+          platform,
+          actor_id: clean,
+          handle: clean,
+          posts_count: rssPosts.length,
+          posts: rssPosts,
+        });
+        return { actor, scan_coverage: rssPosts.length > 0 ? "full_discourse_public_rss" : "discourse_rss_empty" };
+      }
+    } catch {
+      clearTimeout(timer);
+    }
+    throw new BotRadarFetchError(
+      "UPSTREAM_ERROR",
+      `${platform} blocked cloud edge requests (WAF/403). Run local CLI 'bot_radar.py scan-discourse' or use Deep Paste Scan above.`,
+      502
+    );
+  }
 
+  const u = profileResp?.user || profileResp || {};
   let actions = [];
   let hiddenProfile = false;
   try {
