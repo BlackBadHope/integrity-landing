@@ -180,7 +180,7 @@ export async function handleBotRadarRequest(request, options = {}) {
 
   // Check Cloudflare Edge Cache (caches.default) using canonicalized key
   const edgeCache = resolveDefaultEdgeCache(options);
-  const cacheKeyUrl = `https://integrityharness.dev/api/v1/bot-radar?platform=${encodeURIComponent(platform)}&handle=${encodeURIComponent(handle)}&limit=${limit}`;
+  const cacheKeyUrl = `https://integrityharness.dev/api/v1/bot-radar?platform=${encodeURIComponent(platform)}&handle=${encodeURIComponent(handle.toLowerCase())}&limit=${limit}`;
   const cacheKeyReq = new Request(cacheKeyUrl, { method: "GET" });
 
   if (edgeCache && typeof edgeCache.match === "function") {

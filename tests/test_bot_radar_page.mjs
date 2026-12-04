@@ -668,6 +668,72 @@ test("GET /api/v1/bot-radar supports all remaining indexed platforms: github, di
   assert.ok(hb.sample_size >= 1);
 });
 
+test("X.com calibration: superhuman velocity (@grok) -> likely_bot, follow-skew n=0 -> suspicious, transient 404 retries", async () => {
+  resetBotRadarRateLimitState();
+  let fxAttempts = 0;
+  const mockRetryFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("api.fxtwitter.com/grok")) {
+      fxAttempts += 1;
+      if (fxAttempts === 1) return new Response("Not Found", { status: 404 });
+      return new Response(
+        JSON.stringify({
+          code: 200,
+          user: {
+            id: "1720665183188922368",
+            screen_name: "grok",
+            name: "Grok",
+            description: "AI assistant",
+            followers: 9484417,
+            following: 4,
+            tweets: 154619261,
+            joined: "Fri Nov 03 18:00:00 +0000 2023",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (s.includes("api.fxtwitter.com/BFRAnandu13")) {
+      return new Response(
+        JSON.stringify({
+          code: 200,
+          user: {
+            id: "999",
+            screen_name: "BFRAnandu13",
+            name: "Anandu",
+            description: "",
+            followers: 64,
+            following: 534,
+            tweets: 2864,
+            joined: "Mon Apr 01 12:00:00 +0000 2023",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response("Rate limited", { status: 429 });
+  };
+
+  const grokRes = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?platform=x&handle=grok"),
+    { fetchFn: mockRetryFetch, cache: null }
+  );
+  assert.equal(grokRes.status, 200);
+  assert.equal(fxAttempts, 2, "must retry transient fxtwitter 404 automatically");
+  const grok = await grokRes.json();
+  assert.equal(grok.verdict, "likely_bot");
+  assert.ok(grok.bot_score >= 90, "superhuman velocity (>500 posts/day) must trigger likely_bot floor");
+
+  const skewRes = await handleBotRadarRequest(
+    new Request("https://integrityharness.dev/api/v1/bot-radar?platform=x&handle=BFRAnandu13"),
+    { fetchFn: mockRetryFetch, cache: null }
+  );
+  assert.equal(skewRes.status, 200);
+  const skew = await skewRes.json();
+  assert.equal(skew.verdict, "suspicious");
+  assert.ok(skew.bot_score >= 44, "follow-farm skew (8.3x) at n=0 must be suspicious, not likely_human");
+});
+
 test("[SECURITY P1-4] bot-radar enforces edge cache (60s TTL) and per-IP rate limiting (429 + Retry-After)", async () => {
   resetBotRadarRateLimitState();
   const cacheStore = new Map();

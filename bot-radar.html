@@ -81,6 +81,7 @@
     .badge.bot, .badge.action-ignore { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
     .badge.suspicious, .badge.action-quarantine { background: var(--amber-bg); border-color: var(--amber-border); color: #fde68a; }
     .badge.human, .badge.action-allow { background: var(--green-bg); border-color: var(--green-border); color: #6ee7b7; }
+    .badge.insufficient { background: var(--blue-bg); border-color: var(--blue-border); color: #93c5fd; }
     .badge.action-review { background: var(--blue-bg); border-color: var(--blue-border); color: var(--accent); }
     .badge.arch { background: #141a26; border-color: var(--border-strong); color: #cbd5e1; text-transform: none; }
 
@@ -785,12 +786,14 @@
   function verdictClass(verdict) {
     if (verdict === "likely_bot") return "bot";
     if (verdict === "suspicious") return "suspicious";
+    if (verdict === "insufficient_data") return "insufficient";
     return "human";
   }
 
   function verdictLabel(verdict) {
     if (verdict === "likely_bot") return "LIKELY BOT";
     if (verdict === "suspicious") return "SUSPICIOUS";
+    if (verdict === "insufficient_data") return "PROFILE ONLY (n=0)";
     return "LIKELY HUMAN";
   }
 

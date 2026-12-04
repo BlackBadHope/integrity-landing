@@ -1432,13 +1432,48 @@ export function analyzeActor(rawActor, inboundText = "") {
     floorScore = 62.0;
   }
 
+  // Superhuman volume & X.com profile-only calibration floors
+  const ppd = Number(s5.metrics.posts_per_day || 0);
+  const fSkew = Number(s5.metrics.follows_to_followers_ratio || 0);
+  const bioSpamCnt = (s5.metrics.bio_spam_flags || []).length;
+  let forceArchetype = null;
+
+  if (ppd >= 500) {
+    if (!s5.fired_rules.some((r) => r.startsWith("s5_superhuman_velocity"))) {
+      const rule = `s5_superhuman_velocity:${pyRound(ppd, 1)}/day`;
+      s5.fired_rules.push(rule);
+      firedAll.push(rule);
+    }
+    floorScore = Math.max(floorScore, 90.0);
+    forceArchetype = "automated_platform_bot";
+  } else if (actor.platform === "x" && ppd >= 150) {
+    floorScore = Math.max(floorScore, 68.0);
+    forceArchetype = "automated_high_volume_bot";
+  }
+
+  const sampleSize = getAuthoredPosts(actor).length;
+  if (actor.platform === "x" && sampleSize === 0) {
+    if (s5.metrics.bio_self_declared_bot) {
+      floorScore = Math.max(floorScore, 72.0);
+      forceArchetype = forceArchetype || "automated_platform_bot";
+    } else if (bioSpamCnt > 0) {
+      floorScore = Math.max(floorScore, 52.0);
+      forceArchetype = forceArchetype || "x_bio_funnel_suspect";
+    } else if (fSkew >= 5.0 && (actor.follows_count || 0) >= 200) {
+      floorScore = Math.max(floorScore, 44.0);
+      forceArchetype = forceArchetype || "x_follow_skew_profile";
+    } else if (ppd >= 50) {
+      floorScore = Math.max(floorScore, 42.0);
+      forceArchetype = forceArchetype || "x_high_velocity_profile";
+    }
+  }
+
   // Human-builder dampening
   let dampening = 0.0;
   const specRate = Number(s4.metrics.specificity_rate || 0.0);
   const charCv = Number(s4.metrics.char_len_cv || 0.0);
   const hasCronLock = s1.fired_rules.some((r) => r.startsWith("s1_cron_period_lock"));
   const hasMalformedRoot = s2.fired_rules.some((r) => r.startsWith("s2_malformed_reply_root"));
-  const sampleSize = getAuthoredPosts(actor).length;
 
   if (
     !hasCronLock &&
@@ -1459,12 +1494,23 @@ export function analyzeActor(rawActor, inboundText = "") {
     verdict = "likely_bot";
   } else if (botScore >= VERDICT_SUSPICIOUS_MIN) {
     verdict = "suspicious";
+  } else if (actor.platform === "x" && sampleSize === 0) {
+    verdict = "insufficient_data";
   } else {
     verdict = "likely_human";
   }
 
-  const archetype = determineArchetype(verdict, s1, s2, s3, s4, s5, sampleSize);
-  const recommendedAction = determineAction(verdict, archetype, botScore);
+  const archetype = forceArchetype || (
+    verdict === "insufficient_data"
+      ? "x_profile_only_unverified"
+      : determineArchetype(verdict, s1, s2, s3, s4, s5, sampleSize)
+  );
+  const recommendedAction =
+    verdict === "insufficient_data"
+      ? "flag_review"
+      : (forceArchetype === "automated_platform_bot" || forceArchetype === "automated_high_volume_bot")
+        ? "ignore_zero_tokens"
+        : determineAction(verdict, archetype, botScore);
 
   const result = {
     version: VERSION,
@@ -2054,21 +2100,35 @@ function parseXDateToIso(raw) {
   return new Date(ms).toISOString();
 }
 
-function extractSyndicationTweets(htmlText, limit = 30) {
+function extractSyndicationData(htmlText, limit = 30) {
   const m = String(htmlText || "").match(/<script\s+id="__NEXT_DATA__"\s+type="application\/json">([\s\S]*?)<\/script>/i);
-  if (!m) return [];
+  if (!m) return { posts: [], user: null };
   let parsed = null;
   try {
     parsed = JSON.parse(m[1]);
   } catch {
-    return [];
+    return { posts: [], user: null };
   }
   const entries = parsed?.props?.pageProps?.timeline?.entries;
-  if (!Array.isArray(entries)) return [];
+  if (!Array.isArray(entries)) return { posts: [], user: null };
   const out = [];
+  let userObj = null;
   for (const entry of entries) {
     const tw = entry?.content?.tweet;
     if (!tw || typeof tw !== "object") continue;
+    if (!userObj && tw.user && typeof tw.user === "object") {
+      userObj = {
+        id: tw.user.id_str || tw.user.id,
+        screen_name: tw.user.screen_name,
+        name: tw.user.name,
+        description: tw.user.description,
+        followers: tw.user.followers_count,
+        following: tw.user.friends_count,
+        tweets: tw.user.statuses_count,
+        joined: tw.user.created_at,
+        verified: Boolean(tw.user.verified || tw.user.is_blue_verified),
+      };
+    }
     const isRepost = Boolean(tw.retweeted_status || String(tw.full_text || tw.text || "").startsWith("RT @"));
     const createdIso = parseXDateToIso(tw.created_at) || "";
     const text = String(tw.full_text ?? tw.text ?? "");
@@ -2098,7 +2158,7 @@ function extractSyndicationTweets(htmlText, limit = 30) {
     );
     if (out.length >= limit) break;
   }
-  return out;
+  return { posts: out, user: userObj };
 }
 
 export function actorFromXData(userObj = {}, posts = []) {
@@ -2130,92 +2190,102 @@ export async function fetchXActor(handle, { limit = 30, timeoutMs = 9000, fetchF
     throw new BotRadarFetchError("INVALID_HANDLE", "Invalid X (x.com) handle. Use 1-15 letters, numbers, or underscores.", 400);
   }
   const clampedLimit = Math.max(1, Math.min(40, Number.parseInt(limit, 10) || 30));
-  const profileUrl = `${X_FX_API}/${encodeURIComponent(cleanHandle)}`;
+  const qHandle = encodeURIComponent(cleanHandle);
 
-  let profileResp;
-  const controller = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, timeoutMs);
-
-  try {
-    profileResp = await fetchFn(profileUrl, {
-      method: "GET",
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-      signal: controller.signal,
-    });
-  } catch (err) {
-    clearTimeout(timer);
-    if (timedOut || err?.name === "AbortError" || err?.name === "TimeoutError") {
-      throw new BotRadarFetchError("TIMEOUT", "Upstream X profile API timed out", 504);
-    }
-    throw new BotRadarFetchError("UPSTREAM_ERROR", "Upstream X profile API request failed", 502);
-  }
-  clearTimeout(timer);
-
-  let profileJson = null;
-  try {
-    const txt = await profileResp.text();
-    profileJson = txt ? JSON.parse(txt) : null;
-  } catch {
-    profileJson = null;
-  }
-
-  if (profileResp.status === 404 || profileJson?.code === 404) {
-    // Fallback to official public X oEmbed to distinguish smaller valid public accounts from true 404s
+  async function tryFxOnce(attemptTimeoutMs) {
+    const ctrl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ctrl.abort();
+    }, attemptTimeoutMs);
     try {
-      const oeCtrl = new AbortController();
-      const oeTimer = setTimeout(() => oeCtrl.abort(), Math.min(3500, timeoutMs));
-      const oeResp = await fetchFn(
-        `https://publish.twitter.com/oembed?url=${encodeURIComponent(`https://x.com/${cleanHandle}`)}&omit_script=true`,
-        { method: "GET", headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: oeCtrl.signal }
-      );
-      clearTimeout(oeTimer);
-      if (oeResp.ok) {
-        const oeJson = await oeResp.json().catch(() => null);
-        if (oeJson && oeJson.author_name) {
-          const fallbackActor = actorFromXData(
-            { screen_name: cleanHandle, name: String(oeJson.author_name || cleanHandle) },
-            []
-          );
-          return { actor: fallbackActor, scan_coverage: "x_oembed_minimal_paste_recommended" };
-        }
+      const resp = await fetchFn(`${X_FX_API}/${qHandle}`, {
+        method: "GET",
+        headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+        signal: ctrl.signal,
+      });
+      const txt = await resp.text();
+      clearTimeout(timer);
+      let parsed = null;
+      try {
+        parsed = txt ? JSON.parse(txt) : null;
+      } catch {
+        parsed = null;
+      }
+      return { ok: resp.ok && Boolean(parsed?.user), status: resp.status, user: parsed?.user || null, timedOut: false };
+    } catch (err) {
+      clearTimeout(timer);
+      return { ok: false, status: 0, user: null, timedOut: timedOut || err?.name === "AbortError" || err?.name === "TimeoutError" };
+    }
+  }
+
+  async function trySyndication() {
+    const synCtrl = new AbortController();
+    const synTimer = setTimeout(() => synCtrl.abort(), Math.min(4200, timeoutMs));
+    try {
+      const synResp = await fetchFn(`${X_SYNDICATION_API}/${qHandle}`, {
+        method: "GET",
+        headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+        signal: synCtrl.signal,
+      });
+      if (synResp.ok) {
+        const html = await synResp.text();
+        clearTimeout(synTimer);
+        return extractSyndicationData(html, clampedLimit);
       }
     } catch {
-      // Fall through to NOT_FOUND
+      // Non-fatal
+    } finally {
+      clearTimeout(synTimer);
     }
-    throw new BotRadarFetchError("NOT_FOUND", "X account not found", 404);
-  }
-  if (!profileResp.ok || !profileJson?.user) {
-    throw new BotRadarFetchError("UPSTREAM_ERROR", `Upstream X profile API returned HTTP ${profileResp.status}`, 502);
+    return { posts: [], user: null };
   }
 
-  // Best-effort public timeline fetch via X syndication (graceful fallback on 429/block)
-  let timelinePosts = [];
-  let scanCoverage = "profile_only_x_rate_limited";
-  const synController = new AbortController();
-  const synTimer = setTimeout(() => synController.abort(), Math.min(3500, timeoutMs));
+  // Run fxtwitter + syndication in parallel; retry fxtwitter once if transient 404/5xx
+  const perAttemptMs = Math.min(4500, timeoutMs);
+  let [fxRes, synRes] = await Promise.all([tryFxOnce(perAttemptMs), trySyndication()]);
+  if (!fxRes.ok && !synRes.user) {
+    fxRes = await tryFxOnce(perAttemptMs);
+  }
+
+  const userObj = fxRes.user || synRes.user;
+  const timelinePosts = synRes.posts || [];
+
+  if (userObj) {
+    const actor = actorFromXData(userObj, timelinePosts);
+    const scanCoverage = timelinePosts.length > 0 ? "full_x_public_timeline" : "profile_only_x_rate_limited";
+    return { actor, scan_coverage: scanCoverage };
+  }
+
+  // Final fallback: official X oEmbed so valid accounts never falsely 404 on fxtwitter transient errors
   try {
-    const synResp = await fetchFn(`${X_SYNDICATION_API}/${encodeURIComponent(cleanHandle)}`, {
-      method: "GET",
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
-      signal: synController.signal,
-    });
-    if (synResp.ok) {
-      const html = await synResp.text();
-      timelinePosts = extractSyndicationTweets(html, clampedLimit);
-      if (timelinePosts.length > 0) {
-        scanCoverage = "full_x_public_timeline";
+    const oeCtrl = new AbortController();
+    const oeTimer = setTimeout(() => oeCtrl.abort(), Math.min(3500, timeoutMs));
+    const oeResp = await fetchFn(
+      `https://publish.twitter.com/oembed?url=${encodeURIComponent(`https://x.com/${cleanHandle}`)}&omit_script=true`,
+      { method: "GET", headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: oeCtrl.signal }
+    );
+    clearTimeout(oeTimer);
+    if (oeResp.ok) {
+      const oeJson = await oeResp.json().catch(() => null);
+      if (oeJson && (oeJson.author_name || oeJson.html)) {
+        const fallbackActor = actorFromXData(
+          { screen_name: cleanHandle, name: String(oeJson.author_name || cleanHandle) },
+          timelinePosts
+        );
+        return { actor: fallbackActor, scan_coverage: "x_oembed_minimal_paste_recommended" };
       }
     }
   } catch {
-    // Non-fatal: X unauthenticated timeline is often rate-limited; profile forensics still runs.
-  } finally {
-    clearTimeout(synTimer);
+    // Fall through
   }
 
-  const actor = actorFromXData(profileJson.user, timelinePosts);
-  return { actor, scan_coverage: scanCoverage };
+  if (fxRes.timedOut) {
+    throw new BotRadarFetchError("TIMEOUT", "Upstream X profile API timed out", 504);
+  }
+  if (fxRes.status === 404) {
+    throw new BotRadarFetchError("NOT_FOUND", "X account not found", 404);
+  }
+  throw new BotRadarFetchError("UPSTREAM_ERROR", "Upstream X profile API temporarily unavailable — please retry", 502);
 }
