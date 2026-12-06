@@ -1620,13 +1620,16 @@ test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWN
   assert.equal(bypassAttempt.status, 403, "OWNER_ADMIN_SECRET must NEVER bypass role === 'agent' restriction");
 });
 
-test("[RT-W1/W2/W3 SECURITY] strict CSP+COOP+CORP, per-IP rate limits (CF-Connecting-IP only), v2+jwks proxy headers & 502/413", async () => {
+test("[RT-W1..W4 SECURITY] strict CSP+COOP+CORP (with cross-origin public overrides), per-IP rate limits, v2+jwks proxy headers & 502/413", async () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
   assert.match(headersTxt, /script-src 'self';/, "_headers must enforce script-src 'self' without unsafe-inline");
   assert.match(headersTxt, /object-src 'none'/, "_headers must enforce object-src 'none'");
   assert.match(headersTxt, /Cross-Origin-Opener-Policy:\s*same-origin/, "_headers must enforce COOP same-origin");
   assert.match(headersTxt, /Cross-Origin-Resource-Policy:\s*same-origin/, "_headers must enforce CORP same-origin");
+  for (const pubPath of ["/og-home.png", "/docs/assets/*", "/favicon.ico", "/llms.txt", "/.well-known/*"]) {
+    assert.ok(headersTxt.includes(pubPath), `_headers must override CORP to cross-origin for ${pubPath}`);
+  }
 
   const env = makeEnv();
   let lastStatus = 200;
@@ -1693,6 +1696,7 @@ test("[RT-W1/W2/W3 SECURITY] strict CSP+COOP+CORP, per-IP rate limits (CF-Connec
   });
   assert.equal(jwksOk.status, 200);
   assert.equal(jwksOk.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(jwksOk.headers.get("cross-origin-resource-policy"), "cross-origin");
   assert.ok((jwksOk.headers.get("strict-transport-security") || "").includes("max-age="));
 
   const jwksFail = await v2JwksProxy({

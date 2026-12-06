@@ -17,6 +17,7 @@ function jsonError(status, error, message) {
       "Cache-Control": "no-store",
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
       "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Resource-Policy": "cross-origin",
     },
   });
 }
@@ -61,6 +62,7 @@ async function forwardJwks(context, method) {
   const responseHeaders = new Headers(upstreamRes.headers);
   responseHeaders.set("X-Content-Type-Options", "nosniff");
   responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  responseHeaders.set("Cross-Origin-Resource-Policy", "cross-origin");
 
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,
