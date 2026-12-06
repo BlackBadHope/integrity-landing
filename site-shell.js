@@ -696,9 +696,10 @@ try {
   "use strict";
 
   var STORAGE_KEY = "ih_winter_fx";
-  var POOL_SIZE = 12; // Supports rapid overlapping clicks (4 sparkles/click) with zero DOM churn
-  var SPARK_DURATION_MS = 380;
-  var LERP_SPEED = 14; // Frame-rate independent exponential smoothing
+  var POOL_SIZE = 18; // Pooled delicate frost specks (glide micro-trail + click puff, zero DOM churn)
+  var SPARK_DURATION_MS = 520;
+  var TRAIL_STEP_PX = 36;
+  var LERP_SPEED = 10; // Smooth ambient spotlight glide
   var SETTLE_EPSILON = 0.25;
 
   var INTERACTIVE_SELECTOR =
@@ -723,6 +724,9 @@ try {
     targetY: 0,
     currentX: 0,
     currentY: 0,
+    lastTrailX: 0,
+    lastTrailY: 0,
+    hasTrailOrigin: false,
     layer: null,
     aura: null,
     sparks: [],
@@ -766,11 +770,7 @@ try {
     var glow = document.createElement("div");
     glow.className = "ih-cursor-glow";
 
-    var ring = document.createElement("div");
-    ring.className = "ih-cursor-ring";
-
     aura.appendChild(glow);
-    aura.appendChild(ring);
     layer.appendChild(aura);
 
     var sparks = [];
@@ -831,35 +831,41 @@ try {
     state.rafId = window.requestAnimationFrame(tick);
   }
 
+  function spawnFrostSpeck(x, y, vx, vy, scale0) {
+    if (!state.active || !state.layer || document.hidden) return;
+    var now = window.performance ? window.performance.now() : Date.now();
+    var slot = state.sparks[state.sparkCursor];
+    state.sparkCursor = (state.sparkCursor + 1) % POOL_SIZE;
+    if (!slot.alive) {
+      state.activeSparkCount += 1;
+    }
+    slot.alive = true;
+    slot.startTime = now;
+    slot.x0 = x;
+    slot.y0 = y;
+    slot.vx = vx;
+    slot.vy = vy;
+    slot.rot0 = 0;
+    slot.rotSpeed = 0;
+    slot.scale0 = scale0;
+    startLoop();
+  }
+
   function spawnClickSparks(x, y) {
     if (!state.active || !state.layer || document.hidden) return;
-
-    var count = 4; // 3-5 delicate frost-sparkle particles
+    var count = 3;
     var baseAngle = Math.random() * Math.PI * 2;
-    var now = window.performance ? window.performance.now() : Date.now();
-
     for (var i = 0; i < count; i++) {
-      var slot = state.sparks[state.sparkCursor];
-      state.sparkCursor = (state.sparkCursor + 1) % POOL_SIZE;
-
-      var angle = baseAngle + (i * (Math.PI * 2)) / count + (Math.random() - 0.5) * 0.45;
-      var dist = 16 + Math.random() * 14;
-
-      if (!slot.alive) {
-        state.activeSparkCount += 1;
-      }
-      slot.alive = true;
-      slot.startTime = now;
-      slot.x0 = x;
-      slot.y0 = y;
-      slot.vx = Math.cos(angle) * dist;
-      slot.vy = Math.sin(angle) * dist;
-      slot.rot0 = Math.random() * 90;
-      slot.rotSpeed = (Math.random() > 0.5 ? 1 : -1) * (65 + Math.random() * 55);
-      slot.scale0 = 0.8 + Math.random() * 0.45;
+      var angle = baseAngle + (i * (Math.PI * 2)) / count + (Math.random() - 0.5) * 0.4;
+      var dist = 10 + Math.random() * 10;
+      spawnFrostSpeck(
+        x,
+        y,
+        Math.cos(angle) * dist,
+        Math.sin(angle) * dist + 14,
+        0.95 + Math.random() * 0.45
+      );
     }
-
-    startLoop();
   }
 
   function tick(now) {
@@ -905,13 +911,12 @@ try {
           continue;
         }
 
-        // Cubic ease-out expansion + crisp fade
-        var ease = 1 - Math.pow(1 - t, 3);
+        // Smooth winter drift + soft fade
+        var ease = 1 - Math.pow(1 - t, 2.4);
         var px = s.x0 + s.vx * ease;
-        var py = s.y0 + s.vy * ease - 4 * ease; // subtle upward frost lift
-        var scale = s.scale0 * (1 - 0.72 * t);
-        var rot = s.rot0 + s.rotSpeed * ease;
-        var opacity = (1 - t) * (1 - t) * 0.85;
+        var py = s.y0 + s.vy * ease + 8 * t * t; // gentle snow gravity
+        var scale = s.scale0 * (1 - 0.55 * t);
+        var opacity = (1 - t) * (1 - t) * 0.72;
 
         s.el.style.transform =
           "translate3d(" +
@@ -920,9 +925,7 @@ try {
           py.toFixed(2) +
           "px, 0) scale(" +
           scale.toFixed(3) +
-          ") rotate(" +
-          rot.toFixed(1) +
-          "deg)";
+          ")";
         s.el.style.opacity = opacity.toFixed(3);
         aliveCount += 1;
       }
@@ -960,9 +963,12 @@ try {
     state.targetY = ev.clientY;
 
     if (!state.visible) {
-      // Snap on re-entry so aura never streaks across the viewport from (0,0)
+      // Snap on re-entry so spotlight never streaks across the viewport from (0,0)
       state.currentX = ev.clientX;
       state.currentY = ev.clientY;
+      state.lastTrailX = ev.clientX;
+      state.lastTrailY = ev.clientY;
+      state.hasTrailOrigin = true;
       state.visible = true;
       if (state.aura) {
         state.aura.style.transform =
@@ -970,6 +976,20 @@ try {
       }
       if (state.layer) {
         state.layer.classList.add("is-visible");
+      }
+    } else if (state.hasTrailOrigin) {
+      var tdx = ev.clientX - state.lastTrailX;
+      var tdy = ev.clientY - state.lastTrailY;
+      if (tdx * tdx + tdy * tdy >= TRAIL_STEP_PX * TRAIL_STEP_PX) {
+        state.lastTrailX = ev.clientX;
+        state.lastTrailY = ev.clientY;
+        spawnFrostSpeck(
+          ev.clientX + (Math.random() - 0.5) * 6,
+          ev.clientY + (Math.random() - 0.5) * 6,
+          (Math.random() - 0.5) * 14,
+          12 + Math.random() * 14,
+          0.75 + Math.random() * 0.55
+        );
       }
     }
 

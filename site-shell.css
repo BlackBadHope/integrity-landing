@@ -761,7 +761,7 @@ pre {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 9990;
+    z-index: 15;
     overflow: hidden;
     contain: strict;
     pointer-events: none;
@@ -780,48 +780,24 @@ pre {
     will-change: transform;
   }
 
-  /* Inner ambient glow: interruptible CSS transitions on opacity & transform only */
+  /* Whisper-soft ambient background spotlight (no ring or halo around OS cursor) */
   .ih-cursor-glow {
     position: absolute;
-    top: -120px;
-    left: -120px;
-    width: 240px;
-    height: 240px;
+    top: -210px;
+    left: -210px;
+    width: 420px;
+    height: 420px;
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(96, 165, 250, 0.12) 0%,
-      rgba(16, 185, 129, 0.055) 36%,
-      rgba(96, 165, 250, 0.015) 62%,
-      rgba(9, 11, 15, 0) 74%
+      rgba(16, 185, 129, 0.045) 0%,
+      rgba(96, 165, 250, 0.022) 38%,
+      rgba(9, 11, 15, 0) 70%
     );
     opacity: 0;
-    transform: scale(0.88);
+    transform: scale(0.92);
     transition-property: opacity, transform;
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  /* Precision frost halo around native cursor */
-  .ih-cursor-ring {
-    position: absolute;
-    top: -18px;
-    left: -18px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid rgba(147, 197, 253, 0.24);
-    background: radial-gradient(
-      circle,
-      rgba(226, 232, 240, 0.06) 0%,
-      rgba(96, 165, 250, 0.03) 55%,
-      rgba(96, 165, 250, 0) 100%
-    );
-    box-shadow: 0 0 12px rgba(96, 165, 250, 0.12);
-    opacity: 0;
-    transform: scale(0.75);
-    transition-property: opacity, transform, border-color, box-shadow;
-    transition-duration: 150ms;
+    transition-duration: 240ms;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
 
@@ -831,60 +807,36 @@ pre {
     transform: scale(1);
   }
 
-  .ih-cursor-layer.is-visible .ih-cursor-ring {
-    opacity: 0.72;
-    transform: scale(1);
-  }
-
-  /* Subtle interactive highlight on buttons, links, cards */
-  .ih-cursor-layer.is-visible.is-interactive .ih-cursor-glow {
+  /* Gentle emerald lift when hovering interactive controls or cards */
+  .ih-cursor-layer.is-visible.is-interactive .ih-cursor-glow,
+  .ih-cursor-layer.is-visible.is-card .ih-cursor-glow {
     opacity: 1;
-    transform: scale(1.14);
+    transform: scale(1.06);
     background: radial-gradient(
       circle,
-      rgba(16, 185, 129, 0.14) 0%,
-      rgba(96, 165, 250, 0.085) 40%,
-      rgba(16, 185, 129, 0.015) 66%,
-      rgba(9, 11, 15, 0) 76%
+      rgba(16, 185, 129, 0.065) 0%,
+      rgba(96, 165, 250, 0.03) 40%,
+      rgba(9, 11, 15, 0) 72%
     );
   }
 
-  .ih-cursor-layer.is-visible.is-interactive .ih-cursor-ring {
-    opacity: 0.95;
-    transform: scale(1.22);
-    border-color: rgba(16, 185, 129, 0.45);
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
-  }
-
-  /* Subtle card hover highlight (gentler than CTA button/link highlight) */
-  .ih-cursor-layer.is-visible.is-card:not(.is-interactive) .ih-cursor-glow {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-
-  .ih-cursor-layer.is-visible.is-card:not(.is-interactive) .ih-cursor-ring {
-    opacity: 0.85;
-    transform: scale(1.08);
-    border-color: rgba(96, 165, 250, 0.36);
-  }
-
-  /* Tactile 0.96 scale-on-press feedback */
-  .ih-cursor-layer.is-visible.is-pressed .ih-cursor-ring {
-    transform: scale(0.96);
-    transition-duration: 90ms;
-  }
-
-  /* Pooled frost-sparkle click particles (fixed pool, zero DOM churn) */
+  /* Pooled delicate frost dust specks (micro-trail on glide + subtle puff on click) */
   .ih-cursor-spark {
     position: fixed;
-    top: -3px;
-    left: -3px;
-    width: 6px;
-    height: 6px;
+    top: -1.5px;
+    left: -1.5px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
     opacity: 0;
     pointer-events: none;
-    background: linear-gradient(135deg, #e6edf5 0%, #93c5fd 55%, #6ee7b7 100%);
-    clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+    background: radial-gradient(
+      circle,
+      rgba(241, 245, 249, 0.95) 0%,
+      rgba(186, 206, 228, 0.65) 55%,
+      rgba(147, 197, 253, 0) 100%
+    );
+    box-shadow: 0 0 5px rgba(186, 206, 228, 0.45);
     will-change: transform, opacity;
   }
 }
