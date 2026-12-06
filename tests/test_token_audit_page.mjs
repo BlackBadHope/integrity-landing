@@ -239,14 +239,10 @@ test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image t
   assert.ok(html.includes("uvx agent-token-forensics"), "missing agent-token-forensics uvx CTA");
   assert.ok(html.includes("pipx install integrity-killswitch"), "missing integrity-killswitch pipx CTA");
   assert.ok(html.includes('id="post-audit-oss"'), "missing post-audit GitHub/CLI funnel bar");
-  assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "missing Pro Creem checkout");
-  assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "missing Team Creem checkout");
-  assert.ok(html.includes('id="lifetime-packs"'), "missing one-time lifetime Agensi packs CTA section");
-  assert.ok(html.includes("https://www.agensi.io/bundles/production-agent-reliability-suite"), "missing Agensi $35 Reliability Suite checkout");
-  assert.ok(html.includes("https://www.agensi.io/bundles/master-all-access-agent-governance-bundle"), "missing Agensi $79 Master Governance Bundle checkout");
-  assert.ok(html.includes("https://www.agensi.io/r/BLACKHOPE"), "missing Agensi storefront referral link");
-  assert.match(html, /\$35\s*<span>one-time<\/span>/, "missing $35 one-time label");
-  assert.match(html, /\$79\s*<span>one-time<\/span>/, "missing $79 one-time label");
+  assert.ok(html.includes('id="next-step-poll"'), "missing zero-network 1-click roadmap demand poll");
+  assert.ok(html.includes('href="/?interest=pro_local#waitlist"'), "missing Local Pro 1-click poll CTA");
+  assert.ok(html.includes('href="/?interest=team_cloud#waitlist"'), "missing Team Cloud 1-click poll CTA");
+  assert.ok(!html.includes("$19 <span>/ month</span>"), "retired $19/mo Pro Solo tier must not remain");
   assert.ok(html.includes("41 tests"), "token-audit.html must reflect v0.2.0 41 tests count");
   assert.ok(!html.includes("39 tests"), "stale v0.1.2 39 tests count must not remain");
 
@@ -259,4 +255,37 @@ test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image t
   });
   assert.equal(redir.status, 301);
   assert.equal(redir.headers.get("location"), "https://integrityharness.dev/token-audit?utm_source=hn");
+});
+
+test("Path A demand poll: POST /api/waitlist accepts anonymous mode=poll votes and index.html retires $19 Pro Solo", async () => {
+  const { onRequestPost: waitlistPost, resetWaitlistRateLimitState } = await import("../functions/api/waitlist.js");
+  resetWaitlistRateLimitState();
+
+  const kvStore = new Map();
+  const env = {
+    WAITLIST_KV: {
+      async put(k, v) { kvStore.set(k, v); },
+    },
+  };
+
+  const pollReq = new Request("https://integrityharness.dev/api/waitlist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.42" },
+    body: JSON.stringify({ mode: "poll", plan: "poll_pro_local", pain: "token-audit-demand-poll" }),
+  });
+  const pollRes = await waitlistPost({ request: pollReq, env });
+  assert.equal(pollRes.status, 200);
+  const pollJson = await pollRes.json();
+  assert.equal(pollJson.ok, true);
+  assert.equal(kvStore.size, 1);
+  const [[savedKey, savedVal]] = [...kvStore.entries()];
+  assert.ok(savedKey.startsWith("poll:"), `expected poll: KV prefix, got ${savedKey}`);
+  const parsed = JSON.parse(savedVal);
+  assert.equal(parsed.mode, "poll");
+  assert.equal(parsed.plan, "poll_pro_local");
+
+  const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
+  assert.ok(!indexHtml.includes("<h3>Pro Solo</h3>"), "retired Pro Solo tier must not remain on index.html");
+  assert.ok(indexHtml.includes("data-poll-vote=\"poll_pro_local\""), "missing Local Pro 1-click poll button");
+  assert.ok(indexHtml.includes("data-poll-vote=\"poll_team_cloud\""), "missing Team Cloud 1-click poll button");
 });

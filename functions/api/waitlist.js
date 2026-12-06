@@ -40,18 +40,25 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: true });
   }
 
-  const email = String(payload?.email || "").trim().toLowerCase();
-  if (!EMAIL_RE.test(email) || email.length > 254) {
+  const mode = String(payload?.mode || "waitlist").trim().toLowerCase();
+  const isPoll = mode === "poll";
+  const rawEmail = String(payload?.email || "").trim().toLowerCase();
+  const email = isPoll && !rawEmail ? "anonymous@poll.local" : rawEmail;
+  if (!isPoll && (!EMAIL_RE.test(email) || email.length > 254)) {
+    return jsonResponse({ ok: false, error: "Please enter a valid email address." }, 400);
+  }
+  if (isPoll && rawEmail && (!EMAIL_RE.test(rawEmail) || rawEmail.length > 254)) {
     return jsonResponse({ ok: false, error: "Please enter a valid email address." }, 400);
   }
 
   const plan = String(payload?.plan || "unknown").slice(0, 64);
-  const pain = String(payload?.pain || "unknown").slice(0, 64);
+  const pain = String(payload?.pain || (isPoll ? "token-audit-poll" : "unknown")).slice(0, 64);
   const agents = Array.isArray(payload?.agents)
     ? payload.agents.map((a) => String(a).slice(0, 32)).slice(0, 8)
     : [];
 
   const record = {
+    mode: isPoll ? "poll" : "waitlist",
     email,
     plan,
     pain,
@@ -62,14 +69,18 @@ export async function onRequestPost(context) {
 
   // 1. Persist to Cloudflare KV if bound
   if (env.WAITLIST_KV) {
-    const key = `wl:${record.created_utc}:${email}`;
+    const prefix = isPoll ? "poll" : "wl";
+    const key = `${prefix}:${record.created_utc}:${isPoll ? plan : email}`;
     await env.WAITLIST_KV.put(key, JSON.stringify(record));
   }
 
   // 2. Instant Telegram notification to owner if configured
   if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    const header = isPoll
+      ? "DEMAND POLL VOTE (Integrity Harness)"
+      : "NEW WAITLIST LEAD (Integrity Harness)";
     const text = [
-      "NEW WAITLIST LEAD (Integrity Harness)",
+      header,
       `Email: ${record.email}`,
       `Plan: ${record.plan}`,
       `Pain: ${record.pain}`,

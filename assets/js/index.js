@@ -103,16 +103,16 @@
       return;
     }
 
-    const planCost = devs <= 1 ? 19 : 49;
-    const planLabel = devs <= 1 ? "Pro Solo ($19/mo)" : "Team ($49/mo flat)";
+    const planCost = devs <= 1 ? 0 : 49;
+    const planLabel = devs <= 1 ? "Core ($0 MIT — or Integrity Pro $79 one-time)" : "Team Spend & Safety ($49/mo flat)";
     const net = saved - planCost;
-    document.getElementById("out-net-label").textContent = `Net monthly savings after Integrity ${planLabel}`;
+    document.getElementById("out-net-label").textContent = `Net monthly savings after ${planLabel}`;
     netEl.textContent = `${net >= 0 ? "+" : "-"}$${Math.abs(net).toLocaleString()} / mo`;
     netEl.style.color = net >= 0 ? "var(--green)" : "var(--amber)";
     document.getElementById("out-note").textContent =
       devs <= 1
-        ? "Compared against Pro Solo ($19/mo — up to 3 hosts, zero overage traps)."
-        : "Compared against Team ($49/mo flat — up to 15 hosts, zero per-seat overage traps).";
+        ? "Solo developers start 100% free with MIT Core; Integrity Pro ($79 one-time) pays back in days."
+        : "Compared against Team Spend & Safety ($49/mo flat waitlist — 5–15 seats, zero per-seat traps).";
   }
   inDevs.addEventListener("input", updateROI);
   inSpend.addEventListener("input", updateROI);
@@ -168,6 +168,75 @@
       openModal("early-access-modal");
     });
   });
+
+  document.querySelectorAll("[data-early-access]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const planCode = btn.getAttribute("data-early-access") || "pro-local-79";
+      const planTitle = planCode === "pro-local-79"
+        ? "Integrity Pro ($79 one-time, Offline) — Early Access"
+        : "Team Spend & Safety Cloud ($49–$79/mo) — Waitlist";
+      const eaPlan = document.getElementById("ea-plan");
+      const eaTitle = document.getElementById("ea-modal-title");
+      const eaMsg = document.getElementById("ea-msg");
+      if (eaPlan) eaPlan.value = planCode;
+      if (eaTitle) eaTitle.textContent = planTitle;
+      if (eaMsg) {
+        eaMsg.textContent = "";
+        eaMsg.className = "form-msg";
+      }
+      const planSelect = document.getElementById("wl-plan");
+      if (planSelect) planSelect.value = planCode;
+      openModal("early-access-modal");
+    });
+  });
+
+  // 1-Click Demand Poll (Pro Local vs Team Cloud) + ?interest= deep-link pre-selection
+  const pollMsg = document.getElementById("poll-msg");
+  const pollBtns = Array.from(document.querySelectorAll("[data-poll-vote]"));
+  pollBtns.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const choice = btn.getAttribute("data-poll-vote") || "poll_pro_local";
+      const planSelect = document.getElementById("wl-plan");
+      if (planSelect) {
+        planSelect.value = choice === "poll_team_cloud" ? "team-cloud-49" : "pro-local-79";
+      }
+      await submitWaitlistPayload(
+        {
+          mode: "poll",
+          plan: choice,
+          pain: "token-audit-demand-poll",
+          agents: [],
+          website_hp: "",
+        },
+        pollMsg,
+        btn,
+        choice === "poll_team_cloud"
+          ? "Vote recorded for B (Team Spend & Safety Cloud)! Optionally add your email below for early access."
+          : "Vote recorded for A (Integrity Pro $79 one-time offline)! Optionally add your email below for early access.",
+        null
+      );
+    });
+  });
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const interest = params.get("interest");
+    if (interest === "pro_local" || interest === "team_cloud") {
+      const planSelect = document.getElementById("wl-plan");
+      if (planSelect) {
+        planSelect.value = interest === "team_cloud" ? "team-cloud-49" : "pro-local-79";
+      }
+      if (pollMsg) {
+        pollMsg.className = "form-msg ok";
+        pollMsg.textContent =
+          interest === "team_cloud"
+            ? "Selected Team Spend & Safety Cloud — click B above for an instant 1-click vote or join the waitlist below."
+            : "Selected Integrity Pro ($79 one-time offline) — click A above for an instant 1-click vote or join early access below.";
+      }
+    }
+  } catch {
+    // Ignore malformed query strings.
+  }
 
   document.querySelectorAll("[data-enterprise-pilot]").forEach((link) => {
     link.addEventListener("click", (e) => {

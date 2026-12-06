@@ -44,9 +44,9 @@
         "publisher": { "@id": "https://integrityharness.dev/#org" },
         "description": "Local-first runtime firewall, OS process-tree killswitch, SHA-256 evidence gate, offline JSONL token forensics, Neon Studio v0.5.0, and Bot Radar v2.3 for autonomous AI coding agents.",
         "offers": [
-          { "@type": "Offer", "name": "Local Solo (MIT OSS)", "price": "0", "priceCurrency": "USD" },
-          { "@type": "Offer", "name": "Pro Solo Cloud Control Plane", "price": "19", "priceCurrency": "USD" },
-          { "@type": "Offer", "name": "Team Control Plane (up to 15 hosts)", "price": "49", "priceCurrency": "USD" }
+          { "@type": "Offer", "name": "Core (MIT Open Source)", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Integrity Pro (Offline Multi-Agent License — Early Access)", "price": "79", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Team Spend & Safety Cloud (Waitlist)", "price": "49", "priceCurrency": "USD" }
         ]
       }
     ]
@@ -580,8 +580,8 @@
     /* Pricing */
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
     .plan {
       background: var(--bg-card);
@@ -1053,21 +1053,21 @@
     <div class="container hero-grid">
       <div>
         <div class="eyebrow">
-          <span class="eyebrow-item"><strong>LOCAL FIREWALL &amp; KILLSWITCH</strong></span>
+          <span class="eyebrow-item"><strong>TOKEN FORENSICS &amp; LOCAL KILLSWITCH</strong></span>
           <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
-          <span class="eyebrow-item">ZERO-CODE-EGRESS</span>
+          <span class="eyebrow-item">100% OFFLINE</span>
           <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
           <span class="eyebrow-item">MIT OPEN SOURCE</span>
         </div>
-        <h1 style="text-wrap: balance;">A Local Firewall &amp; Killswitch for Autonomous Coding Agents.</h1>
+        <h1 style="text-wrap: balance;">See Where Your AI Coding Agents Burn Quota — and Stop Runaway Loops Locally.</h1>
         <p class="hero-sub">
-          Stop Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity from bypassing guardrails or burning your weekly quota in loops.
-          Zero-dependency local enforcement — <strong>your source code and secrets never leave your machine</strong>.
+          A real 232-turn session showed <strong>97.4% dashboard cache hit</strong> while burning <strong>75.3% of its budget</strong> on uncompacted tails and retry loops.
+          Audit Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity logs 100% offline in 10 seconds — <strong>zero uploads, zero telemetry</strong>.
         </p>
         <div class="hero-actions">
           <a class="btn btn-green" href="/token-audit">Audit .jsonl Offline &rarr;</a>
           <a class="btn btn-secondary" href="#install">Install Free CLI</a>
-          <a class="btn btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+          <a class="btn btn-secondary" href="#pricing">Pro vs Team Roadmap</a>
         </div>
         <div class="hero-oss-strip" aria-label="Quick install and GitHub repositories">
           <div class="hero-cmd-row">
@@ -1556,121 +1556,99 @@
   <section id="pricing">
     <div class="container">
       <div class="section-head">
-        <div class="section-tag">Self-Serve Pricing · Card &amp; Invoice Ready</div>
-        <h2>Start free locally. Upgrade only when you need team control.</h2>
+        <div class="section-tag">Honest Open-Core Roadmap · Start Free Locally</div>
+        <h2>Free local tools today. Pay only when you need multi-agent Pro or team control.</h2>
         <p class="section-desc">
-          Merchant of Record · global VAT/sales tax &amp; instant PDF invoice included. Zero mandatory sales calls. Cancel in one click.
+          Core token forensics and local killswitch tools are MIT open source forever. We are collecting early-access demand for Integrity Pro (offline license) and Team Cloud before shipping paid tiers — zero vaporware, zero mandatory sales calls.
         </p>
       </div>
 
       <div class="pricing-grid">
         <div class="plan">
           <div class="plan-tag">Open Source · MIT</div>
-          <h3>Local Solo</h3>
+          <h3>Core</h3>
           <div class="price-row">
             <span class="price">$0</span>
             <span class="price-per">/ forever</span>
           </div>
-          <p class="plan-desc">Full local protection &amp; runner suite across our public MIT open-source stack.</p>
+          <p class="plan-desc">Everything a solo developer needs to audit prompt-cache waste and stop runaway coding agents locally.</p>
           <ul>
-            <li><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>neon-studio</code></a> (<code>v0.5.0</code> 100% ToS-Compliant Gemini Harness: Official API/CLI + HITL Bridge, SQLite WAL Prompt Queue &amp; 1-click CAS Diff Rewind, Security HUD, stdio MCP)</li>
-            <li><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code></a> (<code>v0.2.0</code> Safe 3-Tier Web Driver &amp; Execution Firewall MCP, 0 deps, 45 tests)</li>
-            <li><code>agent-killswitch</code> (<code>v0.3.3</code> OS Process-Tree Killswitch, Break-Glass, <code>install-hooks --all</code>, <code>net-cut</code>, <code>harden</code>)</li>
-            <li><code>evidence-gate</code> (<code>v0.1.2</code> Public Open-Source SHA-256 Test Cache)</li>
-            <li><code>agent-token-forensics</code> (<code>v0.2.0</code> Local JSONL Quota Forensics)</li>
-            <li>Zero telemetry, 100% local data plane</li>
+            <li>Offline browser <a href="/token-audit" style="color: var(--green); text-decoration: underline;"><code>/token-audit</code></a> + <code>agent-token-forensics</code> CLI (finds real vs apparent cache hit)</li>
+            <li>Hard local process-tree brake &amp; IDE hooks (<code>agent-killswitch</code>)</li>
+            <li>Local test-pass cache &amp; safe web firewall (<code>evidence-gate</code>, <a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code></a>)</li>
+            <li>Bonus local Gemini runner (<a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>neon-studio</code></a>) &mdash; 100% local, zero telemetry</li>
           </ul>
-          <a class="btn btn-secondary" href="#install">Get Free CLI</a>
-        </div>
-
-        <div class="plan">
-          <div class="plan-tag">Power User</div>
-          <h3>Pro Solo</h3>
-          <div class="price-row">
-            <span class="price">$19</span>
-            <span class="price-per">/ month</span>
-          </div>
-          <p class="plan-desc">Web Fleet Dashboard, Cloud Witness &amp; instant Panic alerts for solo builders.</p>
-          <ul>
-            <li>Up to 3 hosts (Win / Linux / Mac) + 5 scoped sub-keys</li>
-            <li>Cloud Fleet Web Dashboard &amp; Big Red PANIC button</li>
-            <li>Cloud Witness (tamper-evident HMAC SHA-256 chain)</li>
-            <li>Cryptographic JIT GO-Tokens (Hybrid Control Plane)</li>
-            <li>Telegram &amp; Slack/Discord instant Panic/Block alerts</li>
-          </ul>
-          <button class="btn btn-secondary" data-checkout="pro">Start Pro ($19/mo)</button>
+          <a class="btn btn-green" href="/token-audit">Audit Logs Free &rarr;</a>
+          <a class="btn btn-secondary" href="#install" style="margin-top: 8px;">Install Free CLI</a>
         </div>
 
         <div class="plan featured">
-          <div class="plan-tag">Early Access · 50% Lock-In</div>
-          <h3>Team Control Plane</h3>
+          <div class="plan-tag">Early Access · Offline License</div>
+          <h3>Integrity Pro</h3>
           <div class="price-row">
-            <span class="price">$49</span>
-            <span class="price-old">$99</span>
-            <span class="price-per">/ mo flat</span>
+            <span class="price">$79</span>
+            <span class="price-per">one-time · 1 yr updates</span>
           </div>
-          <p class="plan-desc">Up to 15 hosts &amp; 30 scoped agent sub-keys. Predictable flat billing, zero overage traps.</p>
+          <p class="plan-desc">For power users running 2+ coding agents in parallel who want persistent memory, conflict locks, and automated cost brakes without a cloud subscription.</p>
           <ul>
-            <li>Everything in Pro Solo + Cryptographic JIT GO-Tokens</li>
-            <li>Up to 15 connected hosts + 1-click sub-key revocation</li>
-            <li>Central Killswitch, per-vendor &amp; per-scope browser toggles</li>
-            <li>Connected Hosts heartbeat &amp; Block/Audit timeline</li>
-            <li>Telegram &amp; Slack P0 alerts + HMAC Witness history</li>
+            <li><strong>Everything in Core</strong>, unlocked locally with an offline license key (zero cloud telemetry)</li>
+            <li><strong>Cross-session project memory:</strong> agents keep verified context &amp; decisions without prompt bloat</li>
+            <li><strong>Multi-agent conflict locks:</strong> automatic file &amp; turn leases so parallel agents never overwrite patches</li>
+            <li><strong>Cache-bust root-cause fixer &amp; OS secret custody:</strong> pinpoint exact rules/MCPs breaking cache + auto-stop on daily budget cap</li>
+            <li>Up to 3 personal machines (Windows, Linux, macOS)</li>
           </ul>
-          <button class="btn btn-green" data-checkout="team">Lock Early Access ($49/mo)</button>
+          <button class="btn btn-green" data-early-access="pro-local-79">Join Pro Early Access ($79)</button>
         </div>
 
         <div class="plan">
-          <div class="plan-tag">Custom / Design Partner</div>
-          <h3>Enterprise</h3>
+          <div class="plan-tag">Labs · Team Waitlist</div>
+          <h3>Team Spend &amp; Safety</h3>
           <div class="price-row">
-            <span class="price">Custom</span>
-            <span class="price-per">/ Design Partner</span>
+            <span class="price">$49–$79</span>
+            <span class="price-per">/ mo flat · 5–15 seats</span>
           </div>
-          <p class="plan-desc">Dedicated security pilot, unlimited hosts, and tailored Hybrid Control Plane governance rollout.</p>
+          <p class="plan-desc">For engineering leads who want visibility into team-wide token waste and a single killswitch across developer laptops.</p>
           <ul>
-            <li>Everything in Team Control Plane + custom JIT GO-Token policies</li>
-            <li>Unlimited Windows (<code>pwsh 7</code>), Linux &amp; macOS hosts + scoped agent sub-keys</li>
-            <li>JSON &amp; CSV Audit Timeline + HMAC-SHA256 / Ed25519 JWKS Witness export</li>
-            <li>Direct architecture onboarding, custom SLA, Standard DPA &amp; invoice billing</li>
+            <li><strong>Everything in Pro</strong> for every developer on the team</li>
+            <li><strong>Team Token &amp; Cache Waste ROI Dashboard</strong> across Claude Code, Cursor &amp; Codex (metadata-only, zero code egress)</li>
+            <li><strong>Central Fleet Killswitch &amp; Break-Glass</strong> with instant Slack &amp; Telegram runaway-burn alerts</li>
+            <li>Compliance audit export (JSON/CSV), Standard DPA &amp; direct founder onboarding</li>
           </ul>
-          <a class="btn btn-secondary" href="mailto:support@integrityharness.dev?subject=Integrity%20Harness%20%E2%80%94%2015-min%20Security%20Pilot" data-enterprise-pilot="1">Book 15-min Security Pilot</a>
-          <a href="/security" style="display: flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; margin-top: 10px; padding: 8px 12px; font-size: 12.5px; color: var(--accent);">Read Security Architecture, Ed25519 JWKS &amp; Standard DPA &rarr;</a>
+          <button class="btn btn-secondary" data-early-access="team-cloud-49">Join Team Waitlist</button>
+          <a href="/dashboard?demo=1" style="display: flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; margin-top: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--accent);">Inspect Labs Control Plane Demo &rarr;</a>
+          <a href="/security" style="display: flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; padding: 4px 12px; font-size: 12px; color: var(--text-muted);">Security Architecture &amp; Standard DPA &rarr;</a>
         </div>
       </div>
 
-      <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 18px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);">
-        Want offline-only MCP skill packs without the Cloud Dashboard or multi-host sync? Grab one-time packs on
-        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Agensi</a>
-        (<a href="https://www.agensi.io/bundles/production-agent-reliability-suite" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Reliability Suite $35</a> ·
-        <a href="https://www.agensi.io/bundles/master-all-access-agent-governance-bundle" target="_blank" rel="noopener noreferrer" style="color: var(--green);">Master Governance Bundle $79</a>).
+      <p style="font-size: 13px; color: var(--text-muted); margin-top: 18px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);">
+        <strong>Control Plane status (Labs):</strong> Our cloud Control Plane prototype is currently frozen in Labs while we focus 100% on local token forensics and collect real team demand via the waitlist above. Existing license holders can always manage keys at <a href="/activate" style="color: var(--accent); text-decoration: underline;">/activate</a>.
       </p>
 
       <!-- 3-STEP ONBOARDING -->
       <div class="after-pay" id="after-payment">
         <div class="after-pay-head">
           <div>
-            <div class="section-tag" style="margin-bottom: 4px;">Self-Serve Onboarding</div>
-            <h3>Up and Running in 3 Steps</h3>
+            <div class="section-tag" style="margin-bottom: 4px;">Zero-Friction Local Start</div>
+            <h3>Audit Your Real Token Waste in 3 Steps</h3>
           </div>
-          <a class="btn btn-secondary btn-sm" href="/activate">Self-Serve License Portal &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="/token-audit">Open Offline Auditor &rarr;</a>
         </div>
         <div class="steps-3">
           <div class="step-card">
             <div class="step-num">Step 01</div>
-            <h4>1. Subscribe</h4>
-            <p>Choose Pro or Team above. Merchant of Record checkout handles global VAT/sales tax and sends an instant PDF invoice automatically.</p>
+            <h4>1. Audit 100% offline</h4>
+            <p>Drop any Claude Code, Codex, Cursor, or Gemini <code>.jsonl</code> transcript into <a href="/token-audit">/token-audit</a> — 0 bytes leave your browser.</p>
           </div>
           <div class="step-card">
             <div class="step-num">Step 02</div>
-            <h4>2. Copy your license key</h4>
-            <p>Your license key is provisioned immediately after checkout and always accessible via the <a href="/activate">self-serve license portal</a>.</p>
+            <h4>2. Install the MIT CLIs</h4>
+            <p>Run local forensics across all past sessions and wire OS-level loop protection in one step:</p>
+            <div class="step-cmd">pipx install agent-token-forensics &amp;&amp; pipx install integrity-killswitch &amp;&amp; agent-killswitch install-hooks --all</div>
           </div>
           <div class="step-card">
             <div class="step-num">Step 03</div>
-            <h4>3. Run 1 command</h4>
-            <p>Install the CLI and wire all local coding agents to Big Red PANIC in one step:</p>
-            <div class="step-cmd">pipx install integrity-killswitch &amp;&amp; agent-killswitch install-hooks --all &amp;&amp; agent-killswitch cloud-sync --license-key "&lt;YOUR_KEY&gt;" --json</div>
+            <h4>3. Vote on Pro vs Team</h4>
+            <p>Want multi-agent memory &amp; locks locally (<strong>Pro</strong>) or a team-wide spend &amp; killswitch dashboard (<strong>Team</strong>)? Join the <a href="#waitlist">early-access list below</a>.</p>
           </div>
         </div>
       </div>
@@ -1732,11 +1710,23 @@ pip install git+https://github.com/BlackBadHope/neon-studio.git          # v0.5.
       </div>
 
       <div class="form-card" id="waitlist">
-        <div class="section-tag">Cloud Control Plane · Updates &amp; Security Pilot</div>
-        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Get Release Updates or Book a Security Pilot</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;" id="waitlist-desc">
-          Pro ($19/mo) and Team ($49/mo) checkouts are live right now via Creem.io above — or grab instant lifetime packs on <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;">Agensi</a>. Drop your email here for release updates or a custom Enterprise Design Partner pilot.
+        <div class="section-tag">1-Click Demand Poll &amp; Early Access</div>
+        <h3 style="font-size: 19px; margin-bottom: 6px;" id="waitlist-title">Vote What We Build Next: Local Pro vs Team Cloud</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;" id="waitlist-desc">
+          Cast a 1-click anonymous vote below (no email required) or drop your email to lock early access when we ship the winning tier.
         </p>
+
+        <div id="demand-poll-box" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary btn-sm" data-poll-vote="poll_pro_local" style="flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 12px; height: auto; gap: 3px;">
+            <strong style="color: var(--green);">A. Local Pro ($79 one-time)</strong>
+            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 400;">Multi-agent memory, locks &amp; cache-bust fixer (offline)</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" data-poll-vote="poll_team_cloud" style="flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 12px; height: auto; gap: 3px;">
+            <strong style="color: var(--accent);">B. Team Cloud ($49–$79/mo)</strong>
+            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 400;">Team token-waste ROI dashboard &amp; central killswitch</span>
+          </button>
+        </div>
+        <div class="form-msg" id="poll-msg" role="status" aria-live="polite" style="margin-bottom: 12px;"></div>
 
         <form id="waitlist-form">
           <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -1749,9 +1739,9 @@ pip install git+https://github.com/BlackBadHope/neon-studio.git          # v0.5.
           <div class="field">
             <label for="wl-plan">Target Plan</label>
             <select id="wl-plan" name="plan">
-              <option value="team-49">Team Control Plane ($49/mo flat — up to 15 hosts)</option>
-              <option value="pro-19">Pro Solo ($19/mo — up to 3 hosts)</option>
-              <option value="enterprise-pilot">Enterprise — Custom / Design Partner (15-min Security Pilot)</option>
+              <option value="pro-local-79">Integrity Pro ($79 one-time — Offline Multi-Agent Core)</option>
+              <option value="team-cloud-49">Team Spend &amp; Safety Cloud ($49–$79/mo flat — Waitlist)</option>
+              <option value="enterprise-pilot">Enterprise — Custom / Design Partner Pilot</option>
             </select>
           </div>
 
@@ -1769,19 +1759,19 @@ pip install git+https://github.com/BlackBadHope/neon-studio.git          # v0.5.
           <div class="field">
             <label for="wl-pain">Biggest Pain Right Now</label>
             <select id="wl-pain" name="pain">
-              <option value="quota-burn">Burning weekly quotas / redundant agent loops</option>
-              <option value="killswitch-safety">Rogue prod/repo writes — need hard killswitch</option>
-              <option value="audit-witness">Tamper-evident audit trail &amp; HMAC-SHA256 Cloud Witness</option>
-              <option value="fleet-control">Multi-machine fleet killswitch &amp; scoped team sub-keys</option>
+              <option value="quota-burn">Prompt-cache busts &amp; burning weekly token quotas</option>
+              <option value="multi-agent-conflicts">Parallel agents overwriting patches / losing memory</option>
+              <option value="killswitch-safety">Rogue prod/repo writes — need hard local killswitch</option>
+              <option value="team-spend-visibility">No team-wide visibility into AI coding spend &amp; safety</option>
             </select>
           </div>
 
           <button class="btn btn-green" type="submit" style="width: 100%;" id="wl-submit">
-            Subscribe for Updates / Enterprise Info
+            Join Early Access Waitlist
           </button>
           <div class="form-msg" id="wl-msg" role="status" aria-live="polite"></div>
           <p style="font-size: 12.5px; color: var(--text-dim); margin-top: 10px;">
-            Already subscribed? <a href="/activate" style="color: var(--accent); text-decoration: underline;">Open the self-serve license portal at /activate</a>.
+            Existing license key? <a href="/activate" style="color: var(--accent); text-decoration: underline;">Manage keys at /activate</a>.
           </p>
         </form>
       </div>
