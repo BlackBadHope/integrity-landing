@@ -492,7 +492,18 @@ try {
     btn.appendChild(buildSnowflakeSvg());
     btn.addEventListener("click", handleToggleClick);
 
-    document.body.appendChild(btn);
+    var headerCta = document.querySelector(".site-header .site-cta");
+    if (headerCta) {
+      btn.classList.add("ih-snow-toggle--docked");
+      var menuBtn = headerCta.querySelector(".site-menu-btn");
+      if (menuBtn) {
+        headerCta.insertBefore(btn, menuBtn);
+      } else {
+        headerCta.appendChild(btn);
+      }
+    } else {
+      document.body.appendChild(btn);
+    }
     state.toggleBtn = btn;
   }
 

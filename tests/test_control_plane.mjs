@@ -1620,11 +1620,13 @@ test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWN
   assert.equal(bypassAttempt.status, 403, "OWNER_ADMIN_SECRET must NEVER bypass role === 'agent' restriction");
 });
 
-test("[RT-W1/W2 SECURITY] strict CSP without unsafe-inline, per-IP rate limits (CF-Connecting-IP only), v2 proxy headers & 502/413", async () => {
+test("[RT-W1/W2/W3 SECURITY] strict CSP+COOP+CORP, per-IP rate limits (CF-Connecting-IP only), v2+jwks proxy headers & 502/413", async () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
   assert.match(headersTxt, /script-src 'self';/, "_headers must enforce script-src 'self' without unsafe-inline");
   assert.match(headersTxt, /object-src 'none'/, "_headers must enforce object-src 'none'");
+  assert.match(headersTxt, /Cross-Origin-Opener-Policy:\s*same-origin/, "_headers must enforce COOP same-origin");
+  assert.match(headersTxt, /Cross-Origin-Resource-Policy:\s*same-origin/, "_headers must enforce CORP same-origin");
 
   const env = makeEnv();
   let lastStatus = 200;
@@ -1684,4 +1686,20 @@ test("[RT-W1/W2 SECURITY] strict CSP without unsafe-inline, per-IP rate limits (
   assert.equal(failRes.status, 502);
   assert.equal(failRes.headers.get("x-content-type-options"), "nosniff");
   assert.ok((failRes.headers.get("strict-transport-security") || "").includes("max-age="));
+
+  const jwksOk = await v2JwksProxy({
+    request: new Request("https://integrityharness.dev/.well-known/jwks.json", { method: "GET" }),
+    env: { V2_CONTROL_PLANE: { fetch: async () => new Response(JSON.stringify({ keys: [] }), { status: 200 }) } },
+  });
+  assert.equal(jwksOk.status, 200);
+  assert.equal(jwksOk.headers.get("x-content-type-options"), "nosniff");
+  assert.ok((jwksOk.headers.get("strict-transport-security") || "").includes("max-age="));
+
+  const jwksFail = await v2JwksProxy({
+    request: new Request("https://integrityharness.dev/.well-known/jwks.json", { method: "GET" }),
+    env: { V2_CONTROL_PLANE: { fetch: async () => { throw new Error("ECONNREFUSED"); } } },
+  });
+  assert.equal(jwksFail.status, 502);
+  assert.equal(jwksFail.headers.get("x-content-type-options"), "nosniff");
+  assert.ok((jwksFail.headers.get("strict-transport-security") || "").includes("max-age="));
 });

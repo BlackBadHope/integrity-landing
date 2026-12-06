@@ -15,6 +15,8 @@ function jsonError(status, error, message) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -47,14 +49,23 @@ async function forwardJwks(context, method) {
   }
 
   const upstreamReq = new Request(targetUrl, { method, headers });
-  const upstreamRes = hasBinding
-    ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
-    : await fetch(upstreamReq);
+  let upstreamRes;
+  try {
+    upstreamRes = hasBinding
+      ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
+      : await fetch(upstreamReq);
+  } catch {
+    return jsonError(502, "UPSTREAM_UNREACHABLE", "Platform 2.0 JWKS upstream request failed.");
+  }
+
+  const responseHeaders = new Headers(upstreamRes.headers);
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,
-    headers: new Headers(upstreamRes.headers),
+    headers: responseHeaders,
   });
 }
 

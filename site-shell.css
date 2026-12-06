@@ -644,6 +644,15 @@ pre {
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
+.ih-snow-toggle.ih-snow-toggle--docked {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
 /* Extend interactive hit area to 44x44px without enlarging visual footprint */
 .ih-snow-toggle::after {
   content: "";
