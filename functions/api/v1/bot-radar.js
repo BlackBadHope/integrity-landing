@@ -60,9 +60,7 @@ function extractClientIp(request) {
 }
 
 function checkPerIpRateLimit(ip, { nowMs, maxRequests, windowMs }) {
-  if (ip === "unknown") {
-    return { allowed: true, retryAfterSec: 0 };
-  }
+  const bucketKey = ip && ip !== "unknown" ? ip : "unknown";
   if (ipRateBuckets.size > MAX_RL_TRACKED_IPS) {
     for (const [k, v] of ipRateBuckets.entries()) {
       if (v.resetAt <= nowMs) {
@@ -73,9 +71,9 @@ function checkPerIpRateLimit(ip, { nowMs, maxRequests, windowMs }) {
       ipRateBuckets.clear();
     }
   }
-  const existing = ipRateBuckets.get(ip);
+  const existing = ipRateBuckets.get(bucketKey);
   if (!existing || existing.resetAt <= nowMs) {
-    ipRateBuckets.set(ip, { count: 1, resetAt: nowMs + windowMs });
+    ipRateBuckets.set(bucketKey, { count: 1, resetAt: nowMs + windowMs });
     return { allowed: true, retryAfterSec: 0 };
   }
   if (existing.count >= maxRequests) {

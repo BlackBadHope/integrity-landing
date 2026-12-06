@@ -281,7 +281,7 @@ def build_badge(label: str, value: str, value_color: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate integrity-landing Editorial Monograph SVGs.")
     parser.add_argument("--service-version", default="1.3.0", help="Control plane SERVICE_VERSION (default: 1.3.0)")
-    parser.add_argument("--tests-passing", type=int, default=68, help="Verified passing test count (default: 68)")
+    parser.add_argument("--tests-passing", type=int, default=73, help="Verified passing test count (default: 73)")
     parser.add_argument("--html-pages", type=int, default=10, help="Static HTML page count (default: 10)")
     args = parser.parse_args()
 

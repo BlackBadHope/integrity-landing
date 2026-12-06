@@ -478,25 +478,27 @@ test("GET /api/v1/health advertises GET /api/v1/bot-radar", async () => {
 test("bot-radar.html satisfies strict self-only CSP, zero inline onclick, zero external fetch, zero leaks", () => {
   assert.ok(fs.existsSync(botRadarHtmlPath), "bot-radar.html must exist");
   const html = fs.readFileSync(botRadarHtmlPath, "utf8");
+  const js = fs.readFileSync(path.join(ROOT, "assets", "js", "bot-radar.js"), "utf8");
+  const combined = html + "\n" + js;
 
-  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com/i);
+  assert.doesNotMatch(combined, /fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com/i);
   assert.doesNotMatch(html, /<script[^>]+src\s*=\s*["']https?:/i);
   assert.doesNotMatch(html, /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]+href\s*=\s*["']https?:/i);
   assert.doesNotMatch(html, /<iframe\b/i);
-  assert.doesNotMatch(html, /\beval\s*\(/);
+  assert.doesNotMatch(combined, /\beval\s*\(/);
   assert.doesNotMatch(html, /\bon(?:click|submit|change|input)\s*=/i, "inline event handlers forbidden");
-  assert.doesNotMatch(html, /fetch\(\s*["'`]https?:/i, "must call same-origin /api/v1/bot-radar only");
-  assert.ok(html.includes("/api/v1/bot-radar?handle="), "must call /api/v1/bot-radar");
+  assert.doesNotMatch(combined, /fetch\(\s*["'`]https?:/i, "must call same-origin /api/v1/bot-radar only");
+  assert.ok(combined.includes("/api/v1/bot-radar?handle="), "must call /api/v1/bot-radar");
 
   const leakRe = /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b|[A-Z]:\\Users\\|BEGIN\s+[A-Z ]*PRIVATE\s+KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}/;
-  assert.doesNotMatch(html, leakRe);
+  assert.doesNotMatch(combined, leakRe);
 });
 
 test("bot-radar.html has canonical URL, valid meta tags, exact Creem/OSS CTAs, and index.html links /bot-radar", async () => {
   const html = fs.readFileSync(botRadarHtmlPath, "utf8");
   assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/integrityharness\.dev\/bot-radar"\s*\/?>/);
   assert.match(html, /<meta\s+property="og:url"\s+content="https:\/\/integrityharness\.dev\/bot-radar"\s*\/?>/);
-  assert.doesNotMatch(html, /og-bot-radar\.png/i, "must not reference non-existent PNG");
+  assert.match(html, /og-bot-radar\.png/i, "bot-radar.html must reference og-bot-radar.png");
 
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "missing Pro Creem URL");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "missing Team Creem URL");

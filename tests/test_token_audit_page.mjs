@@ -231,7 +231,8 @@ test("token-audit.html has canonical URL, valid OG/Twitter summary_large_image t
   assert.match(html, /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/?>/);
   assert.match(html, /<meta\s+name="twitter:image"\s+content="https:\/\/integrityharness\.dev\/og-token-audit\.png"\s*\/?>/);
 
-  assert.ok(html.includes('from "/token-audit-engine.js"'), "must import /token-audit-engine.js");
+  const tokenAuditJs = fs.readFileSync(path.join(ROOT, "assets", "js", "token-audit.js"), "utf8");
+  assert.ok((html + "\n" + tokenAuditJs).includes('from "/token-audit-engine.js"'), "must import /token-audit-engine.js");
   assert.ok(html.includes("https://github.com/BlackBadHope/agent-token-forensics"), "missing starrable agent-token-forensics GitHub link");
   assert.ok(html.includes("https://pypi.org/project/agent-token-forensics/"), "missing agent-token-forensics PyPI link");
   assert.ok(html.includes("pipx install agent-token-forensics"), "missing agent-token-forensics pipx CTA");

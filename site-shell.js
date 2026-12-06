@@ -105,6 +105,12 @@ try {
   };
 
   function readPreference() {
+    if (
+      (document.documentElement && document.documentElement.getAttribute("data-winter-fx") === "off") ||
+      (document.body && document.body.getAttribute("data-winter-fx") === "off")
+    ) {
+      return false;
+    }
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw === null) {
@@ -1126,7 +1132,10 @@ try {
   var lastScrollTs = 0;
 
   function isWinterFxOff() {
-    if (document.documentElement && document.documentElement.getAttribute('data-winter-fx') === 'off') {
+    if (
+      (document.documentElement && document.documentElement.getAttribute('data-winter-fx') === 'off') ||
+      (document.body && document.body.getAttribute('data-winter-fx') === 'off')
+    ) {
       return true;
     }
     try {

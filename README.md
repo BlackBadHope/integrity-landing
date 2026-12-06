@@ -10,7 +10,7 @@
   <a href="https://integrityharness.dev"><img src="docs/assets/badge-site.svg" alt="Live: integrityharness.dev"></a>
   <img src="docs/assets/badge-runtime.svg" alt="Runtime: Cloudflare Pages + Functions">
   <img src="docs/assets/badge-deps.svg" alt="Dependencies: 0 runtime deps">
-  <img src="docs/assets/badge-tests.svg" alt="Tests: 69 passing">
+  <img src="docs/assets/badge-tests.svg" alt="Tests: 73 passing">
   <img src="docs/assets/badge-csp.svg" alt="Security: strict self-only CSP">
 </p>
 
@@ -56,7 +56,7 @@
 | `functions/api/v1/*`, `functions/api/waitlist.js`, `functions/api/creem-webhook.js` | Edge Control Plane v1 REST API backed by Cloudflare KV namespaces (incl. `/api/v1/bot-radar`). |
 | `functions/api/v2/[[path]].js`, `functions/.well-known/jwks.json.js` | Strangler v2 service-binding proxy forwarding Platform 2.0 requests and Ed25519 JWKS discovery to `V2_CONTROL_PLANE`. |
 | `clients/integrity_cloud_cli.py` | Zero-dependency Python 3.10+ stdlib CLI client for Cloud Witness, Fleet Killswitch, and Host Heartbeats. |
-| `tests/` | 61 Node.js unit, UI, security & cross-language E2E tests across 9 suites (`tests/*.mjs`) + 8 Python CLI tests (`tests/test_cloud_cli.py`) = **69 tests**. |
+| `tests/` | 65/66 Node.js unit, UI, security & cross-language E2E tests passing across 11 suites (`tests/*.mjs`, 1 conditional local-fixture skip) + 8 Python CLI tests (`tests/test_cloud_cli.py`) = **73 passing**. |
 
 ---
 
@@ -122,7 +122,7 @@ Additional commands: `witness-notarize`, `witness-list`, `heartbeat`, `audit-blo
 CI runs on `ubuntu-latest`, `windows-latest`, and `macos-latest` with Node.js 22 and Python 3.12:
 
 ```bash
-# 1. Control Plane, UI, security & cross-language E2E tests (61 Node.js tests)
+# 1. Control Plane, UI, security & cross-language E2E tests (65/66 Node.js passing across 11 suites)
 node --test tests/*.mjs
 
 # 2. Zero-dependency Python Cloud CLI tests (8 tests)
@@ -144,7 +144,7 @@ Part of the **[Integrity Harness](https://integrityharness.dev)** mechanical saf
 | **[integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate)** | Safe 3-Tier Web Driver & Execution Firewall MCP (`allow_writes=False` default), fuzzer-hardened (1,826 → 0 B3 findings across PathJail/SecretScrubber/SSRF), 25 declarative recipes & transactional rollback | Python stdlib (0 deps) · `v0.2.0` · 45/45 tests · PyPI `integrity-web-gate` · MIT |
 | **[integrity-platform](https://github.com/BlackBadHope/integrity-platform)** | Platform 2.0 core: hardened Go daemon (`integrityd`, `5.66 µs` policy eval, `59.7 µs` Ed25519 verify) + Cloudflare Durable Object SQLite + Ed25519 JWKS Witness | Go 1.23+ · Cloudflare Workers DO · `v2.0.0-alpha.2` · 37/37 tests · MIT |
 | **[neon-studio](https://github.com/BlackBadHope/neon-studio)** | 100% Google ToS-compliant local Gemini coding harness (Official Gemini API, Official Gemini CLI & HITL Copy-Paste Bridge) with Unified SQLite WAL store (Prompt Queue, Checkpoints & 1-click CAS Diff Rewind), fail-closed Security HUD clamping & P0 ledger | Python 3.10+ stdlib (0 core deps) · `v0.5.0` · 98/98 pytest · MIT (`git+https://...`) |
-| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API, offline `/token-audit`, **7-platform Zero-LLM Bot Radar v2.3** (+ 643-account index) & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · 69 tests (61 JS + 8 Py) · MIT |
+| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API, offline `/token-audit`, **7-platform Zero-LLM Bot Radar v2.3** (+ 643-account index) & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · 73 passing (65/66 JS + 8 Py) · MIT |
 
 ### Verified Local Hook Performance (Dec 2026 · 25 Optimization Waves)
 

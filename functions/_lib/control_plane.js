@@ -397,3 +397,44 @@ export async function sendTenantAlert(env, tenantId, eventKind, title, lines = [
   }
   return results;
 }
+
+export function extractClientIp(request) {
+  const cfIp = (request?.headers?.get?.("CF-Connecting-IP") || "").trim();
+  if (cfIp) return cfIp;
+  const xff = (request?.headers?.get?.("X-Forwarded-For") || "").split(",")[0].trim();
+  return xff || "unknown";
+}
+
+export function createIpRateLimiter({ windowMs = 60_000, maxRequests = 15, maxTrackedIps = 2000 } = {}) {
+  const buckets = new Map();
+  return {
+    check(request, overrides = {}) {
+      const nowMs = typeof overrides.nowMs === "number" ? overrides.nowMs : Date.now();
+      const limit = Number.isFinite(overrides.maxRequests) && overrides.maxRequests > 0 ? overrides.maxRequests : maxRequests;
+      const win = Number.isFinite(overrides.windowMs) && overrides.windowMs > 0 ? overrides.windowMs : windowMs;
+      const ip = extractClientIp(request);
+
+      if (buckets.size > maxTrackedIps) {
+        for (const [k, v] of buckets.entries()) {
+          if (v.resetAt <= nowMs) buckets.delete(k);
+        }
+        if (buckets.size > maxTrackedIps) buckets.clear();
+      }
+
+      const existing = buckets.get(ip);
+      if (!existing || existing.resetAt <= nowMs) {
+        buckets.set(ip, { count: 1, resetAt: nowMs + win });
+        return { allowed: true, retryAfterSec: 0, ip };
+      }
+      if (existing.count >= limit) {
+        const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - nowMs) / 1000));
+        return { allowed: false, retryAfterSec, ip };
+      }
+      existing.count += 1;
+      return { allowed: true, retryAfterSec: 0, ip };
+    },
+    reset() {
+      buckets.clear();
+    },
+  };
+}

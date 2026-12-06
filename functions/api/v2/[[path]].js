@@ -18,12 +18,16 @@ const FORWARDED_HEADERS = [
   "cf-connecting-ip",
 ];
 
+const MAX_PROXY_BODY_BYTES = 2 * 1024 * 1024; // 2 MiB hard cap on forwarded request body
+
 function jsonError(status, error, message, extraHeaders = {}) {
   return new Response(JSON.stringify({ error, message }), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "X-Content-Type-Options": "nosniff",
       ...extraHeaders,
     },
   });
@@ -66,7 +70,14 @@ export async function onRequest(context) {
 
   let body;
   if (method !== "GET" && method !== "OPTIONS") {
+    const declaredLen = Number.parseInt(request.headers.get("content-length") || "", 10);
+    if (Number.isFinite(declaredLen) && declaredLen > MAX_PROXY_BODY_BYTES) {
+      return jsonError(413, "PAYLOAD_TOO_LARGE", `Request body exceeds ${MAX_PROXY_BODY_BYTES} bytes limit.`);
+    }
     const buf = await request.arrayBuffer();
+    if (buf.byteLength > MAX_PROXY_BODY_BYTES) {
+      return jsonError(413, "PAYLOAD_TOO_LARGE", `Request body exceeds ${MAX_PROXY_BODY_BYTES} bytes limit.`);
+    }
     if (buf.byteLength > 0) {
       body = buf;
     }
@@ -78,9 +89,14 @@ export async function onRequest(context) {
     body,
   });
 
-  const upstreamRes = hasBinding
-    ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
-    : await fetch(upstreamReq);
+  let upstreamRes;
+  try {
+    upstreamRes = hasBinding
+      ? await env.V2_CONTROL_PLANE.fetch(upstreamReq)
+      : await fetch(upstreamReq);
+  } catch {
+    return jsonError(502, "UPSTREAM_UNREACHABLE", "Platform 2.0 control plane upstream request failed.");
+  }
 
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,

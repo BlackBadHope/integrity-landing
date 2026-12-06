@@ -3,15 +3,29 @@
  * Self-serve license key & one-time owner unlock token retrieval for paying Creem.io customers.
  */
 
-import { jsonResponse, resolvePlanLimits, timingSafeEqualStr } from "../../../_lib/control_plane.js";
+import { createIpRateLimiter, jsonResponse, resolvePlanLimits, timingSafeEqualStr } from "../../../_lib/control_plane.js";
 
 const MAX_CLAIM_BYTES = 4096;
 const ORDER_ID_RE = /^[A-Za-z0-9._:-]{3,128}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CLAIM_DENIED_ERROR = "Order not found or email does not match checkout receipt.";
+const claimLimiter = createIpRateLimiter({ windowMs: 60_000, maxRequests: 10 });
+
+export function resetClaimRateLimitState() {
+  claimLimiter.reset();
+}
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  const rl = claimLimiter.check(request);
+  if (!rl.allowed) {
+    return jsonResponse(
+      { ok: false, error: "Too many license claim attempts. Please wait and retry." },
+      429,
+      { "Retry-After": String(rl.retryAfterSec) }
+    );
+  }
 
   if (!env || !env.LICENSES_KV) {
     return jsonResponse({ ok: false, error: "LICENSES_KV binding is not configured." }, 503);

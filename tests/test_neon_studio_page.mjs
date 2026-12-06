@@ -46,7 +46,9 @@ test("og-neon-studio.png exists and is a valid 1200x630 PNG", () => {
 
 test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub repo", () => {
   const html = fs.readFileSync(neonPath, "utf8");
-  assert.ok(html.includes("/api/waitlist"), "must wire /api/waitlist");
+  const js = fs.readFileSync(path.join(ROOT, "assets", "js", "neon-studio.js"), "utf8");
+  const combined = html + "\n" + js;
+  assert.ok(combined.includes("/api/waitlist"), "must wire /api/waitlist");
   assert.ok(html.includes('value="neon-studio-updates"'), "must tag plan=neon-studio-updates");
   assert.ok(html.includes('name="website_hp"'), "must include honeypot website_hp");
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "must link Integrity Pro Creem checkout");
@@ -54,11 +56,11 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   assert.ok(html.includes("https://github.com/BlackBadHope/neon-studio"), "must link GitHub repo");
   assert.ok(html.includes("v0.5.0"), "must advertise Neon Studio v0.5.0");
   assert.ok(
-    html.includes("irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex"),
+    combined.includes("irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex"),
     "must include Windows 1-click install.ps1 command"
   );
   assert.ok(
-    html.includes("curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh"),
+    combined.includes("curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh"),
     "must include macOS/Linux 1-click install.sh command"
   );
   assert.ok(html.includes("UNIFIED GEMINI HARNESS PACK"), "must highlight Unified Gemini Harness Pack in hero");
@@ -68,7 +70,7 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   assert.ok(html.includes("Kahn") && html.includes("98/98"), "must document Kahn Swarm & 98/98 pytest proof");
   assert.ok(html.includes("gemini-2.5-pro"), "must reference official Gemini API model IDs");
   assert.ok(html.includes("15m TTL") && html.includes("path_prefix"), "must document 15m TTL and path_prefix GO-gates");
-  assert.ok(html.includes("85% auto-brake") && html.includes(">=85%"), "must document TokenHealth 85% auto-brake");
+  assert.ok(combined.includes("85% auto-brake") && combined.includes(">=85%"), "must document TokenHealth 85% auto-brake");
   assert.ok(html.includes("Human-in-the-Loop Copy-Paste Web Bridge"), "must document ToS-compliant HITL Copy-Paste Web Bridge");
   assert.ok(html.includes("neon-studio mcp"), "must document built-in stdio MCP server");
   assert.doesNotMatch(

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import test from "node:test";
+import test, { beforeEach } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -30,12 +30,18 @@ import {
   onRequestGet as ksGet,
   onRequestPost as ksPost,
 } from "../functions/api/v1/killswitch/state.js";
-import { onRequestPost as licenseClaim } from "../functions/api/v1/license/claim.js";
+import {
+  onRequestPost as licenseClaim,
+  resetClaimRateLimitState,
+} from "../functions/api/v1/license/claim.js";
 import {
   onRequestGet as witnessGet,
   onRequestPost as witnessPost,
 } from "../functions/api/v1/witness/notarize.js";
-import { onRequestPost as waitlistPost } from "../functions/api/waitlist.js";
+import {
+  onRequestPost as waitlistPost,
+  resetWaitlistRateLimitState,
+} from "../functions/api/waitlist.js";
 import { onRequest as v2ApiProxy } from "../functions/api/v2/[[path]].js";
 import { onRequestGet as v2JwksProxy } from "../functions/.well-known/jwks.json.js";
 import { onRequest as middlewareRedirect } from "../functions/_middleware.js";
@@ -89,14 +95,29 @@ async function issueActiveLicense(env, orderId = "ord_001", email = "CTO@Example
   return stored.license_key;
 }
 
-test("GET /api/v1/health reports active bindings and endpoints including license claim", async () => {
+beforeEach(() => {
+  resetClaimRateLimitState();
+  resetWaitlistRateLimitState();
+});
+
+test("GET /api/v1/health hides bindings publicly and reports them with owner admin token", async () => {
   const env = makeEnv();
-  const res = await healthGet({ request: new Request("https://example.pages.dev/api/v1/health"), env });
-  assert.equal(res.status, 200);
-  const data = await res.json();
-  assert.equal(data.ok, true);
-  assert.equal(data.version, "1.3.0");
-  assert.ok(data.endpoints.includes("POST /api/v1/license/claim"));
+  const pubRes = await healthGet({ request: new Request("https://example.pages.dev/api/v1/health"), env });
+  assert.equal(pubRes.status, 200);
+  const pubData = await pubRes.json();
+  assert.equal(pubData.ok, true);
+  assert.equal(pubData.version, "1.3.0");
+  assert.ok(pubData.endpoints.includes("POST /api/v1/license/claim"));
+  assert.equal(pubData.bindings, undefined, "public /api/v1/health must not expose backend bindings");
+
+  const authRes = await healthGet({
+    request: new Request("https://example.pages.dev/api/v1/health", {
+      headers: { "X-Owner-Token": env.OWNER_ADMIN_SECRET },
+    }),
+    env,
+  });
+  assert.equal(authRes.status, 200);
+  const data = await authRes.json();
   assert.equal(data.bindings.waitlist_kv, true);
   assert.equal(data.bindings.licenses_kv, true);
   assert.equal(data.bindings.witness_kv, true);
@@ -1597,4 +1618,48 @@ test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWN
     env,
   });
   assert.equal(bypassAttempt.status, 403, "OWNER_ADMIN_SECRET must NEVER bypass role === 'agent' restriction");
+});
+
+test("[RT-W1 SECURITY] strict CSP without unsafe-inline, per-IP rate limits on waitlist & claim, v2 proxy 502/413", async () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
+  assert.match(headersTxt, /script-src 'self';/, "_headers must enforce script-src 'self' without unsafe-inline");
+  assert.match(headersTxt, /object-src 'none'/, "_headers must enforce object-src 'none'");
+
+  const env = makeEnv();
+  let lastStatus = 200;
+  for (let i = 0; i < 11; i++) {
+    const res = await waitlistPost({
+      request: new Request("https://example.pages.dev/api/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.42" },
+        body: JSON.stringify({ email: `rl${i}@example.com`, plan: "pro" }),
+      }),
+      env,
+    });
+    lastStatus = res.status;
+  }
+  assert.equal(lastStatus, 429, "11th waitlist request from same IP must return 429");
+
+  let claimStatus = 403;
+  for (let i = 0; i < 11; i++) {
+    const res = await licenseClaim({
+      request: new Request("https://example.pages.dev/api/v1/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.77" },
+        body: JSON.stringify({ order_id: `ord_missing_${i}`, email: "nope@example.com" }),
+      }),
+      env,
+    });
+    claimStatus = res.status;
+  }
+  assert.equal(claimStatus, 429, "11th license claim from same IP must return 429");
+
+  const failRes = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/health", { method: "GET" }),
+    env: { V2_CONTROL_PLANE: { fetch: async () => { throw new Error("ECONNREFUSED"); } } },
+  });
+  assert.equal(failRes.status, 502);
+  assert.equal(failRes.headers.get("x-content-type-options"), "nosniff");
+  assert.ok((failRes.headers.get("strict-transport-security") || "").includes("max-age="));
 });

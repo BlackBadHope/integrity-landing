@@ -3,11 +3,17 @@
  * Public read-only status & capability discovery for Integrity Harness Cloud Control Plane.
  */
 
-import { SERVICE_NAME, SERVICE_VERSION, jsonResponse } from "../../_lib/control_plane.js";
+import { SERVICE_NAME, SERVICE_VERSION, jsonResponse, timingSafeEqualStr } from "../../_lib/control_plane.js";
 
 export async function onRequestGet(context) {
   const env = context?.env || {};
-  return jsonResponse({
+  const request = context?.request;
+  const ownerHeader = String(request?.headers?.get?.("X-Owner-Token") || "").trim();
+  const isOwnerAuthed = Boolean(
+    env.OWNER_ADMIN_SECRET && ownerHeader && timingSafeEqualStr(ownerHeader, String(env.OWNER_ADMIN_SECRET))
+  );
+
+  const payload = {
     ok: true,
     service: SERVICE_NAME,
     version: SERVICE_VERSION,
@@ -27,7 +33,10 @@ export async function onRequestGet(context) {
       "GET /.well-known/jwks.json",
       "GET|POST|PUT|DELETE /api/v2/*",
     ],
-    bindings: {
+  };
+
+  if (isOwnerAuthed) {
+    payload.bindings = {
       waitlist_kv: Boolean(env.WAITLIST_KV),
       licenses_kv: Boolean(env.LICENSES_KV),
       witness_kv: Boolean(env.WITNESS_KV),
@@ -38,6 +47,8 @@ export async function onRequestGet(context) {
       v2_control_plane_configured: Boolean(
         env.V2_CONTROL_PLANE || env.CONTROL_PLANE_ORIGIN || env.V2_CONTROL_PLANE_URL
       ),
-    },
-  });
+    };
+  }
+
+  return jsonResponse(payload);
 }

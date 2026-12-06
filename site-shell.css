@@ -537,13 +537,29 @@ pre {
   .plat-tab,
   .preset-pill,
   .cli-copy-btn,
-  .mode-btn {
+  .mode-btn,
+  .skip-link,
+  .site-brand,
+  .hero-repo-link,
+  .back,
+  .card-link,
+  .proof-link,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select {
     min-height: 44px;
+  }
+  .site-brand,
+  .hero-repo-link,
+  .back {
+    display: inline-flex;
+    align-items: center;
   }
   .site-footer-col a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    min-width: 44px;
+    padding: 0 4px;
   }
 }
 
@@ -605,8 +621,10 @@ pre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   margin: 0;
   border-radius: 9999px;
@@ -1106,6 +1124,8 @@ body[data-winter-fx="off"] .ih-cursor-layer {
 }
 
 html[data-winter-fx="off"] .ih-mtfx-layer,
-html[data-winter-fx="off"] .ih-mtfx-bar {
+html[data-winter-fx="off"] .ih-mtfx-bar,
+body[data-winter-fx="off"] .ih-mtfx-layer,
+body[data-winter-fx="off"] .ih-mtfx-bar {
   display: none !important;
 }

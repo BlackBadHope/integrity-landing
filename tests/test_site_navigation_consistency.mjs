@@ -123,7 +123,8 @@ test("ALL 10 HTML pages satisfy strict self-only CSP, zero inline handlers, and 
 });
 
 test("index.html fixes Step 03 CSS grid overflow and surfaces Bot Radar >=2 times", () => {
-  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8") + "\n" +
+    fs.readFileSync(path.join(ROOT, "assets", "js", "index.js"), "utf8");
 
   assert.match(indexHtml, /\.steps-3\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s, "steps-3 must use repeat(3, minmax(0, 1fr))");
   assert.match(indexHtml, /\.step-card\s*\{[^}]*min-width:\s*0/s, "step-card must set min-width: 0");
@@ -154,7 +155,8 @@ test("ALL 10 HTML pages ship og:image + summary_large_image and all 4 OG PNG car
     assert.match(html, /<meta\s+name="twitter:image"\s+content="https:\/\/integrityharness\.dev\/og-[a-z-]+\.png"\s*\/?>/, `${page} missing twitter:image`);
   }
 
-  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8") + "\n" +
+    fs.readFileSync(path.join(ROOT, "assets", "js", "index.js"), "utf8");
   assert.ok(indexHtml.includes("https://github.com/BlackBadHope/agent-token-forensics"), "index.html missing agent-token-forensics repo link");
   assert.ok(indexHtml.includes("https://github.com/BlackBadHope/agent-killswitch"), "index.html missing agent-killswitch repo link");
   assert.ok(indexHtml.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "index.html missing Pro Creem link");

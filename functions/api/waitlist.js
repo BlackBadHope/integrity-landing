@@ -8,12 +8,26 @@
  *   - TELEGRAM_CHAT_ID    (Encrypted secret — owner's Telegram chat id)
  */
 
-import { MAX_BODY_BYTES, jsonResponse, readJsonBody } from "../_lib/control_plane.js";
+import { MAX_BODY_BYTES, createIpRateLimiter, jsonResponse, readJsonBody } from "../_lib/control_plane.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const waitlistLimiter = createIpRateLimiter({ windowMs: 60_000, maxRequests: 10 });
+
+export function resetWaitlistRateLimitState() {
+  waitlistLimiter.reset();
+}
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  const rl = waitlistLimiter.check(request);
+  if (!rl.allowed) {
+    return jsonResponse(
+      { ok: false, error: "Too many waitlist requests. Please try again shortly." },
+      429,
+      { "Retry-After": String(rl.retryAfterSec) }
+    );
+  }
 
   const parsed = await readJsonBody(request, MAX_BODY_BYTES);
   if (!parsed.ok) {
