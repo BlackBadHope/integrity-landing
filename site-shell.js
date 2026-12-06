@@ -101,14 +101,19 @@ try {
     windClock: 0,
     scrollBreeze: 0,
     resizeTimer: 0,
+    attrObserver: null,
     destroyed: false
   };
 
-  function readPreference() {
-    if (
+  function isOptedOut() {
+    return (
       (document.documentElement && document.documentElement.getAttribute("data-winter-fx") === "off") ||
       (document.body && document.body.getAttribute("data-winter-fx") === "off")
-    ) {
+    );
+  }
+
+  function readPreference() {
+    if (isOptedOut()) {
       return false;
     }
     try {
@@ -348,7 +353,7 @@ try {
   }
 
   function shouldAnimate() {
-    return !state.destroyed && !state.reducedMotion && state.enabled && !document.hidden;
+    return !state.destroyed && !state.reducedMotion && !isOptedOut() && state.enabled && !document.hidden;
   }
 
   function startLoop() {
@@ -386,7 +391,7 @@ try {
     if (shouldAnimate()) {
       startLoop();
     } else {
-      stopLoop(!state.enabled || state.reducedMotion);
+      stopLoop(!state.enabled || state.reducedMotion || isOptedOut());
     }
   }
 
@@ -495,7 +500,7 @@ try {
     if (!state.toggleBtn) {
       return;
     }
-    var active = state.enabled && !state.reducedMotion;
+    var active = state.enabled && !state.reducedMotion && !isOptedOut();
     state.toggleBtn.setAttribute("aria-pressed", active ? "true" : "false");
     state.toggleBtn.classList.toggle("ih-snow-toggle--on", active);
     state.toggleBtn.classList.toggle("ih-snow-toggle--off", !active);
@@ -564,6 +569,14 @@ try {
         reducedMotionQuery.addListener(handleReducedMotionChange);
       }
     }
+    if (typeof window.MutationObserver === "function" && !state.attrObserver) {
+      state.attrObserver = new window.MutationObserver(function () {
+        syncRuntimeState();
+      });
+      var obsOpts = { attributes: true, attributeFilter: ["data-winter-fx"] };
+      if (document.documentElement) state.attrObserver.observe(document.documentElement, obsOpts);
+      if (document.body) state.attrObserver.observe(document.body, obsOpts);
+    }
   }
 
   function destroy() {
@@ -589,6 +602,10 @@ try {
       }
     }
 
+    if (state.attrObserver) {
+      state.attrObserver.disconnect();
+      state.attrObserver = null;
+    }
     if (state.toggleBtn) {
       state.toggleBtn.removeEventListener("click", handleToggleClick);
       if (state.toggleBtn.parentNode) {
@@ -641,7 +658,7 @@ try {
     },
     toggle: handleToggleClick,
     isEnabled: function () {
-      return state.enabled && !state.reducedMotion && !state.destroyed;
+      return state.enabled && !state.reducedMotion && !state.destroyed && !isOptedOut();
     },
     destroy: destroy
   };

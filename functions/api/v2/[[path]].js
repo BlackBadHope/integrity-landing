@@ -98,9 +98,13 @@ export async function onRequest(context) {
     return jsonError(502, "UPSTREAM_UNREACHABLE", "Platform 2.0 control plane upstream request failed.");
   }
 
+  const responseHeaders = new Headers(upstreamRes.headers);
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,
-    headers: new Headers(upstreamRes.headers),
+    headers: responseHeaders,
   });
 }

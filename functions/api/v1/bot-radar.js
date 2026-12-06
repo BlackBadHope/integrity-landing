@@ -7,7 +7,7 @@
  * - Per-IP sliding-window rate limiting (429 + Retry-After)
  */
 
-import { jsonResponse } from "../../_lib/control_plane.js";
+import { createIpRateLimiter, jsonResponse } from "../../_lib/control_plane.js";
 import {
   BotRadarFetchError,
   DISCOURSE_PLATFORMS,
@@ -36,11 +36,15 @@ const DEFAULT_RL_WINDOW_MS = 60_000;
 const DEFAULT_RL_MAX_REQUESTS = 20;
 const MAX_RL_TRACKED_IPS = 2000;
 
-// Isolate-local per-IP rate limit buckets: ip -> { count, resetAt }
-const ipRateBuckets = new Map();
+// Isolate-local per-IP rate limiter (shared with control_plane.js; trusts CF-Connecting-IP only)
+const botRadarRateLimiter = createIpRateLimiter({
+  windowMs: DEFAULT_RL_WINDOW_MS,
+  maxRequests: DEFAULT_RL_MAX_REQUESTS,
+  maxTrackedIps: MAX_RL_TRACKED_IPS,
+});
 
 export function resetBotRadarRateLimitState() {
-  ipRateBuckets.clear();
+  botRadarRateLimiter.reset();
 }
 
 function parseLimit(raw) {
@@ -50,38 +54,6 @@ function parseLimit(raw) {
   const n = Number.parseInt(String(raw).trim(), 10);
   if (!Number.isFinite(n)) return DEFAULT_LIMIT;
   return Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, n));
-}
-
-function extractClientIp(request) {
-  const cfIp = (request.headers.get("CF-Connecting-IP") || "").trim();
-  if (cfIp) return cfIp;
-  const xff = (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim();
-  return xff || "unknown";
-}
-
-function checkPerIpRateLimit(ip, { nowMs, maxRequests, windowMs }) {
-  const bucketKey = ip && ip !== "unknown" ? ip : "unknown";
-  if (ipRateBuckets.size > MAX_RL_TRACKED_IPS) {
-    for (const [k, v] of ipRateBuckets.entries()) {
-      if (v.resetAt <= nowMs) {
-        ipRateBuckets.delete(k);
-      }
-    }
-    if (ipRateBuckets.size > MAX_RL_TRACKED_IPS) {
-      ipRateBuckets.clear();
-    }
-  }
-  const existing = ipRateBuckets.get(bucketKey);
-  if (!existing || existing.resetAt <= nowMs) {
-    ipRateBuckets.set(bucketKey, { count: 1, resetAt: nowMs + windowMs });
-    return { allowed: true, retryAfterSec: 0 };
-  }
-  if (existing.count >= maxRequests) {
-    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - nowMs) / 1000));
-    return { allowed: false, retryAfterSec };
-  }
-  existing.count += 1;
-  return { allowed: true, retryAfterSec: 0 };
 }
 
 function resolveDefaultEdgeCache(options) {
@@ -110,8 +82,7 @@ export async function handleBotRadarRequest(request, options = {}) {
       ? options.rateLimitWindowMs
       : DEFAULT_RL_WINDOW_MS;
 
-  const clientIp = extractClientIp(request);
-  const rl = checkPerIpRateLimit(clientIp, { nowMs, maxRequests: rlMax, windowMs: rlWindowMs });
+  const rl = botRadarRateLimiter.check(request, { nowMs, maxRequests: rlMax, windowMs: rlWindowMs });
   if (!rl.allowed) {
     return jsonResponse(
       {
@@ -295,8 +266,7 @@ export async function handleBotRadarPostRequest(request, options = {}) {
       ? options.rateLimitWindowMs
       : DEFAULT_RL_WINDOW_MS;
 
-  const clientIp = extractClientIp(request);
-  const rl = checkPerIpRateLimit(clientIp, { nowMs, maxRequests: rlMax, windowMs: rlWindowMs });
+  const rl = botRadarRateLimiter.check(request, { nowMs, maxRequests: rlMax, windowMs: rlWindowMs });
   if (!rl.allowed) {
     return jsonResponse(
       { ok: false, error: "Rate limit exceeded for Bot Radar lookups.", retry_after_seconds: rl.retryAfterSec },

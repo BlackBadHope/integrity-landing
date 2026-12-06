@@ -1620,7 +1620,7 @@ test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWN
   assert.equal(bypassAttempt.status, 403, "OWNER_ADMIN_SECRET must NEVER bypass role === 'agent' restriction");
 });
 
-test("[RT-W1 SECURITY] strict CSP without unsafe-inline, per-IP rate limits on waitlist & claim, v2 proxy 502/413", async () => {
+test("[RT-W1/W2 SECURITY] strict CSP without unsafe-inline, per-IP rate limits (CF-Connecting-IP only), v2 proxy headers & 502/413", async () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
   assert.match(headersTxt, /script-src 'self';/, "_headers must enforce script-src 'self' without unsafe-inline");
@@ -1641,6 +1641,20 @@ test("[RT-W1 SECURITY] strict CSP without unsafe-inline, per-IP rate limits on w
   }
   assert.equal(lastStatus, 429, "11th waitlist request from same IP must return 429");
 
+  let spoofStatus = 200;
+  for (let i = 0; i < 11; i++) {
+    const res = await waitlistPost({
+      request: new Request("https://example.pages.dev/api/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json", "X-Forwarded-For": `203.0.113.${i + 1}` },
+        body: JSON.stringify({ email: `xff${i}@example.com`, plan: "pro" }),
+      }),
+      env,
+    });
+    spoofStatus = res.status;
+  }
+  assert.equal(spoofStatus, 429, "Spoofed X-Forwarded-For without CF-Connecting-IP must not bypass rate limit");
+
   let claimStatus = 403;
   for (let i = 0; i < 11; i++) {
     const res = await licenseClaim({
@@ -1654,6 +1668,14 @@ test("[RT-W1 SECURITY] strict CSP without unsafe-inline, per-IP rate limits on w
     claimStatus = res.status;
   }
   assert.equal(claimStatus, 429, "11th license claim from same IP must return 429");
+
+  const okRes = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/health", { method: "GET" }),
+    env: { V2_CONTROL_PLANE: { fetch: async () => new Response(JSON.stringify({ ok: true }), { status: 200 }) } },
+  });
+  assert.equal(okRes.status, 200);
+  assert.equal(okRes.headers.get("x-content-type-options"), "nosniff");
+  assert.ok((okRes.headers.get("strict-transport-security") || "").includes("max-age="));
 
   const failRes = await v2ApiProxy({
     request: new Request("https://integrityharness.dev/api/v2/health", { method: "GET" }),

@@ -400,9 +400,7 @@ export async function sendTenantAlert(env, tenantId, eventKind, title, lines = [
 
 export function extractClientIp(request) {
   const cfIp = (request?.headers?.get?.("CF-Connecting-IP") || "").trim();
-  if (cfIp) return cfIp;
-  const xff = (request?.headers?.get?.("X-Forwarded-For") || "").split(",")[0].trim();
-  return xff || "unknown";
+  return cfIp || "unknown";
 }
 
 export function createIpRateLimiter({ windowMs = 60_000, maxRequests = 15, maxTrackedIps = 2000 } = {}) {
