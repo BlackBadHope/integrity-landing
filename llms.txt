@@ -1,25 +1,29 @@
 # Integrity Harness
 
-> Local-first runtime governance, OS killswitch, digest-bound test caching, token/cache forensics, and execution firewall tools for autonomous AI coding agents (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
+> Local-first runtime governance, OS killswitch, digest-bound test caching, token/cache forensics, execution firewall, and Zero-LLM Bot Radar tools for autonomous AI coding agents (Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity).
 
-## Core Open-Source Products (MIT)
+## Core Open-Source Products (MIT · 9 Public Repos · 438 Tests Passing)
 
-- [Integrity Platform / integrityd](https://github.com/BlackBadHope/integrity-platform): Go 1.23 single-binary runtime harness (`v2.0.0-alpha.2`, zero runtime dependencies) with Ed25519 JIT GO-Tokens, immutable P0 audit ledger, and OCSF v1.3 NDJSON telemetry export (`GET /api/v2/audit/export`).
-- [agent-killswitch (`integrity-killswitch`)](https://github.com/BlackBadHope/agent-killswitch): OS process-tree killswitch (`v0.3.3`), 1-command 5-IDE hook auto-installer, Cloud PANIC sync, and OS network/ACL/freeze cutoff for autonomous coding agents.
-- [evidence-gate (`integrity-evidence-gate`)](https://github.com/BlackBadHope/evidence-gate): Digest-bound test execution cache and rate-limited monitor gate (`v0.1.2`) preventing redundant agent test loops and unverified passes.
-- [agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics): Read-only JSONL token and prompt-cache burn forensics (`v0.2.0`) for Claude Code, Codex CLI, Cursor, Gemini, and Antigravity.
-- [Neon Studio (`neon-studio`)](https://github.com/BlackBadHope/neon-studio): Local-first Gemini Harness Pack (`v0.4.0`, 100% Google ToS-compliant) combining Official Gemini API, Gemini CLI, and Human-in-the-Loop bridge with built-in Killswitch, Token Forensics, Evidence Gate, and P0 audit ledger.
-- [integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate): 3-tier Web Driver and SSRF/Execution Firewall MCP server (`v0.2.0`) with declarative recipes for AI agents and DevOps UIs.
+- [Integrity Platform / integrityd](https://github.com/BlackBadHope/integrity-platform): Go 1.23 single-binary runtime harness (`v2.0.0-alpha.2`, 37/37 tests, 0 runtime deps) with `5.66 µs` policy evaluation, `59.7 µs` Ed25519 JIT GO-Token verification, immutable P0 audit ledger, and OCSF v1.3 NDJSON telemetry export (`GET /api/v2/audit/export`).
+- [agent-killswitch (`integrity-killswitch`)](https://github.com/BlackBadHope/agent-killswitch): OS process-tree killswitch (`v0.3.3`, 103/103 tests), vendor-agnostic time-bounded **Break-Glass** (default OFF, `master_panic` wins), 1-command 5-IDE hook auto-installer, Cloud PANIC sync, and OS network/ACL/freeze cutoff.
+- [evidence-gate (`integrity-evidence-gate`)](https://github.com/BlackBadHope/evidence-gate): Digest-bound test execution cache and rate-limited monitor gate (`v0.1.2`, 36 tests, `64.4×` CLI / `976×` in-proc cache hit speedup) preventing redundant agent test loops and unverified passes.
+- [agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics): Strictly read-only JSONL token and prompt-cache burn forensics (`v0.2.0`, 41/41 tests, `65,045 turns/s` lib) + allowlisted-root MCP server for Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity.
+- [Neon Studio (`neon-studio`)](https://github.com/BlackBadHope/neon-studio): Local-first Gemini Harness Pack (`v0.5.0`, 98/98 pytest, 0 core deps, 100% Google ToS-compliant) combining Official Gemini API, Official Gemini CLI, and HITL Copy-Paste Bridge with Unified SQLite WAL store (Prompt Queue, File Checkpoints & 1-click CAS Diff Rewind), fail-closed Security HUD clamping, Kahn Swarm Core, Killswitch, Token Forensics, Evidence Gate, and SHA-256 P0 audit ledger.
+- [integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate): 3-tier Web Driver and SSRF/Execution Firewall MCP server (`v0.2.0`, 45/45 tests, 0 mandatory deps, `allow_writes=False` default, 25 declarative recipes, `-81.9%` tokens vs raw HTML, `1,567 req/s` async fleet).
+- [agent-governance-suite](https://github.com/BlackBadHope/agent-governance-suite): Python policy evaluation (`88.69 µs/eval`), context-budget thermostat, and single-flight file-lease locks (`v0.2.0`, 28/28 tests).
+- [swarm-consensus-kit](https://github.com/BlackBadHope/swarm-consensus-kit) (`v0.2.0`, 30/30 tests) & [uroboros-audit-kit](https://github.com/BlackBadHope/uroboros-audit-kit) (`v0.1.1`, 20/20 tests): Per-swarm consensus & deterministic secret-redaction audit utilities.
 
 ## Quick Install
 
 ```bash
-# Python CLI tools (zero required third-party runtime dependencies)
+# PyPI CLI tools (zero required third-party runtime dependencies; use exact scoped names — never unscoped "evidence-gate")
 pipx install integrity-killswitch
 pipx install integrity-evidence-gate
 pipx install agent-token-forensics
-pipx install neon-studio
 pipx install integrity-web-gate
+
+# GitHub-only install (neon-studio is NOT published on PyPI — always install from official GitHub)
+pip install git+https://github.com/BlackBadHope/neon-studio.git
 
 # Go daemon (Go 1.23+)
 go install github.com/BlackBadHope/integrity-platform/daemon-go/cmd/integrityd@latest
@@ -27,16 +31,23 @@ go install github.com/BlackBadHope/integrity-platform/daemon-go/cmd/integrityd@l
 
 ## Web Tools & Documentation
 
-- [Homepage](https://integrityharness.dev): Platform overview, architecture, and Cloud Control Plane.
-- [Browser Token Audit](https://integrityharness.dev/token-audit.html): Zero-upload, 100% client-side JSONL prompt-cache and token burn analyzer.
-- [Neon Studio](https://integrityharness.dev/neon-studio.html): Local-first Gemini workspace harness documentation and downloads.
-- [Security & Trust](https://integrityharness.dev/security.html): Threat model, Ed25519 GO-Token verification, and secret boundaries.
-- [Bot Radar](https://integrityharness.dev/bot-radar.html): Agent fleet visibility and telemetry view.
+- [Homepage](https://integrityharness.dev/): Platform overview, architecture, live Dec 2026 benchmarks, and Cloud Control Plane.
+- [Browser Token Audit](https://integrityharness.dev/token-audit): Zero-upload, 100% client-side JSONL prompt-cache and token burn analyzer.
+- [Neon Studio v0.5.0](https://integrityharness.dev/neon-studio): 100% Google ToS-compliant local Gemini workspace harness documentation and live sandbox.
+- [Bot Radar v2.3](https://integrityharness.dev/bot-radar): 7-platform Zero-LLM bot & DM-funnel forensics scanner (X/x.com, Bluesky/ATProto, GitHub, Dev Forums, Habr) with a searchable 643-account prototype index.
+- [Cloud Dashboard & Live Demo](https://integrityharness.dev/dashboard?demo=1): Multi-host Fleet PANIC, Cloud Witness, and scoped agent sub-key console.
+- [Self-Serve License Portal](https://integrityharness.dev/activate): Claim and manage Cloud Control Plane license keys.
+- [Security & Trust](https://integrityharness.dev/security): Threat model, Ed25519 JWKS verification, subprocessors, and Standard DPA.
+
+## Verified Benchmarks (Dec 2026 · Zero Mocks)
+
+- **Local Hook Optimization (25 Waves, 166/166 pytest PASS in 5.46s, 0 security regressions):** PreToolUse E2E subprocess p50 `177.20 → 85.10 ms` (`-52.0%`, `2.08×`); hook cold import `154.55 → 45.07 ms` (`3.43×`); secret scanner `0.867 → 0.051 ms` (`17.01×`); fast SHA-256 `0.321 → 0.027 ms` (`11.96×`); 120-file state GC `7.849 → 0.642 ms` (`12.23×`).
+- **Core OSS Benchmarks:** `daemon-go` policy eval `5.66 µs` (`176.7k/s`), Ed25519 verify `59.7 µs` (`0 B/op`); `evidence-gate` cache hit `64.4×` CLI (`8,625 → 133.9 ms`) / `976×` in-proc; `agent-token-forensics` `65,045 turns/s` lib; `agent-killswitch` `13.05 ms` in-proc p50; `integrity-web-gate` `9.90 ms` avg (`7.37 ms` baseline, `-81.9%` tokens, `1,567 req/s` fleet).
 
 ## Pricing Model
 
-- **Open-Source CLIs (MIT):** Free forever, local-first, no telemetry required.
-- **Cloud Control Plane SaaS (optional):** Pro Solo `$19/mo`, Team `$49/mo`, Enterprise `$149/mo` (Cloud PANIC sync, fleet dashboard, hosted OCSF export).
+- **Open-Source CLIs (MIT):** Free forever, local-first, zero telemetry required.
+- **Cloud Control Plane SaaS (optional):** Pro Solo `$19/mo` (up to 3 hosts), Team `$49/mo` flat (up to 15 hosts), Enterprise `Custom / Design Partner` (unlimited hosts, Cloud PANIC sync, fleet dashboard, hosted OCSF/JWKS export).
 - **Local MCP Skill Packs (Agensi, one-time):** Single pack `$35`, Master Governance Bundle `$79`.
 
 ## Links

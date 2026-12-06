@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b0f" />
   <title>Activate Your License Key — Integrity Harness Cloud Control Plane</title>
   <meta name="description" content="Claim your Integrity Harness Cloud Control Plane Bearer license key using your Creem.io Order ID and checkout email." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
@@ -110,10 +111,11 @@
       color: var(--text);
       font-size: 14px;
       font-family: var(--mono);
-      outline: none;
       transition: border-color 0.15s;
     }
-    .field input:focus {
+    .field input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
       border-color: var(--green);
     }
     .field-hint {
@@ -338,7 +340,7 @@
       <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.4</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.5</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
@@ -353,7 +355,7 @@
     <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/">Overview</a>
     <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.4</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.5</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
@@ -442,7 +444,7 @@
         </div>
 
         <div style="margin: 14px 0 18px; display:flex; gap:10px; flex-wrap:wrap;">
-          <a id="open-dashboard-btn" class="btn btn-green" href="/dashboard.html">Open Cloud Fleet Dashboard &rarr;</a>
+          <a id="open-dashboard-btn" class="btn btn-green" href="/dashboard">Open Cloud Fleet Dashboard &rarr;</a>
         </div>
 
         <div class="meta-row">
@@ -483,7 +485,7 @@
             <h3>Billing, Refunds &amp; Security</h3>
             <p>
               All subscriptions include a 14-day money-back guarantee and 1-click cancellation via Creem.io.
-              See <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Policy</a>.
+              See <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
             </p>
           </div>
         </div>
@@ -517,7 +519,7 @@
         <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.4</a>
+        <a href="/neon-studio">Neon Studio v0.5</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>

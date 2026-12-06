@@ -7,6 +7,6 @@
     <line x1="70" y1="0" x2="70" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
   <rect x="0.5" y="0.5" width="206" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="35.0" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">runtime</text>
-  <text x="138.5" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">Cloudflare Pages</text>
+  <text x="35.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">runtime</text>
+  <text x="138.5" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">Cloudflare Pages</text>
 </svg>

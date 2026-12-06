@@ -119,7 +119,7 @@
       font-family: var(--mono);
       font-size: 13px;
     }
-    .field input:focus { outline: none; border-color: var(--accent); }
+    .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -165,6 +165,12 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
       50% { box-shadow: 0 0 0 6px rgba(239,68,68,0.0); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .banner.panic { animation: none; }
+    }
+    @media (pointer: coarse) {
+      .btn.sm, .mode-btn { min-height: 44px; }
+    }
 
     .unlock-bar {
       display: flex;
@@ -188,7 +194,7 @@
       font-family: var(--mono);
       font-size: 13px;
     }
-    .unlock-bar input:focus { outline: none; border-color: var(--green); }
+    .unlock-bar input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-color: var(--green); }
 
     .tabs {
       display: flex;
@@ -290,6 +296,7 @@
       max-width: 560px;
       max-height: 92vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .modal-card.go-modal h3 { color: var(--green); }
 
@@ -399,7 +406,7 @@
       <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.4</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.5</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard" class="is-active" aria-current="page">Dashboard</a>
@@ -414,7 +421,7 @@
     <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/">Overview</a>
     <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.4</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.5</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard" class="is-active" aria-current="page">Dashboard</a>
@@ -440,7 +447,7 @@
           </div>
 
           <p id="signin-desc-v1" class="muted" style="margin-bottom: 20px;">
-            Enter your <code>IH-...</code> License Key (from <a href="/activate.html">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, remove hosts, and configure Telegram/Slack alerts.
+            Enter your <code>IH-...</code> License Key (from <a href="/activate">/activate</a>) to view connected hosts, Witness SHA-256 receipts, block logs, and trigger emergency Fleet Panic. Add your <code>IHO-...</code> Owner Unlock Token to resume fleets, manage team keys, remove hosts, and configure Telegram/Slack alerts.
           </p>
           <p id="signin-desc-v2" class="muted hidden" style="margin-bottom: 20px;">
             Connect to the <strong>Platform 2.0</strong> linearizable SQLite Durable Object control plane with asymmetric <strong>Ed25519 JWKS</strong> witness verification, 4-tier CAS killswitch, single-use JIT GO-Tokens, and streaming OCSF v1.3 NDJSON SIEM export.
@@ -492,7 +499,7 @@
             <li><strong style="color: var(--text);">Instant Telegram &amp; Slack Alerts:</strong> Real-time webhook alerts on Panic, Owner Resume, and Blocked Agent Actions, plus JSON/CSV audit export.</li>
           </ul>
           <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px;" class="muted">
-            Just completed checkout on Creem.io? <a href="/activate.html">Claim your IH-... &amp; IHO-... keys here &rarr;</a>
+            Just completed checkout on Creem.io? <a href="/activate">Claim your IH-... &amp; IHO-... keys here &rarr;</a>
           </div>
         </div>
       </div>
@@ -754,7 +761,7 @@
               <p id="audit-card-desc" class="muted">Latest 100 fleet events: panic triggers, owner resumes, blocked agent actions, host lifecycle, key lifecycle, and alert changes.</p>
             </div>
             <div class="spacer"></div>
-            <select id="audit-filter" style="background: var(--bg-code); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px;">
+            <select id="audit-filter" aria-label="Filter audit events" style="background: var(--bg-code); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 12px;">
               <option value="all">All Events</option>
               <option value="block">Blocked Actions</option>
               <option value="panic">Panic &amp; Resume</option>
@@ -895,7 +902,7 @@
             <div class="row">
               <button type="button" id="btn-v2-export-ocsf-keys" class="btn primary sm">Download OCSF v1.3 NDJSON</button>
               <a id="link-v2-jwks-card" href="/.well-known/jwks.json" target="_blank" rel="noopener noreferrer" class="btn sm">Open JWKS JSON</a>
-              <a href="/security.html" class="btn sm">Security &amp; DPA Docs</a>
+              <a href="/security" class="btn sm">Security &amp; DPA Docs</a>
             </div>
           </div>
         </div>
@@ -1006,7 +1013,7 @@
         <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.4</a>
+        <a href="/neon-studio">Neon Studio v0.5</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>

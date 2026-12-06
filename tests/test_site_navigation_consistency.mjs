@@ -137,8 +137,8 @@ test("index.html fixes Step 03 CSS grid overflow and surfaces Bot Radar >=2 time
   assert.ok(tokenAuditLinks.length >= 4, `expected >=4 links to /token-audit in index.html, found ${tokenAuditLinks.length}`);
 });
 
-test("ALL 10 HTML pages ship og:image + summary_large_image and all 3 OG PNG cards are valid 1200x630 PNGs", () => {
-  for (const img of ["og-home.png", "og-token-audit.png", "og-neon-studio.png"]) {
+test("ALL 10 HTML pages ship og:image + summary_large_image and all 4 OG PNG cards are valid 1200x630 PNGs", () => {
+  for (const img of ["og-home.png", "og-token-audit.png", "og-neon-studio.png", "og-bot-radar.png"]) {
     const imgPath = path.join(ROOT, img);
     assert.ok(fs.existsSync(imgPath), `${img} must exist`);
     const buf = fs.readFileSync(imgPath);

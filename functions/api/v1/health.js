@@ -24,6 +24,8 @@ export async function onRequestGet(context) {
       "GET|POST|DELETE /api/v1/keys/manage",
       "GET|POST /api/v1/alerts/config",
       "GET /api/v1/bot-radar",
+      "GET /.well-known/jwks.json",
+      "GET|POST|PUT|DELETE /api/v2/*",
     ],
     bindings: {
       waitlist_kv: Boolean(env.WAITLIST_KV),
@@ -33,6 +35,9 @@ export async function onRequestGet(context) {
       witness_signing_configured: Boolean(env.WITNESS_SIGNING_SECRET),
       owner_admin_configured: Boolean(env.OWNER_ADMIN_SECRET),
       creem_webhook_configured: Boolean(env.CREEM_WEBHOOK_SECRET),
+      v2_control_plane_configured: Boolean(
+        env.V2_CONTROL_PLANE || env.CONTROL_PLANE_ORIGIN || env.V2_CONTROL_PLANE_URL
+      ),
     },
   });
 }

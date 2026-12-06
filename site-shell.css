@@ -26,7 +26,7 @@
   --border-strong: #323e52;
   --text: #e6edf5;
   --text-muted: #8b97a8;
-  --text-dim: #5c6778;
+  --text-dim: #8290a6;
   --green: #10b981;
   --green-bg: rgba(16, 185, 129, 0.12);
   --green-border: rgba(16, 185, 129, 0.34);
@@ -95,9 +95,36 @@ body .kpi-value {
   font-variant-numeric: tabular-nums;
 }
 
-/* Global overflow & focus hygiene */
+/* Global overflow, a11y & focus hygiene */
 html {
+  color-scheme: dark;
   overflow-x: clip;
+}
+[id] {
+  scroll-margin-top: 76px;
+}
+a, button, summary, input, select, textarea {
+  touch-action: manipulation;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #04130d;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  transition: top 0.12s ease;
+}
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 body {
   overflow-x: clip;
@@ -298,8 +325,10 @@ pre {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 34px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background: var(--bg-elev);
@@ -318,9 +347,12 @@ pre {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 24px 20px;
+  padding: 12px max(24px, env(safe-area-inset-right, 24px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 24px));
   border-top: 1px solid var(--border);
   background: var(--bg-elev);
+  overscroll-behavior: contain;
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
 }
 .site-mobile-nav[hidden] {
   display: none;
@@ -329,7 +361,8 @@ pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 4px;
+  min-height: 44px;
+  padding: 11px 4px;
   font-size: 14px;
   color: var(--text-muted);
   border-bottom: 1px solid rgba(34, 42, 56, 0.7);
@@ -348,6 +381,7 @@ pre {
 }
 .site-mobile-cta .site-btn {
   flex: 1;
+  min-height: 44px;
   padding: 10px 12px;
 }
 
@@ -378,7 +412,7 @@ pre {
     font-size: 12px;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 1080px) {
   .site-nav {
     display: none;
   }
@@ -492,4 +526,586 @@ pre {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Coarse-pointer 44px minimum touch targets (Apple HIG / Material / WCAG 2.5.5) */
+@media (pointer: coarse) {
+  .site-btn,
+  .btn,
+  .btn-sm,
+  .btn.sm,
+  .plat-tab,
+  .preset-pill,
+  .cli-copy-btn,
+  .mode-btn {
+    min-height: 44px;
+  }
+  .site-footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Global Reduced Motion Safeguard */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+  .site-nav a,
+  .site-btn,
+  .site-menu-btn,
+  .site-footer-col a,
+  .skip-link {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Integrity Hub — Winter Snowfall FX (Technical Monograph Palette)
+   Strict CSP 'self' compliant: no inline styles required from JS.
+   Palette: emerald #10b981 | frost #e2e8f0 | soft ice #94a3b8
+   ========================================================================== */
+
+:root {
+  --ih-snow-z: 20;
+  --ih-snow-toggle-z: 45;
+  --ih-snow-emerald: #10b981;
+  --ih-snow-frost: #e2e8f0;
+  --ih-snow-ice: #94a3b8;
+  --ih-snow-surface: rgba(10, 15, 22, 0.76);
+  --ih-snow-surface-hover: rgba(15, 23, 34, 0.9);
+}
+
+.ih-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--ih-snow-z);
+  opacity: 0;
+  visibility: hidden;
+  transition-property: opacity, visibility;
+  transition-duration: 320ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  contain: strict;
+}
+
+.ih-snow-canvas.ih-snow-canvas--active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ih-snow-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: max(16px, env(safe-area-inset-bottom, 16px));
+  z-index: var(--ih-snow-toggle-z);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background-color: var(--ih-snow-surface);
+  color: var(--ih-snow-ice);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.36),
+    0 8px 20px rgba(0, 0, 0, 0.24);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Extend interactive hit area to 44x44px without enlarging visual footprint */
+.ih-snow-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+}
+
+.ih-snow-toggle:hover {
+  background-color: var(--ih-snow-surface-hover);
+  border-color: rgba(226, 232, 240, 0.36);
+  color: var(--ih-snow-frost);
+}
+
+.ih-snow-toggle:active {
+  transform: scale(0.96);
+}
+
+.ih-snow-toggle:focus-visible {
+  outline: 2px solid var(--ih-snow-emerald);
+  outline-offset: 2px;
+}
+
+.ih-snow-toggle.ih-snow-toggle--on {
+  color: var(--ih-snow-frost);
+  border-color: rgba(16, 185, 129, 0.38);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.38),
+    0 8px 20px rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px rgba(16, 185, 129, 0.14);
+}
+
+.ih-snow-toggle.ih-snow-toggle--on:hover {
+  border-color: rgba(16, 185, 129, 0.62);
+  color: var(--ih-snow-emerald);
+}
+
+.ih-snow-toggle.ih-snow-toggle--off {
+  opacity: 0.68;
+}
+
+.ih-snow-toggle.ih-snow-toggle--off:hover {
+  opacity: 1;
+}
+
+.ih-snow-toggle__icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  transition-property: transform, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ih-snow-toggle--on .ih-snow-toggle__icon {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.ih-snow-toggle--off .ih-snow-toggle__icon {
+  opacity: 0.72;
+  transform: rotate(-18deg);
+}
+
+.ih-snow-toggle__slash {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ih-snow-toggle--off .ih-snow-toggle__slash {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-snow-canvas,
+  .ih-snow-toggle {
+    display: none;
+  }
+}
+
+@media print {
+  .ih-snow-canvas,
+  .ih-snow-toggle {
+    display: none;
+  }
+}
+
+/* Integrity Harness — Desktop-Only Precision Cursor Micro-FX
+ * Strict CSP 'self' | Zero external assets | Never hides or replaces native OS cursor.
+ * Double-gated to fine-pointer hover devices + disabled under reduced motion or ih_winter_fx=off.
+ */
+
+/* Default: completely hidden on touch, mobile, coarse-pointer, and non-hover devices */
+.ih-cursor-layer {
+  display: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ih-cursor-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Outer mover: JS updates transform: translate3d(x, y, 0) exclusively */
+  .ih-cursor-aura {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* Inner ambient glow: interruptible CSS transitions on opacity & transform only */
+  .ih-cursor-glow {
+    position: absolute;
+    top: -120px;
+    left: -120px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(96, 165, 250, 0.12) 0%,
+      rgba(16, 185, 129, 0.055) 36%,
+      rgba(96, 165, 250, 0.015) 62%,
+      rgba(9, 11, 15, 0) 74%
+    );
+    opacity: 0;
+    transform: scale(0.88);
+    transition-property: opacity, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Precision frost halo around native cursor */
+  .ih-cursor-ring {
+    position: absolute;
+    top: -18px;
+    left: -18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(147, 197, 253, 0.24);
+    background: radial-gradient(
+      circle,
+      rgba(226, 232, 240, 0.06) 0%,
+      rgba(96, 165, 250, 0.03) 55%,
+      rgba(96, 165, 250, 0) 100%
+    );
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.12);
+    opacity: 0;
+    transform: scale(0.75);
+    transition-property: opacity, transform, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Visible state (pointer inside viewport) */
+  .ih-cursor-layer.is-visible .ih-cursor-glow {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ih-cursor-layer.is-visible .ih-cursor-ring {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+
+  /* Subtle interactive highlight on buttons, links, cards */
+  .ih-cursor-layer.is-visible.is-interactive .ih-cursor-glow {
+    opacity: 1;
+    transform: scale(1.14);
+    background: radial-gradient(
+      circle,
+      rgba(16, 185, 129, 0.14) 0%,
+      rgba(96, 165, 250, 0.085) 40%,
+      rgba(16, 185, 129, 0.015) 66%,
+      rgba(9, 11, 15, 0) 76%
+    );
+  }
+
+  .ih-cursor-layer.is-visible.is-interactive .ih-cursor-ring {
+    opacity: 0.95;
+    transform: scale(1.22);
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+  }
+
+  /* Subtle card hover highlight (gentler than CTA button/link highlight) */
+  .ih-cursor-layer.is-visible.is-card:not(.is-interactive) .ih-cursor-glow {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .ih-cursor-layer.is-visible.is-card:not(.is-interactive) .ih-cursor-ring {
+    opacity: 0.85;
+    transform: scale(1.08);
+    border-color: rgba(96, 165, 250, 0.36);
+  }
+
+  /* Tactile 0.96 scale-on-press feedback */
+  .ih-cursor-layer.is-visible.is-pressed .ih-cursor-ring {
+    transform: scale(0.96);
+    transition-duration: 90ms;
+  }
+
+  /* Pooled frost-sparkle click particles (fixed pool, zero DOM churn) */
+  .ih-cursor-spark {
+    position: fixed;
+    top: -3px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(135deg, #e6edf5 0%, #93c5fd 55%, #6ee7b7 100%);
+    clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+    will-change: transform, opacity;
+  }
+}
+
+/* Hard disable under reduced motion or explicit winter FX opt-out */
+@media (prefers-reduced-motion: reduce) {
+  .ih-cursor-layer {
+    display: none !important;
+  }
+}
+
+html[data-winter-fx="off"] .ih-cursor-layer,
+body[data-winter-fx="off"] .ih-cursor-layer {
+  display: none !important;
+}
+
+/* Integrity Harness — Dedicated Mobile/Touch Frost Micro-Interactions
+ * Strictly scoped to coarse-pointer / no-hover touch devices.
+ * Pure GPU transform + opacity animations, zero layout thrash, zero horizontal overflow.
+ */
+
+/* Default hidden on desktop / fine-pointer devices */
+.ih-mtfx-layer,
+.ih-mtfx-bar {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --ih-mtfx-emerald: rgba(16, 185, 129, 0.82);
+    --ih-mtfx-ice: rgba(165, 243, 252, 0.9);
+    --ih-mtfx-sky: rgba(96, 165, 250, 0.78);
+    --ih-mtfx-frost: rgba(230, 237, 245, 0.92);
+  }
+
+  /* Full-viewport non-interactive overlay for pooled tap ripples */
+  .ih-mtfx-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout style paint;
+  }
+
+  /* Pooled tap container anchored at tap coordinates via CSSOM transform */
+  .ih-mtfx-tap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, -9999px, 0);
+  }
+
+  .ih-mtfx-tap.is-a,
+  .ih-mtfx-tap.is-b {
+    opacity: 1;
+  }
+
+  /* Crystalline emerald-ice expanding ring */
+  .ih-mtfx-ring {
+    position: absolute;
+    top: -28px;
+    left: -28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ih-mtfx-ice);
+    box-shadow:
+      0 0 0 1px rgba(16, 185, 129, 0.28),
+      0 0 10px rgba(16, 185, 129, 0.24),
+      inset 0 0 8px rgba(165, 243, 252, 0.2);
+    opacity: 0;
+    transform: scale(0.18);
+  }
+
+  .ih-mtfx-tap.is-a .ih-mtfx-ring {
+    will-change: transform, opacity;
+    animation: ih-mtfx-ring-a 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .ih-mtfx-tap.is-b .ih-mtfx-ring {
+    will-change: transform, opacity;
+    animation: ih-mtfx-ring-b 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* 3 tiny frost motes radiating from tap center */
+  .ih-mtfx-mote {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background: linear-gradient(135deg, var(--ih-mtfx-frost), var(--ih-mtfx-emerald));
+    box-shadow: 0 0 6px rgba(165, 243, 252, 0.55);
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(45deg) scale(0.4);
+  }
+
+  .ih-mtfx-mote-2 {
+    width: 3px;
+    height: 3px;
+    top: -1.5px;
+    left: -1.5px;
+    background: linear-gradient(135deg, var(--ih-mtfx-ice), var(--ih-mtfx-sky));
+  }
+
+  .ih-mtfx-mote-3 {
+    width: 3.5px;
+    height: 3.5px;
+    top: -1.75px;
+    left: -1.75px;
+    background: linear-gradient(135deg, var(--ih-mtfx-frost), var(--ih-mtfx-ice));
+  }
+
+  .ih-mtfx-tap.is-a .ih-mtfx-mote {
+    will-change: transform, opacity;
+    animation: ih-mtfx-mote-a 420ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+
+  .ih-mtfx-tap.is-b .ih-mtfx-mote {
+    will-change: transform, opacity;
+    animation: ih-mtfx-mote-b 420ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+
+  /* Subtle 2px icy top scroll-progress shimmer bar */
+  .ih-mtfx-bar {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 75;
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout style paint;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
+
+  .ih-mtfx-bar.is-visible {
+    opacity: 0.72;
+  }
+
+  .ih-mtfx-bar.is-visible.is-scrolling {
+    opacity: 1;
+  }
+
+  .ih-mtfx-bar-fill {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(
+      90deg,
+      rgba(16, 185, 129, 0.55) 0%,
+      rgba(96, 165, 250, 0.85) 68%,
+      rgba(224, 242, 254, 0.98) 100%
+    );
+    box-shadow: 0 0 8px rgba(165, 243, 252, 0.45);
+  }
+
+  .ih-mtfx-bar.is-scrolling .ih-mtfx-bar-fill {
+    will-change: transform;
+  }
+
+  /* Duplicate keyframes (a/b) allow zero-reflow pool reuse without forced layout */
+  @keyframes ih-mtfx-ring-a {
+    0% {
+      opacity: 0.88;
+      transform: scale(0.18);
+    }
+    45% {
+      opacity: 0.56;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes ih-mtfx-ring-b {
+    0% {
+      opacity: 0.88;
+      transform: scale(0.18);
+    }
+    45% {
+      opacity: 0.56;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes ih-mtfx-mote-a {
+    0% {
+      opacity: 0.95;
+      transform: translate3d(0, 0, 0) rotate(45deg) scale(0.5);
+    }
+    35% {
+      opacity: 0.85;
+      transform: translate3d(calc(var(--ih-mx, 14px) * 0.65), calc(var(--ih-my, -14px) * 0.65), 0)
+        rotate(110deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--ih-mx, 14px), var(--ih-my, -14px), 0) rotate(185deg) scale(0.25);
+    }
+  }
+
+  @keyframes ih-mtfx-mote-b {
+    0% {
+      opacity: 0.95;
+      transform: translate3d(0, 0, 0) rotate(45deg) scale(0.5);
+    }
+    35% {
+      opacity: 0.85;
+      transform: translate3d(calc(var(--ih-mx, 14px) * 0.65), calc(var(--ih-my, -14px) * 0.65), 0)
+        rotate(110deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--ih-mx, 14px), var(--ih-my, -14px), 0) rotate(185deg) scale(0.25);
+    }
+  }
+}
+
+/* Hard disable under prefers-reduced-motion or explicit winter FX opt-out */
+@media (prefers-reduced-motion: reduce) {
+  .ih-mtfx-layer,
+  .ih-mtfx-bar {
+    display: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-winter-fx="off"] .ih-mtfx-layer,
+html[data-winter-fx="off"] .ih-mtfx-bar {
+  display: none !important;
 }

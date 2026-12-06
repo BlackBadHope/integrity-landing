@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 500" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" role="img" aria-labelledby="t d">
   <title id="t">integrity-landing — Edge Control Plane Architecture</title>
-  <desc id="d">Four-stage Cloudflare Pages and Functions architecture: Static UI and CLI Clients, Edge Gateway and CSP/HMAC Middleware, Pages Functions API, and KV plus Platform 2.0 Durable Object SQLite Binding.</desc>
+  <desc id="d">Four-stage Cloudflare Pages and Functions architecture: Static UI and CLI Clients, Edge Gateway and CSP/HMAC Middleware, Pages Functions API including Bot Radar, and KV plus Platform 2.0 Durable Object SQLite Binding.</desc>
   <defs>
     <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1" fill="#e6ebf1" opacity="0.75"/>
@@ -10,80 +10,84 @@
     </marker>
   </defs>
 
-  <rect x="0.5" y="0.5" width="1159" height="499" rx="16" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-  <rect x="1" y="1" width="1158" height="498" rx="16" fill="url(#dot-grid)"/>
+  <rect x="0.5" y="0.5" width="1159" height="519" rx="16" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="1" y="1" width="1158" height="518" rx="16" fill="url(#dot-grid)"/>
 
-  <!-- Header (no eyebrow) -->
-  <text x="46" y="46" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="21" font-weight="700" letter-spacing="-0.02em" fill="#1f2328">integrity-landing — Edge Control Plane Architecture</text>
-  <text x="46" y="70" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13.5" fill="#59636e">Cloudflare Pages frontend, zero-dependency v1 Control Plane API (v1.3.0), and Platform 2.0 Strangler v2 proxy.</text>
+  <!-- Header -->
+  <text x="46" y="46" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="21" font-weight="700" letter-spacing="-0.02em" fill="#1f2328">integrity-landing — Edge Control Plane Architecture</text>
+  <text x="46" y="70" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="13.5" fill="#59636e">Cloudflare Pages frontend, zero-dependency v1 Control Plane API (v1.3.0), and Platform 2.0 Strangler v2 proxy.</text>
   <rect x="1014" y="28" width="100" height="26" rx="6" fill="#ecfeff" stroke="#67e8f9" stroke-width="1"/>
-  <text x="1064" y="45" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" font-weight="600" fill="#0e7490">v1.3.0</text>
+  <text x="1064" y="45" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" font-weight="600" fill="#0e7490">v1.3.0</text>
 
   <!-- 4 Stage Cards -->
   <g>
-    <rect x="46" y="106" width="246" height="214" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+    <rect x="46" y="106" width="246" height="234" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
     <rect x="62" y="122" width="104" height="22" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="1"/>
-    <text x="114.0" y="137" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#59636e">01 · CLIENTS</text>
-    <text x="62" y="164" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Static UI &amp; CLI</text>
-    <text x="62" y="186" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="186" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">integrityharness.dev UI</text>
-    <text x="62" y="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">10 static HTML pages</text>
-    <text x="62" y="234" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="234" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">integrity_cloud_cli.py</text>
-    <text x="62" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">Zero-dep Python 3.10+</text>
-    <text x="62" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">Creem signed webhooks</text>
+    <text x="114.0" y="137" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11" font-weight="600" fill="#59636e">01 · CLIENTS</text>
+    <text x="62" y="164" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Static UI &amp; CLI</text>
+    <text x="62" y="186" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="186" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">integrityharness.dev UI</text>
+    <text x="62" y="208" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="208" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">10 static HTML pages</text>
+    <text x="62" y="230" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="230" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">integrity_cloud_cli.py</text>
+    <text x="62" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Zero-dep Python 3.10+</text>
+    <text x="62" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Creem signed webhooks</text>
+    <text x="62" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="72" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Bot Radar &amp; Token Audit UI</text>
   </g>
   <g>
-    <rect x="320" y="106" width="246" height="214" rx="12" fill="#f6f8fa" stroke="#67e8f9" stroke-width="1"/>
+    <rect x="320" y="106" width="246" height="234" rx="12" fill="#f6f8fa" stroke="#67e8f9" stroke-width="1"/>
     <rect x="336" y="122" width="82" height="22" rx="6" fill="#ecfeff" stroke="#67e8f9" stroke-width="1"/>
-    <text x="377.0" y="137" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#0e7490">02 · EDGE</text>
-    <text x="336" y="164" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Gateway &amp; Security</text>
-    <text x="336" y="186" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="186" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">_middleware.js 301 host</text>
-    <text x="336" y="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="210" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/* clean passthrough</text>
-    <text x="336" y="234" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="234" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">Strict self-only CSP</text>
-    <text x="336" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">HSTS &amp; X-Frame DENY</text>
-    <text x="336" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">HMAC-SHA256 &amp; 16 KB cap</text>
+    <text x="377.0" y="137" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11" font-weight="600" fill="#0e7490">02 · EDGE</text>
+    <text x="336" y="164" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Gateway &amp; Security</text>
+    <text x="336" y="186" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="186" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">_middleware.js 301 host</text>
+    <text x="336" y="208" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="208" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/* clean passthrough</text>
+    <text x="336" y="230" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="230" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Strict self-only CSP</text>
+    <text x="336" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">HSTS &amp; X-Frame DENY</text>
+    <text x="336" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">HMAC-SHA256 &amp; 16 KB cap</text>
+    <text x="336" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="346" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Zero external CDN/fonts</text>
   </g>
   <g>
-    <rect x="594" y="106" width="246" height="214" rx="12" fill="#f6f8fa" stroke="#67e8f9" stroke-width="1"/>
+    <rect x="594" y="106" width="246" height="234" rx="12" fill="#f6f8fa" stroke="#67e8f9" stroke-width="1"/>
     <rect x="610" y="122" width="75" height="22" rx="6" fill="#ecfeff" stroke="#67e8f9" stroke-width="1"/>
-    <text x="647.5" y="137" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#0e7490">03 · API</text>
-    <text x="610" y="164" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Pages Functions</text>
-    <text x="610" y="186" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="186" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/v1/witness/notarize</text>
-    <text x="610" y="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="210" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/v1/killswitch/state</text>
-    <text x="610" y="234" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="234" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/v1/license/claim</text>
-    <text x="610" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="258" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/v1/keys + hosts</text>
-    <text x="610" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="282" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">/api/v2/* Strangler proxy</text>
+    <text x="647.5" y="137" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11" font-weight="600" fill="#0e7490">03 · API</text>
+    <text x="610" y="164" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="15" font-weight="600" fill="#1f2328">Pages Functions</text>
+    <text x="610" y="186" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="186" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v1/witness/notarize</text>
+    <text x="610" y="208" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="208" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v1/killswitch/state</text>
+    <text x="610" y="230" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="230" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v1/license/claim</text>
+    <text x="610" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="252" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v1/keys + hosts + alerts</text>
+    <text x="610" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="274" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v1/bot-radar</text>
+    <text x="610" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="620" y="296" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">/api/v2/* Strangler proxy</text>
   </g>
   <g>
-    <rect x="868" y="106" width="246" height="214" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+    <rect x="868" y="106" width="246" height="234" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
     <rect x="884" y="122" width="90" height="22" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="1"/>
-    <text x="929.0" y="137" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11" font-weight="600" fill="#59636e">04 · STATE</text>
-    <text x="884" y="164" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#1f2328">KV &amp; Platform 2.0</text>
-    <text x="884" y="186" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="186" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">WITNESS_KV hash chain</text>
-    <text x="884" y="210" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="210" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">KILLSWITCH_KV fleet state</text>
-    <text x="884" y="234" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="234" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">LICENSES_KV &amp; WAITLIST_KV</text>
-    <text x="884" y="258" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="258" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">V2_CONTROL_PLANE binding</text>
-    <text x="884" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" fill="#59636e">Durable Object SQLite</text>
+    <text x="929.0" y="137" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11" font-weight="600" fill="#59636e">04 · STATE</text>
+    <text x="884" y="164" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="15" font-weight="600" fill="#1f2328">KV &amp; Platform 2.0</text>
+    <text x="884" y="186" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="186" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">WITNESS_KV hash chain</text>
+    <text x="884" y="208" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="208" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">KILLSWITCH_KV fleet state</text>
+    <text x="884" y="230" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="230" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">LICENSES_KV &amp; WAITLIST_KV</text>
+    <text x="884" y="252" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="252" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">V2_CONTROL_PLANE binding</text>
+    <text x="884" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="274" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Durable Object SQLite</text>
+    <text x="884" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#6e7781">·</text><text x="894" y="296" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12.5" fill="#59636e">Ed25519 JWKS Witness</text>
   </g>
 
   <!-- Stage Connectors -->
-  <line x1="292" y1="213" x2="316" y2="213" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
-  <line x1="566" y1="213" x2="590" y2="213" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
-  <line x1="840" y1="213" x2="864" y2="213" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+  <line x1="292" y1="223" x2="316" y2="223" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+  <line x1="566" y1="223" x2="590" y2="223" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+  <line x1="840" y1="223" x2="864" y2="223" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
 
   <!-- Security & Governance Boundary Bar -->
-  <rect x="46" y="352" width="1068" height="114" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <text x="64" y="378" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="600" fill="#1f2328">Fail-Closed Edge Security &amp; Governance Invariants</text>
-  <text x="1096" y="378" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" fill="#6e7781">Web Crypto SHA-256 · 0 runtime deps</text>
-    <rect x="64" y="394" width="246" height="54" rx="6" fill="#ecfeff" stroke="#67e8f9" stroke-width="1"/>
-    <text x="76" y="416" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#0e7490">Metadata-Only &lt;= 16 KB</text>
-    <text x="76" y="436" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" fill="#59636e">Zero source code or secrets</text>
-    <rect x="326" y="394" width="246" height="54" rx="6" fill="#ffebe9" stroke="#ffaba8" stroke-width="1"/>
-    <text x="338" y="416" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#cf222e">IHA- Tighten-Only PANIC</text>
-    <text x="338" y="436" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" fill="#59636e">Can panic/off, never restore</text>
-    <rect x="588" y="394" width="246" height="54" rx="6" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
-    <text x="600" y="416" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#1a7f37">IHO Owner-Only Restore</text>
-    <text x="600" y="436" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" fill="#59636e">Admin token burns on 1st claim</text>
-    <rect x="850" y="394" width="246" height="54" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="1"/>
-    <text x="862" y="416" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#1f2328">Ed25519 JWKS Discovery</text>
-    <text x="862" y="436" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" fill="#59636e">/.well-known/jwks.json via v2</text>
+  <rect x="46" y="372" width="1068" height="114" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="64" y="398" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="14" font-weight="600" fill="#1f2328">Fail-Closed Edge Security &amp; Governance Invariants</text>
+  <text x="1096" y="398" text-anchor="end" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" fill="#6e7781">Web Crypto SHA-256 · 0 runtime deps</text>
+  <rect x="64" y="414" width="246" height="54" rx="6" fill="#ecfeff" stroke="#67e8f9" stroke-width="1"/>
+  <text x="76" y="436" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#0e7490">Metadata-Only &lt;= 16 KB</text>
+  <text x="76" y="456" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12" fill="#59636e">Zero source code or secrets</text>
+  <rect x="326" y="414" width="246" height="54" rx="6" fill="#ffebe9" stroke="#ffaba8" stroke-width="1"/>
+  <text x="338" y="436" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#cf222e">IHA- Tighten-Only PANIC</text>
+  <text x="338" y="456" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12" fill="#59636e">Can panic/off, never restore</text>
+  <rect x="588" y="414" width="246" height="54" rx="6" fill="#dafbe1" stroke="#82e596" stroke-width="1"/>
+  <text x="600" y="436" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#1a7f37">IHO Owner-Only Restore</text>
+  <text x="600" y="456" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12" fill="#59636e">Admin token burns on 1st claim</text>
+  <rect x="850" y="414" width="246" height="54" rx="6" fill="#eaeef2" stroke="#d0d7de" stroke-width="1"/>
+  <text x="862" y="436" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#1f2328">Ed25519 JWKS Discovery</text>
+  <text x="862" y="456" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="12" fill="#59636e">/.well-known/jwks.json via v2</text>
 </svg>

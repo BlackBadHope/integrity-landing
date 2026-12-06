@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="24" viewBox="0 0 150 24" role="img" aria-label="tests: 38 passing">
-  <title>tests: 38 passing</title>
-  <defs><clipPath id="clip-tests38passing"><rect width="150" height="24" rx="6"/></clipPath></defs>
-  <g clip-path="url(#clip-tests38passing)">
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="24" viewBox="0 0 150 24" role="img" aria-label="tests: 72 passing">
+  <title>tests: 72 passing</title>
+  <defs><clipPath id="clip-tests72passing"><rect width="150" height="24" rx="6"/></clipPath></defs>
+  <g clip-path="url(#clip-tests72passing)">
     <rect width="56" height="24" fill="#161b22"/>
     <rect x="56" width="94" height="24" fill="#0d1117"/>
     <line x1="56" y1="0" x2="56" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
   <rect x="0.5" y="0.5" width="149" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="28.0" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">tests</text>
-  <text x="103.0" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#3fb950">38 passing</text>
+  <text x="28.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">tests</text>
+  <text x="103.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#3fb950">72 passing</text>
 </svg>

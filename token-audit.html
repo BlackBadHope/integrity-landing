@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b0f" />
   <title>Token Audit: Offline Coding Agent JSONL Cost &amp; Cache Auditor | Integrity Harness</title>
   <meta name="description" content="Audit Claude Code, Codex CLI, and Gemini JSONL session logs 100% offline in your browser. Zero bytes uploaded. Spot prompt-cache busts, retry loops, >80k uncompacted tails, and oversized tool blobs." />
   <link rel="canonical" href="https://integrityharness.dev/token-audit" />
@@ -53,7 +54,7 @@
     .privacy-paths code { background: var(--bg-code); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; color: #cbd5e1; }
 
     .oss-cta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .cli-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); font-family: var(--mono); font-size: 12px; color: #e2e8f0; }
+    .cli-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); font-family: var(--mono); font-size: 12px; color: #e2e8f0; max-width: 100%; overflow-x: auto; }
     .cli-pill code { color: #93c5fd; font-size: 12px; }
     .cli-copy-btn { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-muted); font-family: var(--mono); font-size: 11px; font-weight: 600; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
     .cli-copy-btn:hover { color: var(--text); border-color: var(--green-border); }
@@ -210,8 +211,9 @@
     .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .info-card { min-width: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
     .info-card h3 { font-size: 16px; margin-bottom: 12px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .pricing-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
-    .pricing-table th, .pricing-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    .pricing-table th, .pricing-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     .pricing-table th:first-child, .pricing-table td:first-child { text-align: left; }
     .pricing-table th { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
     .pricing-table td { color: var(--text-muted); }
@@ -223,14 +225,25 @@
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
-      .kpi-grid, .cta-lifetime-actions { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid, .cta-lifetime-actions, .proof-stats { grid-template-columns: minmax(0, 1fr); }
       .bar-row { grid-template-columns: 120px minmax(0, 1fr) 52px; gap: 8px; font-size: 11px; }
       .hero { padding: 36px 0 34px; }
       .auditor-body { padding: 14px; }
     }
+    @media (max-width: 420px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr) 52px; }
+      .bar-label { grid-column: 1 / -1; }
+    }
+    @media (pointer: coarse) {
+      .btn-sm, .cli-copy-btn { min-height: 44px; padding-left: 14px; padding-right: 14px; display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header">
   <div class="site-container site-nav-bar">
     <a class="site-brand" href="/">
@@ -240,7 +253,7 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/token-audit" class="nav-audit is-active" aria-current="page">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.4</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.5</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
@@ -255,7 +268,7 @@
   <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/">Overview</a>
     <a href="/token-audit" class="is-active" aria-current="page">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.4</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.5</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
@@ -267,7 +280,7 @@
   </nav>
 </header>
 
-<main>
+<main id="main-content">
   <section class="hero">
     <div class="container">
       <div class="eyebrow">
@@ -577,19 +590,21 @@ pipx install integrity-evidence-gate</pre>
       <div class="method-grid">
         <div class="info-card">
           <h3>Reference Pricing Table (USD / 1M Tokens)</h3>
-          <table class="pricing-table">
-            <thead>
-              <tr><th>Model Family</th><th>Input</th><th>Output</th><th>Cache Read</th><th>Cache Write</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Claude Opus</td><td>$15.00</td><td>$75.00</td><td>$1.50</td><td>$18.75</td></tr>
-              <tr><td>Claude Sonnet</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>$3.75</td></tr>
-              <tr><td>Claude Haiku</td><td>$0.80</td><td>$4.00</td><td>$0.08</td><td>$1.00</td></tr>
-              <tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>$1.25</td><td>$2.50</td></tr>
-              <tr><td>Codex / o3</td><td>$2.00</td><td>$8.00</td><td>$0.50</td><td>$2.00</td></tr>
-              <tr><td>Gemini Pro / Flash</td><td>$1.25</td><td>$10.00</td><td>$0.31</td><td>$1.25</td></tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="pricing-table">
+              <thead>
+                <tr><th>Model Family</th><th>Input</th><th>Output</th><th>Cache Read</th><th>Cache Write</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Claude Opus</td><td>$15.00</td><td>$75.00</td><td>$1.50</td><td>$18.75</td></tr>
+                <tr><td>Claude Sonnet</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>$3.75</td></tr>
+                <tr><td>Claude Haiku</td><td>$0.80</td><td>$4.00</td><td>$0.08</td><td>$1.00</td></tr>
+                <tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>$1.25</td><td>$2.50</td></tr>
+                <tr><td>Codex / o3</td><td>$2.00</td><td>$8.00</td><td>$0.50</td><td>$2.00</td></tr>
+                <tr><td>Gemini Pro / Flash</td><td>$1.25</td><td>$10.00</td><td>$0.31</td><td>$1.25</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div class="info-card">
@@ -632,7 +647,7 @@ pipx install integrity-evidence-gate</pre>
       <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.4</a>
+        <a href="/neon-studio">Neon Studio v0.5</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>

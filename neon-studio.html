@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neon Studio v0.4.0 — 100% ToS-Compliant Unified Gemini Harness Pack (Official API / CLI / HITL Bridge, Free MIT) | Integrity Harness</title>
-  <meta name="description" content="Neon Studio v0.4.0 is the 100% ToS-compliant local fail-closed Gemini Harness Pack: Official Gemini API, Official Gemini CLI, and Human-in-the-Loop Copy-Paste Web Bridge, 5 built-in modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit), atomic CAS + GO-gates, and stdio MCP. 100% Free MIT." />
+  <meta name="theme-color" content="#090b0f" />
+  <title>Neon Studio v0.5.0 — 100% ToS-Compliant Unified Gemini Harness Pack (SQLite WAL, Fail-Closed Killswitch, Official API / CLI / HITL Bridge, Free MIT) | Integrity Harness</title>
+  <meta name="description" content="Neon Studio v0.5.0 is the 100% ToS-compliant local fail-closed Gemini Harness Pack: Unified SQLite WAL store (Prompt Queue &amp; 1-click CAS Rewind), fail-closed Security HUD &amp; Killswitch clamping, Kahn Swarm &amp; Fleet Dispatch, Official Gemini API, Official Gemini CLI, and Human-in-the-Loop Copy-Paste Web Bridge, 98/98 pytest &amp; 7/7 CI green, stdio MCP. 100% Free MIT." />
   <link rel="canonical" href="https://integrityharness.dev/neon-studio" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://integrityharness.dev/neon-studio" />
-  <meta property="og:title" content="Neon Studio v0.4.0 — Unified Gemini Harness Pack (100% ToS-Clean, Free MIT)" />
-  <meta property="og:description" content="Official Gemini API, Official Gemini CLI, and Human-in-the-Loop Copy-Paste Web Bridge (0 core deps, zero browser automation), 5 built-in governance/forensics/evidence/consensus/audit modules, CAS + GO-gates, and stdio MCP on 127.0.0.1:18955. Free MIT." />
+  <meta property="og:title" content="Neon Studio v0.5.0 — Unified Gemini Harness Pack (SQLite WAL, Fail-Closed Killswitch, 100% ToS-Clean)" />
+  <meta property="og:description" content="Unified SQLite WAL store (Prompt Queue + 1-click CAS Rewind), fail-closed Security HUD &amp; Killswitch clamping, Official Gemini API, Official Gemini CLI, and Human-in-the-Loop Copy-Paste Web Bridge (0 core deps, zero browser scraping), 98/98 pytest, 7/7 CI green, and stdio MCP on 127.0.0.1:18955. Free MIT." />
   <meta property="og:image" content="https://integrityharness.dev/og-neon-studio.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Neon Studio v0.4.0 — 100% ToS-Compliant Fail-Closed Gemini Harness Pack (Free MIT)" />
-  <meta name="twitter:description" content="Official Gemini API, Official Gemini CLI &amp; Human-in-the-Loop Copy-Paste Web Bridge (0 core deps), 5 built-in modules, CAS + GO-gates &amp; stdio MCP on 127.0.0.1:18955. Free MIT." />
+  <meta name="twitter:title" content="Neon Studio v0.5.0 — 100% ToS-Compliant Fail-Closed Gemini Harness Pack (Free MIT)" />
+  <meta name="twitter:description" content="Unified SQLite WAL store, fail-closed Security HUD &amp; Killswitch clamping, Official Gemini API / CLI &amp; HITL Copy-Paste Web Bridge (0 core deps, 98/98 pytest, 7/7 CI green) &amp; stdio MCP on 127.0.0.1:18955. Free MIT." />
   <meta name="twitter:image" content="https://integrityharness.dev/og-neon-studio.png" />
   <link rel="stylesheet" href="/site-shell.css" />
   <style>
@@ -142,7 +143,8 @@
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
     .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-code); color: var(--text); font-family: var(--sans); font-size: 14px; }
-    .field input:focus, .field select:focus { outline: none; border-color: var(--green); }
+    .field input:focus, .field select:focus { border-color: var(--green); }
+    .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
     .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
     .form-msg { margin-top: 10px; font-size: 13px; font-family: var(--mono); min-height: 18px; }
     .form-msg.ok { color: var(--green); } .form-msg.err { color: var(--red); }
@@ -153,6 +155,17 @@
       .cas-grid, .scrub-grid, .tabs-grid, .quota-bars, .tier-grid, .bridge-strip, .split-2 { grid-template-columns: minmax(0, 1fr); }
       .hero { padding: 44px 0 40px; }
       section { padding: 48px 0; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .sb-tab { min-height: 44px; padding: 10px; }
+    }
+    @media (pointer: coarse) {
+      .btn, .btn-sm, .os-tab, .sb-tab { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .q-fill, .btn, .sb-tab { transition: none; }
     }
   </style>
 </head>
@@ -166,7 +179,7 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-      <a href="/neon-studio" class="nav-neon is-active" aria-current="page">Neon Studio <span class="nav-badge">v0.4</span></a>
+      <a href="/neon-studio" class="nav-neon is-active" aria-current="page">Neon Studio <span class="nav-badge">v0.5</span></a>
       <a href="/bot-radar" class="nav-radar">Bot Radar</a>
       <a href="/#pricing">Pricing</a>
       <a href="/dashboard">Dashboard</a>
@@ -181,7 +194,7 @@
   <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
     <a href="/">Overview</a>
     <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
-    <a href="/neon-studio" class="is-active" aria-current="page">Neon Studio <span class="nav-badge">v0.4</span></a>
+    <a href="/neon-studio" class="is-active" aria-current="page">Neon Studio <span class="nav-badge">v0.5</span></a>
     <a href="/bot-radar">Bot Radar</a>
     <a href="/#pricing">Pricing</a>
     <a href="/dashboard">Dashboard</a>
@@ -195,31 +208,33 @@
 <main>
   <section class="hero">
     <div class="container">
-      <div class="eyebrow"><strong>NEON STUDIO v0.4.0</strong> &middot; UNIFIED GEMINI HARNESS PACK &middot; 100% TOS-COMPLIANT &middot; 0 CORE DEPS &middot; FREE MIT &middot; 127.0.0.1:18955</div>
+      <div class="eyebrow"><strong>NEON STUDIO v0.5.0</strong> &middot; UNIFIED GEMINI HARNESS PACK &middot; SQLITE WAL &middot; 100% TOS-COMPLIANT &middot; 98/98 PYTEST &middot; 7/7 CI GREEN &middot; FREE MIT</div>
       <h1>One Fail-Closed Local Harness Pack for Gemini.</h1>
       <p class="hero-sub">
-        <strong>Neon Studio v0.4.0</strong> wraps Gemini in a 100% local loopback (<code>127.0.0.1:18955</code>) fail-closed studio &mdash;
+        <strong>Neon Studio v0.5.0</strong> wraps Gemini in a 100% local loopback (<code>127.0.0.1:18955</code>) fail-closed studio &mdash;
         <strong>100% ToS-compliant</strong> across the <strong>Official Gemini API</strong>, <strong>Official Gemini CLI</strong>, and a
-        <strong>Human-in-the-Loop Copy-Paste Web Bridge</strong> (zero consumer browser scraping or headless automation). Ships with <strong>5 built-in pure-stdlib modules</strong>
-        (Killswitch + Hook Installer, Token Forensics, Evidence Gate, Swarm Orthogonal Consensus + 0-LLM Heartbeat, Uroboros T0 Audit + Pedigree Quarantine),
+        <strong>Human-in-the-Loop Copy-Paste Web Bridge</strong> (zero consumer browser scraping or headless automation). Powered by a zero-dependency
+        <strong>Unified SQLite WAL store</strong> (persistent Prompt Queue, File Checkpoints &amp; <strong>1-click CAS Diff Rewind</strong>),
+        <strong>fail-closed Security HUD &amp; Killswitch clamping</strong>, <strong>Synchronous Kahn Swarm Core &amp; Fleet Dispatch</strong>,
+        5 built-in pure-stdlib modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit),
         atomic CAS + <code>.bak</code> rollback, GO-gates, and a built-in <strong>stdio MCP server</strong> (<code>neon-studio mcp</code>). 100% Free &amp; MIT Open Source.
       </p>
       <div class="security-callout">
         <span class="dot" aria-hidden="true"></span>
-        <span>Official Gemini API &amp; Gemini CLI + HITL Copy-Paste Web Bridge (0 core deps, 100% ToS-clean) &middot; 5 Built-In Harness Modules &middot; Built-In stdio MCP</span>
+        <span>Official API / CLI / HITL Bridge (0 core deps, 100% ToS-clean, zero browser scraping) &middot; Unified SQLite WAL &amp; Fail-Closed Killswitch &middot; 98/98 pytest &middot; 7/7 CI</span>
       </div>
       <div class="hero-actions">
         <a class="btn btn-green" href="#install">1-Click / CI Install &darr;</a>
         <a class="btn btn-primary" href="#sandbox">Try Browser Sandbox</a>
-        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.4.0" target="_blank" rel="noopener noreferrer">v0.4.0 Release Notes &rarr;</a>
+        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">v0.5.0 Release Notes &rarr;</a>
       </div>
       <div class="compat-row">
-        <span>New in v0.4.0:</span>
-        <span class="pill">Official Gemini API &amp; CLI</span>
-        <span class="pill">HITL Copy-Paste Web Bridge</span>
-        <span class="pill">100% ToS-Compliant &middot; Zero Browser Automation</span>
-        <span class="pill">5 Integrated Harness Modules</span>
-        <span class="pill">Built-In stdio MCP (7 Tools) &middot; MIT</span>
+        <span>New in v0.5.0:</span>
+        <span class="pill">Unified SQLite WAL Store (Queue + CAS Rewind)</span>
+        <span class="pill">Fail-Closed Security HUD &amp; Killswitch Clamping</span>
+        <span class="pill">Kahn Swarm Core &amp; Fleet Dispatch</span>
+        <span class="pill">100% ToS-Compliant &middot; Zero Browser Scraping</span>
+        <span class="pill">Built-In stdio MCP (7 Tools) &amp; SKILL.md &middot; 98/98 pytest</span>
       </div>
     </div>
   </section>
@@ -230,37 +245,37 @@
         <div class="sandbox-badge">Interactive Browser Preview (Simulated Local Runner &mdash; no login needed)</div>
         <h2>See how Neon Studio replaces Google Drive sync hacks in 10 seconds.</h2>
         <p class="section-desc">
-          Click through all 4 simulated scenarios below &mdash; runs 100% in your browser so you can preview the GO-gate (15m TTL + <code>path_prefix</code>), secret scrubber, 3-stage swarm, and TokenHealth 85% auto-brake before installing.
+          Click through all 4 simulated scenarios below &mdash; runs 100% in your browser so you can preview the GO-gate (15m TTL + <code>path_prefix</code>), SQLite WAL CAS diff rewind, fail-closed Killswitch clamping, secret scrubber, Kahn Swarm dispatch, and TokenHealth 85% auto-brake before installing.
         </p>
       </div>
       <div class="sandbox-shell">
         <div class="sandbox-topbar">
           <div class="term-dots"><span></span><span></span><span></span></div>
-          <span>neon-studio v0.4.0 &middot; http://127.0.0.1:18955 &middot; backend: official-api / gemini-cli / hitl-bridge &middot; 5 harness modules</span>
+          <span>neon-studio v0.5.0 &middot; http://127.0.0.1:18955 &middot; sqlite-wal &middot; fail-closed HUD &middot; official-api / gemini-cli / hitl-bridge</span>
           <span style="color: var(--green);">LOCALHOST ONLY</span>
         </div>
         <div class="sandbox-tabs" role="tablist" aria-label="Neon Studio interactive scenarios">
-          <button class="sb-tab active" role="tab" aria-selected="true" data-tab="swarm"><span class="sb-num">01 // SWARM</span><span class="sb-lbl">3-Stage Hybrid Web Swarm</span></button>
+          <button class="sb-tab active" role="tab" aria-selected="true" data-tab="swarm"><span class="sb-num">01 // SWARM</span><span class="sb-lbl">Kahn Swarm &amp; Fleet Dispatch</span></button>
           <button class="sb-tab" role="tab" aria-selected="false" data-tab="cas"><span class="sb-num">02 // GO-GATE</span><span class="sb-lbl">Atomic CAS Patch + Ledger</span></button>
           <button class="sb-tab" role="tab" aria-selected="false" data-tab="scrub"><span class="sb-num">03 // SCRUBBER</span><span class="sb-lbl">Secret Scrubber Block</span></button>
-          <button class="sb-tab" role="tab" aria-selected="false" data-tab="usage"><span class="sb-num">04 // PARALLEL</span><span class="sb-lbl">Multi-Tab &amp; /usage Monitor</span></button>
+          <button class="sb-tab" role="tab" aria-selected="false" data-tab="usage"><span class="sb-num">04 // PARALLEL</span><span class="sb-lbl">Security HUD &amp; Quota Brake</span></button>
         </div>
         <div class="sandbox-body">
           <div class="sb-panel active" id="panel-swarm">
             <div class="sb-controls">
-              <div class="sb-desc"><strong>Stage 0</strong> Deep Research maps the repo &rarr; <strong>Stage 1</strong> Gemini 4 Neon writes the CAS patch &rarr; <strong>Stage 2</strong> Gemini 4 Carbon RO Auditor verifies zero regressions.</div>
+              <div class="sb-desc"><strong>Stage 0</strong> Repo Index maps the workspace &rarr; <strong>Stage 1</strong> Official API Executor (<code>gemini-2.5-pro</code>) writes the CAS patch + SQLite WAL checkpoint &rarr; <strong>Stage 2</strong> RO Auditor (<code>gemini-2.5-flash</code>) verifies zero regressions.</div>
               <button class="btn btn-secondary btn-sm" type="button" id="replay-swarm">Replay 3-Stage Stream</button>
             </div>
             <div class="log-box" id="swarm-log"></div>
             <div class="verdict-bar" id="swarm-verdict">
-              <span><strong>FINAL VERDICT:</strong> <span class="t-ok">PASS · 0 regressions · Carbon RO sign-off attached</span></span>
+              <span><strong>FINAL VERDICT:</strong> <span class="t-ok">PASS · 0 regressions · RO Auditor sign-off + SQLite WAL checkpoint attached</span></span>
               <span class="t-dim">CAS digest: sha256:9f4e71b2...c12a</span>
             </div>
           </div>
 
           <div class="sb-panel" id="panel-cas">
             <div class="sb-controls">
-              <div class="sb-desc">Every write is guarded by <code>expected_sha256</code> (prevents silent clobbering while Antigravity edits other files) + automatic <code>.bak</code> rollback + explicit GO-gate. Click a decision button to append to the live P0 Audit Ledger.</div>
+              <div class="sb-desc">Every write is guarded by <code>expected_sha256</code> (prevents silent clobbering while your IDE edits other files) + Unified SQLite WAL checkpoint (<code>/api/rewind</code>) + automatic <code>.bak</code> rollback + explicit GO-gate. Click a decision button to append to the live P0 Audit Ledger.</div>
               <button class="btn btn-secondary btn-sm" type="button" id="reset-cas">Reset Demo</button>
             </div>
             <div class="cas-grid">
@@ -302,31 +317,31 @@
             </div>
             <div class="scrub-grid">
               <div><div class="section-tag" style="margin-bottom: 6px;">Local Runner Intercept</div><div class="log-box" id="scrub-intercept"></div></div>
-              <div><div class="section-tag" style="margin-bottom: 6px;">Payload Sent to Gemini Web</div><div class="log-box" id="scrub-outbound"></div></div>
+              <div><div class="section-tag" style="margin-bottom: 6px;">Payload Sent to Backend (API / CLI / HITL)</div><div class="log-box" id="scrub-outbound"></div></div>
             </div>
           </div>
 
           <div class="sb-panel" id="panel-usage">
             <div class="sb-controls">
-              <div class="sb-desc">Run 4 parallel Neon/Carbon browser tabs on the same repo alongside Antigravity — zero Google Drive sync conflicts, with live 5h &amp; weekly quota tracking.</div>
+              <div class="sb-desc">Run up to 4 parallel RO Auditors + 1 serialized Executor via <code>neon-studio dispatch</code> (Advisory Leases + AIMD Pacer) alongside your IDE &mdash; fail-closed Security HUD clamping with live Token Forensics &amp; 85% auto-brake.</div>
               <button class="btn btn-secondary btn-sm" type="button" id="sim-burst">Simulate Parallel Burst (+8%)</button>
             </div>
             <div class="tabs-grid">
-              <div class="worker-tab"><div class="wt-top"><strong>tab-1 · Gemini 4 Neon</strong><span class="wt-status">ACTIVE · CAS LOCK</span></div><div class="t-dim">target: src/billing/invoices.py · 18.2k ctx · 0 conflicts</div></div>
-              <div class="worker-tab"><div class="wt-top"><strong>tab-2 · Gemini 4 Neon</strong><span class="wt-status">ACTIVE · TESTS</span></div><div class="t-dim">target: tests/test_webhooks.py · 12.6k ctx · pytest pass</div></div>
-              <div class="worker-tab"><div class="wt-top"><strong>tab-3 · Gemini 4 Carbon</strong><span class="wt-status blue">RO AUDITOR</span></div><div class="t-dim">scope: read-only cross-review · 0 write perms</div></div>
-              <div class="worker-tab"><div class="wt-top"><strong>Antigravity IDE (Parallel)</strong><span class="wt-status">LOCAL GIT CLEAN</span></div><div class="t-dim">editing: ui/checkout.tsx · CAS prevents overwrite</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>worker-1 · Executor (gemini-2.5-pro · API)</strong><span class="wt-status">ACTIVE · CAS LOCK</span></div><div class="t-dim">target: src/billing/invoices.py · 18.2k ctx · 0 conflicts</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>worker-2 · Auditor RO (gemini-2.5-flash · CLI)</strong><span class="wt-status">RO AUDITOR · TESTS</span></div><div class="t-dim">target: tests/test_webhooks.py · 12.6k ctx · pytest pass</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>worker-3 · HITL Copy-Paste Bridge</strong><span class="wt-status blue">0% TOS RISK · $0 API</span></div><div class="t-dim">scope: scrubbed prompt bundle · CAS + GO-gate verified</div></div>
+              <div class="worker-tab"><div class="wt-top"><strong>Local IDE (Parallel · Advisory Lease)</strong><span class="wt-status">SQLITE WAL CLEAN</span></div><div class="t-dim">editing: ui/checkout.tsx · CAS prevents overwrite</div></div>
             </div>
             <div class="quota-bars">
               <div>
-                <div class="q-row-head"><span>5-Hour Rolling Web Quota (/usage)</span><strong id="q-5h-txt" class="t-ok">34% used</strong></div>
+                <div class="q-row-head"><span>TokenHealth / AIMD Pacer Window</span><strong id="q-5h-txt" class="t-ok">34% used</strong></div>
                 <div class="q-track"><div class="q-fill" id="q-5h-bar" style="width: 34%;"></div></div>
                 <div class="t-dim" style="font-family: var(--mono); font-size: 11px; margin-top: 6px;">Auto-brake triggers at 85% to protect interactive sessions.</div>
               </div>
               <div>
-                <div class="q-row-head"><span>Weekly Ultra/Pro Quota Budget</span><strong id="q-wk-txt" class="t-ok">22% used</strong></div>
+                <div class="q-row-head"><span>Session USD / Cache-Hit Budget</span><strong id="q-wk-txt" class="t-ok">22% used</strong></div>
                 <div class="q-track"><div class="q-fill" id="q-wk-bar" style="width: 22%;"></div></div>
-                <div class="t-dim" style="font-family: var(--mono); font-size: 11px; margin-top: 6px;">Zero API token overage — runs on your existing Web subscription.</div>
+                <div class="t-dim" style="font-family: var(--mono); font-size: 11px; margin-top: 6px;">Token Forensics tracks cache-hit ratio &amp; USD spend; HITL Bridge runs at $0 API cost.</div>
               </div>
             </div>
           </div>
@@ -349,9 +364,10 @@
           <tbody>
             <tr><td><strong>Simultaneous use with Antigravity / IDE</strong></td><td class="cmp-bad">Broken — Drive creates <code>(1)</code> conflict copies and corrupts <code>.git</code> locks.</td><td class="cmp-good"><strong>Native &amp; safe.</strong> Localhost runner uses SHA-256 CAS checks so concurrent IDE edits are never clobbered.</td></tr>
             <tr><td><strong>Real file delete &amp; rename</strong></td><td class="cmp-bad">Fails or resurrects deleted files on next sync cycle.</td><td class="cmp-good"><strong>First-class <code>delete_file</code> &amp; <code>rename_file</code></strong> with path-jail, CAS preimage check, explicit GO-gate, and recoverable <code>.bak</code> snapshots.</td></tr>
-            <tr><td><strong>Atomic CAS + <code>.bak</code> rollback</strong></td><td class="cmp-bad">None — silent full-file overwrites with no preimage check.</td><td class="cmp-good"><strong>Enforced on every write:</strong> verifies <code>expected_sha256</code> and snapshots timestamped <code>.bak</code> automatically.</td></tr>
-            <tr><td><strong>Built-in 4 Neon + 4 Carbon cross-review</strong></td><td class="cmp-bad">Manual copy-paste between browser tabs.</td><td class="cmp-good"><strong>Built-in 3-stage pipeline:</strong> Deep Research &rarr; Neon Executor &rarr; Carbon Read-Only Auditor (via Web UI or <code>neon-studio swarm</code> CLI).</td></tr>
-            <tr><td><strong>Secret scrubbing (<code>.env</code>, keys, tokens)</strong></td><td class="cmp-bad">Uploads your entire repo (including <code>.env</code> if missed) to Google Drive cloud.</td><td class="cmp-good"><strong>Fail-closed local scrubber</strong> blocks secret paths and redacts tokens before anything reaches Gemini Web.</td></tr>
+            <tr><td><strong>Atomic CAS + SQLite WAL Diff Rewind</strong></td><td class="cmp-bad">None — silent full-file overwrites with no preimage check.</td><td class="cmp-good"><strong>Enforced on every write:</strong> verifies <code>expected_sha256</code>, records Unified SQLite WAL checkpoints + <code>.bak</code> snapshots, and supports <strong>1-click CAS-verified rewind</strong> (<code>/api/rewind</code>).</td></tr>
+            <tr><td><strong>Fail-closed Killswitch &amp; Security HUD</strong></td><td class="cmp-bad">No killswitch or posture clamp — runaway loops keep overwriting synced files.</td><td class="cmp-good"><strong>4-level fail-closed Killswitch</strong> (<code>OPEN</code> / <code>READ_ONLY</code> / <code>LOCKDOWN</code> / <code>KILL</code>) + monotonic server-side Security HUD clamping (<code>lock_strict_p0</code>, <code>blocked_ro</code>, <code>blocked_fail_closed</code>).</td></tr>
+            <tr><td><strong>Kahn Swarm Core &amp; Safe Fleet Dispatch</strong></td><td class="cmp-bad">Manual copy-paste across disconnected sessions with no concurrency bounds.</td><td class="cmp-good"><strong>Built-in Kahn Swarm &amp; Fleet Dispatch:</strong> <code>&lt;=4</code> RO auditors + <code>&lt;=1</code> serialized executor (<code>neon-studio dispatch</code> / <code>swarm</code>), TTL Advisory Leases, AIMD Pacer, and persistent SQLite WAL Prompt Queue.</td></tr>
+            <tr><td><strong>Secret scrubbing (<code>.env</code>, keys, tokens)</strong></td><td class="cmp-bad">Uploads your entire repo (including <code>.env</code> if missed) to Google Drive cloud.</td><td class="cmp-good"><strong>Fail-closed local scrubber</strong> blocks secret paths and redacts tokens before anything leaves <code>127.0.0.1</code> (Official API, CLI, or HITL bundle).</td></tr>
             <tr><td><strong>Clean GFM tables, HITL Bridge &amp; Ctrl+V paste</strong></td><td class="cmp-bad">Manual repo uploads, broken Markdown tables, and fragile browser scraping scripts.</td><td class="cmp-good"><strong>100% ToS-compliant Official API / CLI + HITL Copy-Paste Bridge</strong>, clean GFM pipe-table rendering, and instant <code>Ctrl+V</code> / drag-and-drop screenshots.</td></tr>
             <tr><td><strong>Tamper-evident P0 audit trail</strong></td><td class="cmp-bad">Zero structured audit log of what the model touched.</td><td class="cmp-good"><strong>Append-only SHA-256 P0 ledger</strong> recording before/after hashes, rollback path, and GO decision (upgradeable to Cloud Witness).</td></tr>
           </tbody>
@@ -364,16 +380,16 @@
   <section id="install">
     <div class="container">
       <div class="section-head">
-        <div class="section-tag">v0.4.0 &middot; Modular Core / API / Pack Install &middot; 100% ToS-Compliant &middot; MIT Open Source</div>
+        <div class="section-tag">v0.5.0 &middot; Modular Core / API / Pack Install &middot; 98/98 Pytest &middot; 7/7 CI Green &middot; MIT Open Source</div>
         <h2>Zero-dependency CI core in 5 seconds &mdash; or full Pack in 1 click.</h2>
-        <p class="section-desc">Python 3.10+ required. Base <code>neon-studio</code> has <strong>zero external dependencies</strong> (pure stdlib &mdash; runs Official Gemini API REST, Official Gemini CLI, Human-in-the-Loop Copy-Paste Web Bridge, all 5 Harness Pack modules, Web UI &amp; stdio MCP in headless CI). Add <code>[api]</code> for the official <code>google-genai</code> SDK or <code>[pack]</code> for the full harness bundle.</p>
+        <p class="section-desc">Python 3.10+ required. Base <code>neon-studio</code> has <strong>zero external dependencies</strong> (pure stdlib &mdash; runs Unified SQLite WAL store, fail-closed Security HUD &amp; Killswitch, Official Gemini API REST, Official Gemini CLI, Human-in-the-Loop Copy-Paste Web Bridge, Kahn Swarm &amp; Fleet Dispatch, all 5 Harness Pack modules, Web UI, <code>server.json</code> / <code>SKILL.md</code> &amp; stdio MCP in headless CI). Add <code>[api]</code> for the official <code>google-genai</code> SDK or <code>[pack]</code> for the full harness bundle.</p>
       </div>
       <div class="os-tabs" role="tablist" aria-label="Operating system install commands">
         <button class="os-tab active" type="button" data-os="win">Windows (PowerShell)</button>
         <button class="os-tab" type="button" data-os="mac">macOS</button>
         <button class="os-tab" type="button" data-os="linux">Linux</button>
       </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;"><strong style="color: var(--green);">1-Click Installer (v0.4.0):</strong> isolated venv + <code>neon-studio</code> CLI (default <code>api</code> mode; pass <code>-Mode core|api|pack</code> / <code>--mode</code>)</p>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;"><strong style="color: var(--green);">1-Click Installer (v0.5.0):</strong> isolated venv + <code>neon-studio</code> CLI (default <code>api</code> mode; pass <code>-Mode core|api|pack</code> / <code>--mode</code>)</p>
       <div class="code-box">
         <code id="install-oneclick-cmd">irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex</code>
         <button class="btn btn-green btn-sm" type="button" data-copy-target="install-oneclick-cmd">Copy</button>
@@ -389,7 +405,7 @@
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
         <a class="btn btn-primary" href="https://github.com/BlackBadHope/neon-studio" target="_blank" rel="noopener noreferrer">Open BlackBadHope/neon-studio on GitHub &rarr;</a>
-        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.4.0" target="_blank" rel="noopener noreferrer">v0.4.0 Release &amp; Changelog</a>
+        <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">v0.5.0 Release &amp; Changelog</a>
         <a class="btn btn-secondary" href="/">Explore Full Integrity Harness Suite</a>
       </div>
     </div>
@@ -410,10 +426,10 @@
             <h3>Neon Studio Local Core</h3>
             <div class="tier-price">$0 <span>/ forever (MIT)</span></div>
             <ul class="tier-list">
-              <li><span class="m">+</span><span>Official Gemini API, Official Gemini CLI &amp; HITL Copy-Paste Web Bridge (0 core deps, 100% ToS-clean)</span></li>
-              <li><span class="m">+</span><span>All 5 Harness Pack modules (Killswitch, Forensics, Evidence Gate, Consensus, Uroboros T0)</span></li>
-              <li><span class="m">+</span><span>Atomic CAS patches + <code>.bak</code> rollback + GO-gates + built-in stdio MCP</span></li>
-              <li><span class="m">+</span><span>Local append-only P0 SHA-256 audit ledger (opt-in Cloud Witness v2)</span></li>
+              <li><span class="m">+</span><span>Official Gemini API, Official Gemini CLI &amp; HITL Copy-Paste Web Bridge (0 core deps, 100% ToS-clean, zero browser scraping)</span></li>
+              <li><span class="m">+</span><span>Unified SQLite WAL store (Prompt Queue, Diff Drawer &amp; 1-click CAS Rewind) + fail-closed Security HUD clamping</span></li>
+              <li><span class="m">+</span><span>All 5 Harness Pack modules + Kahn Swarm Fleet Dispatch + built-in stdio MCP (98/98 pytest, 7/7 CI green)</span></li>
+              <li><span class="m">+</span><span>Atomic CAS patches + <code>.bak</code> rollback + GO-gates + local SHA-256 P0 audit ledger (opt-in Cloud Witness v2)</span></li>
             </ul>
           </div>
           <a class="btn btn-secondary" href="#install" style="width: 100%;">Install Free (MIT)</a>
@@ -478,7 +494,7 @@
           <div class="section-tag">Release Alerts &amp; Packaged Installers</div>
           <h3 style="font-size: 18px; margin-bottom: 14px;">Get Neon Studio Updates</h3>
           <form id="neon-waitlist-form">
-            <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" />
+            <input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <input type="hidden" name="plan" value="neon-studio-updates" />
             <div class="field">
               <label for="ns-email">Work or GitHub Email *</label>
@@ -487,8 +503,8 @@
             <div class="field">
               <label for="ns-pain">What are you using Neon Studio for?</label>
               <select id="ns-pain" name="pain">
-                <option value="gemini-web-quota-local-sync">Replacing Google Drive sync with Gemini 4 Neon</option>
-                <option value="neon-carbon-swarm">3-stage Neon + Carbon cross-review pipeline</option>
+                <option value="gemini-web-quota-local-sync">Replacing Google Drive sync with Official API / CLI / HITL Bridge</option>
+                <option value="neon-carbon-swarm">Kahn Swarm Fleet Dispatch + SQLite WAL Diff Rewind</option>
                 <option value="cloud-witness-notarization">Pairing Neon Studio with Integrity Cloud Witness</option>
                 <option value="packaged-installer">Packaged Windows / macOS desktop installer alerts</option>
               </select>
@@ -527,7 +543,7 @@
       <div class="site-footer-col">
         <h4>Tools</h4>
         <a href="/token-audit">Token Audit (Offline)</a>
-        <a href="/neon-studio">Neon Studio v0.4</a>
+        <a href="/neon-studio">Neon Studio v0.5</a>
         <a href="/bot-radar">Bot Radar</a>
         <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -566,16 +582,16 @@
     }
     tabBtns.forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 
-    // Scenario 1: 3-Stage Hybrid Web Swarm (Simulated Preview)
+    // Scenario 1: Kahn Swarm & Fleet Dispatch (Simulated Preview)
     const SWARM_STEPS = [
-      { cls: "t-cmd", txt: "$ neon-studio swarm \"harden webhook signature verify\" --stage0 deep_research" },
-      { cls: "t-dim", txt: "[runner] connected to 127.0.0.1:18955 · secret scrubber: ARMED (fail-closed) · TokenHealth brake @85%" },
-      { cls: "t-key", txt: "[stage-0: Deep Research] indexing 38 tracked files (skipping .env, .git, .neon-studio, secrets/)" },
-      { cls: "t-ok",  txt: "[stage-0: Deep Research] found timing-attack equality check in src/auth/token_guard.py:44" },
-      { cls: "t-key", txt: "[stage-1: Gemini 4 Neon] generating atomic CAS patch (expected_sha256=9f4e71b2...e5c12a)" },
-      { cls: "t-ok",  txt: "[stage-1: Gemini 4 Neon] patch drafted: hmac.compare_digest + utf-8 explicit encode (+2/-2)" },
-      { cls: "t-key", txt: "[stage-2: Gemini 4 Carbon RO] reviewing diff in read-only sandbox (zero write capability)..." },
-      { cls: "t-ok",  txt: "[stage-2: Gemini 4 Carbon RO] PASS: constant-time check verified, 0 behavioral regressions" },
+      { cls: "t-cmd", txt: "$ neon-studio swarm \"harden webhook signature verify\" --backend api" },
+      { cls: "t-dim", txt: "[hud]    127.0.0.1:18955 · UnifiedStore (SQLite WAL) · lock_strict_p0=true · killswitch=OPEN · brake @85%" },
+      { cls: "t-key", txt: "[stage-0: Repo Index] indexing 38 tracked files (skipping .env, .git, .neon-studio, secrets/)" },
+      { cls: "t-ok",  txt: "[stage-0: Repo Index] found timing-attack equality check in src/auth/token_guard.py:44" },
+      { cls: "t-key", txt: "[stage-1: Official API · gemini-2.5-pro] generating atomic CAS patch (expected_sha256=9f4e71b2...e5c12a)" },
+      { cls: "t-ok",  txt: "[stage-1: Official API · gemini-2.5-pro] patch drafted + SQLite WAL checkpoint stored (/api/diffs, /api/rewind)" },
+      { cls: "t-key", txt: "[stage-2: RO Auditor · gemini-2.5-flash] reviewing diff in read-only sandbox (blocked_ro enforced)..." },
+      { cls: "t-ok",  txt: "[stage-2: RO Auditor · gemini-2.5-flash] PASS: constant-time check verified, 0 behavioral regressions" },
       { cls: "t-warn", txt: "[go-gate] patch queued for explicit owner approval -> switch to tab 02 to test GO-Gate!" }
     ];
     let swarmTimers = [];
@@ -680,7 +696,7 @@
         right: "<span class='t-err'>{\n  \"ok\": false,\n  \"error\": \"OUTSIDE_REPO_ROOT_AND_SECRET_BLOCKED\",\n  \"bytes_sent_to_gemini\": 0\n}</span>"
       },
       safe: {
-        left: "<span class='t-cmd'>GET /local/read?path=src/config.py</span>\n<span class='t-ok'>[ALLOW]   inside repo root · 0 secret patterns matched</span>\n<span class='t-dim'>[hash]    sha256:41a0d8f2...993b (24 lines)</span>\n<span class='t-ok'>[scrub]   0 credentials found · safe to forward to tab</span>",
+        left: "<span class='t-cmd'>GET /local/read?path=src/config.py</span>\n<span class='t-ok'>[ALLOW]   inside repo root · 0 secret patterns matched</span>\n<span class='t-dim'>[hash]    sha256:41a0d8f2...993b (24 lines)</span>\n<span class='t-ok'>[scrub]   0 credentials found · safe to forward to backend (API / CLI / HITL)</span>",
         right: "<span class='t-ok'>{\n  \"ok\": true,\n  \"path\": \"src/config.py\",\n  \"sha256\": \"41a0d8f2...993b\",\n  \"content\": \"TIMEOUT_SEC = 15\\nRETRY_LIMIT = 3\\nLOG_LEVEL = 'INFO'\"\n}</span>"
       }
     };
@@ -711,19 +727,19 @@
       qWkTxt.textContent = qWk + "% used";
     });
 
-    // OS Install Tabs + Copy (v0.4.0 1-click installers + manual pip)
+    // OS Install Tabs + Copy (v0.5.0 1-click installers + manual pip)
     const OS_CMDS = {
       win: {
         oneclick: "irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex",
-        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root ."
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio doctor"
       },
       mac: {
         oneclick: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
-        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio --root ."
+        pip: "pip install git+https://github.com/BlackBadHope/neon-studio.git && neon-studio doctor"
       },
       linux: {
         oneclick: "curl -fsSL https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.sh | sh",
-        pip: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio --root ."
+        pip: "python3 -m venv .venv && .venv/bin/pip install git+https://github.com/BlackBadHope/neon-studio.git && .venv/bin/neon-studio doctor"
       }
     };
     const oneClickEl = document.getElementById("install-oneclick-cmd");
@@ -775,7 +791,7 @@
         email: String(fd.get("email") || "").trim(),
         plan: String(fd.get("plan") || "neon-studio-updates"),
         pain: String(fd.get("pain") || "gemini-web-quota-local-sync"),
-        agents: ["Gemini 4 Neon", "Neon Studio"],
+        agents: ["Neon Studio v0.5", "Gemini Official API/CLI"],
         website_hp: String(fd.get("website_hp") || "")
       };
       msgEl.className = "form-msg";

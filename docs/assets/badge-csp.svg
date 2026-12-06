@@ -7,6 +7,6 @@
     <line x1="77" y1="0" x2="77" y2="24" stroke="#30363d" stroke-width="1"/>
   </g>
   <rect x="0.5" y="0.5" width="191" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="38.5" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">security</text>
-  <text x="134.5" y="15.8" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">self-only CSP</text>
+  <text x="38.5" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">security</text>
+  <text x="134.5" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">self-only CSP</text>
 </svg>

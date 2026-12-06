@@ -52,7 +52,7 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   assert.ok(html.includes("https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3"), "must link Integrity Pro Creem checkout");
   assert.ok(html.includes("https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe"), "must link Integrity Team Creem checkout");
   assert.ok(html.includes("https://github.com/BlackBadHope/neon-studio"), "must link GitHub repo");
-  assert.ok(html.includes("v0.4.0"), "must advertise Neon Studio v0.4.0");
+  assert.ok(html.includes("v0.5.0"), "must advertise Neon Studio v0.5.0");
   assert.ok(
     html.includes("irm https://raw.githubusercontent.com/BlackBadHope/neon-studio/main/install.ps1 | iex"),
     "must include Windows 1-click install.ps1 command"
@@ -63,12 +63,19 @@ test("neon-studio.html wires /api/waitlist, Creem Pro/Team checkouts, and GitHub
   );
   assert.ok(html.includes("UNIFIED GEMINI HARNESS PACK"), "must highlight Unified Gemini Harness Pack in hero");
   assert.ok(html.includes("100% ToS-Compliant"), "must highlight 100% ToS-compliant posture");
-  assert.ok(html.includes("releases/tag/v0.4.0"), "must link v0.4.0 GitHub release notes");
+  assert.ok(html.includes("releases/tag/v0.5.0"), "must link v0.5.0 GitHub release notes");
+  assert.ok(html.includes("SQLite WAL") && html.includes("/api/rewind"), "must document v0.5.0 Unified SQLite WAL & CAS rewind");
+  assert.ok(html.includes("Kahn") && html.includes("98/98"), "must document Kahn Swarm & 98/98 pytest proof");
+  assert.ok(html.includes("gemini-2.5-pro"), "must reference official Gemini API model IDs");
   assert.ok(html.includes("15m TTL") && html.includes("path_prefix"), "must document 15m TTL and path_prefix GO-gates");
   assert.ok(html.includes("85% auto-brake") && html.includes(">=85%"), "must document TokenHealth 85% auto-brake");
   assert.ok(html.includes("Human-in-the-Loop Copy-Paste Web Bridge"), "must document ToS-compliant HITL Copy-Paste Web Bridge");
   assert.ok(html.includes("neon-studio mcp"), "must document built-in stdio MCP server");
-  assert.doesNotMatch(html, /Ghost-Mode|Ghost Chrome|Playwright|pipx?\s+install\s+neon-studio|\bSW_[A-Z]+\b|UltraWeb[A-Za-z]+/i, "must not contain consumer browser automation or PyPI squatting claims");
+  assert.doesNotMatch(
+    html,
+    /Ghost-Mode|Ghost Chrome|Playwright|pipx?\s+install\s+neon-studio|\bSW_[A-Z]+\b|UltraWeb[A-Za-z]+|Gemini 4 Neon|Gemini 4 Carbon|existing Web subscription|releases\/tag\/v0\.4\.0/i,
+    "must not contain consumer browser automation, legacy v0.4.0 tags, internal codenames, or PyPI squatting claims"
+  );
 });
 
 test("index.html links to /neon-studio in nav and Local Data Plane", () => {

@@ -21,14 +21,14 @@
     <circle cx="32" cy="27.5" r="1.8" fill="#0e7490"/>
   </g>
 
-  <text x="116" y="84" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="24" font-weight="700" letter-spacing="-0.02em" fill="#1f2328">integrity-landing · integrityharness.dev</text>
-  <text x="116" y="110" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#59636e">Global Cloudflare Pages + Functions Edge Control Plane for Fleet PANIC &amp; Cloud Witness.</text>
+  <text x="116" y="84" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="24" font-weight="700" letter-spacing="-0.02em" fill="#1f2328">integrity-landing · integrityharness.dev</text>
+  <text x="116" y="110" font-family='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif' font-size="14" fill="#59636e">Global Cloudflare Pages + Functions Edge Control Plane for Fleet PANIC &amp; Cloud Witness.</text>
 
   <rect x="812" y="38" width="304" height="104" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
-  <text x="832" y="66" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#0e7490">v1.3.0</text>
-  <text x="898" y="66" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">0 runtime deps · Web Crypto</text>
-  <text x="832" y="94" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#0e7490">CSP</text>
-  <text x="898" y="94" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">Strict self-only · HSTS</text>
-  <text x="832" y="122" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#0e7490">v2 DO</text>
-  <text x="898" y="122" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="12" fill="#59636e">Strangler proxy · Ed25519</text>
+  <text x="832" y="66" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#0e7490">v1.3.0</text>
+  <text x="898" y="66" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">0 runtime deps · Web Crypto</text>
+  <text x="832" y="94" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#0e7490">CSP</text>
+  <text x="898" y="94" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">Strict self-only · HSTS</text>
+  <text x="832" y="122" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#0e7490">v2 DO</text>
+  <text x="898" y="122" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="12" fill="#59636e">Strangler proxy · Ed25519</text>
 </svg>
