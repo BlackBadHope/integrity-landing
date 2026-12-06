@@ -1009,11 +1009,9 @@
           state.v2KeysDenied = false;
           state.data = demoV2.overview;
           render();
-          toast("Platform 2.0 Demo Mode active — 4-tier CAS, Ed25519 JWKS & JIT GO-Tokens work locally", "ok");
         } else {
           state.data = makeDemoData();
           render();
-          toast("Demo Mode active — all controls work locally", "ok");
         }
       });
 

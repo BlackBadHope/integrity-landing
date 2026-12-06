@@ -308,50 +308,58 @@ def build_og_svg(
     title_line2: str,
     subtitle: str,
     metrics: list[tuple[str, str]],
-    accent: str = "#10b981",
+    accent: str = "#22d3ee",
 ) -> str:
     pills = []
     px = 72
-    for label, val in metrics:
+    for idx, (label, val) in enumerate(metrics):
         text = f"{label}: {val}" if label else val
-        pw = max(140, int(len(text) * 10.2) + 34)
+        pw = max(168, int(len(text) * 10.6) + 38)
+        stroke_col = accent if idx == 0 else "rgba(255,255,255,0.14)"
+        val_col = accent if idx == 0 else "#f0f6fc"
         pills.append(
-            f'<rect x="{px}" y="476" width="{pw}" height="44" rx="8" fill="#131822" stroke="{accent}" stroke-opacity="0.45" stroke-width="1.2"/>'
-            f'<text x="{px + pw / 2:.1f}" y="504" text-anchor="middle" font-family=\'{MONO}\' font-size="16" font-weight="600" fill="#e6edf5">{escape(text)}</text>'
+            f'<rect x="{px}" y="468" width="{pw}" height="46" rx="8" fill="#0c0d10" stroke="{stroke_col}" stroke-width="1.2"/>'
+            f'<text x="{px + pw / 2:.1f}" y="497" text-anchor="middle" font-family=\'{MONO}\' font-size="16.5" font-weight="600" fill="{val_col}">{escape(text)}</text>'
         )
         px += pw + 14
     pills_svg = "\n  ".join(pills)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <pattern id="og-dots" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="14" cy="14" r="1.2" fill="#222a38" opacity="0.65"/>
+    <pattern id="og-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
     </pattern>
-    <linearGradient id="og-glow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{accent}" stop-opacity="0.16"/>
-      <stop offset="55%" stop-color="#090b0f" stop-opacity="0"/>
-    </linearGradient>
+    <radialGradient id="og-glow" cx="78%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="{accent}" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050505" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="1200" height="630" fill="#090b0f"/>
-  <rect width="1200" height="630" fill="url(#og-dots)"/>
+  <rect width="1200" height="630" fill="#050505"/>
+  <rect width="1200" height="630" fill="url(#og-grid)"/>
   <rect width="1200" height="630" fill="url(#og-glow)"/>
-  <rect x="28" y="28" width="1144" height="574" rx="20" fill="none" stroke="#222a38" stroke-width="1.5"/>
+  <rect x="24" y="24" width="1152" height="582" rx="16" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
 
-  <circle cx="84" cy="96" r="8" fill="{accent}"/>
-  <text x="106" y="103" font-family='{SANS}' font-size="22" font-weight="700" fill="#e6edf5">Integrity Harness</text>
-  <text x="1128" y="103" text-anchor="end" font-family='{MONO}' font-size="17" fill="#8b97a8">integrityharness.dev</text>
+  <g transform="translate(72, 66) scale(0.42)">
+    <polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="#0a0b0d" stroke="#fafafa" stroke-width="7" stroke-linejoin="miter"/>
+    <line x1="60" y1="24" x2="60" y2="96" stroke="{accent}" stroke-width="8" stroke-linecap="square"/>
+    <line x1="35" y1="45" x2="85" y2="45" stroke="#fafafa" stroke-width="6" stroke-linecap="square"/>
+    <line x1="35" y1="75" x2="85" y2="75" stroke="#fafafa" stroke-width="6" stroke-linecap="square"/>
+    <rect x="51" y="51" width="18" height="18" fill="#050505" stroke="{accent}" stroke-width="5"/>
+  </g>
+  <text x="136" y="100" font-family='{SANS}' font-size="22" font-weight="700" letter-spacing="-0.02em" fill="#fafafa">Integrity Harness</text>
+  <text x="1128" y="100" text-anchor="end" font-family='{MONO}' font-size="16" fill="#9da5b1">integrityharness.dev</text>
 
-  <rect x="72" y="146" width="{max(260, int(len(eyebrow) * 9.8) + 32)}" height="34" rx="6" fill="#10141c" stroke="{accent}" stroke-opacity="0.45"/>
-  <text x="88" y="169" font-family='{MONO}' font-size="15" font-weight="700" fill="{accent}">{escape(eyebrow)}</text>
+  <rect x="72" y="148" width="{max(280, int(len(eyebrow) * 9.6) + 34)}" height="34" rx="6" fill="#0c0d10" stroke="{accent}" stroke-opacity="0.4"/>
+  <text x="89" y="170" font-family='{MONO}' font-size="14" font-weight="600" letter-spacing="0.04em" fill="{accent}">{escape(eyebrow)}</text>
 
-  <text x="72" y="254" font-family='{SANS}' font-size="54" font-weight="800" letter-spacing="-0.03em" fill="#f0f6fc">{escape(title_line1)}</text>
-  <text x="72" y="320" font-family='{SANS}' font-size="54" font-weight="800" letter-spacing="-0.03em" fill="#f0f6fc">{escape(title_line2)}</text>
-  <text x="72" y="384" font-family='{SANS}' font-size="24" fill="#94a3b8">{escape(subtitle)}</text>
+  <text x="72" y="254" font-family='{SANS}' font-size="52" font-weight="700" letter-spacing="-0.035em" fill="#fafafa">{escape(title_line1)}</text>
+  <text x="72" y="318" font-family='{SANS}' font-size="52" font-weight="700" letter-spacing="-0.035em" fill="#fafafa">{escape(title_line2)}</text>
+  <text x="72" y="378" font-family='{SANS}' font-size="23" fill="#b8bec7">{escape(subtitle)}</text>
 
-  <line x1="72" y1="436" x2="1128" y2="436" stroke="#222a38" stroke-width="1"/>
+  <line x1="72" y1="432" x2="1128" y2="432" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
   {pills_svg}
 
-  <text x="72" y="570" font-family='{MONO}' font-size="14" fill="#8290a6">Verified 2026-12-06 Arena · Zero Mocks · MIT Open Source</text>
-  <text x="1128" y="570" text-anchor="end" font-family='{MONO}' font-size="14" fill="#8290a6">Windows 11 · Python 3.12 / Go 1.27 / Node 24</text>
+  <text x="72" y="566" font-family='{MONO}' font-size="14" fill="#9da5b1">MIT Open Source · Zero-Code-Egress · Verified Zero-Mock Arena</text>
+  <text x="1128" y="566" text-anchor="end" font-family='{MONO}' font-size="14" fill="#9da5b1">github.com/BlackBadHope</text>
 </svg>
 """
 
@@ -365,35 +373,35 @@ def render_png_assets(repo_root: Path) -> None:
     og_specs = {
         "og-home.png": build_og_svg(
             "LOCAL FIREWALL & KILLSWITCH · ZERO-CODE-EGRESS",
-            "Integrity Harness",
-            "Runtime Firewall for Coding Agents",
-            "4.25 us Go · 108.7k/s · 34.2x Gate · 10 OSS Repos · 437 PASS + 1 Skip",
-            [("", "4.25 us Go"), ("", "108.7k/s Forensics"), ("", "34.2x Gate"), ("", "10 OSS Repos")],
-            accent="#10b981",
+            "Runtime Execution Firewall",
+            "for Autonomous Coding Agents",
+            "Stop Claude Code, Codex CLI, Cursor & Gemini CLI from bypassing guardrails or looping.",
+            [("", "4.25 \u00b5s Go"), ("", "108.7k/s Forensics"), ("", "34.2\u00d7 Gate"), ("", "10 OSS Repos")],
+            accent="#22d3ee",
         ),
         "og-neon-studio.png": build_og_svg(
-            "NEON STUDIO v0.5.0 · 100% GOOGLE TOS-COMPLIANT",
+            "NEON STUDIO v0.5.0 · 100% TOS-COMPLIANT",
             "Neon Studio v0.5.0",
             "Unified Local Gemini Harness Pack",
-            "Official API / CLI / HITL Bridge · SQLite WAL + CAS Diff Rewind · 10 Core Repos",
-            [("", "42.0 us WAL"), ("", "0.206 ms CAS"), ("", "10 Core Repos"), ("", "98/98 Pytest")],
+            "Official API / CLI / HITL Bridge with SQLite WAL, 1-click CAS diff rewind & stdio MCP.",
+            [("", "42.0 \u00b5s WAL"), ("", "0.206 ms CAS"), ("", "10 Core Repos"), ("", "98/98 Pytest")],
             accent="#10b981",
         ),
         "og-token-audit.png": build_og_svg(
             "FREE · 100% OFFLINE BROWSER JSONL AUDITOR",
-            "Token Audit",
-            "Pinpoint Agent Cache & Loop Waste",
-            "0 Bytes Uploaded · 92.0 ms / 108.7k/s for 10,000-Turn 4-Schema JSONL",
-            [("", "92.0 ms / 108.7k/s"), ("", "0B Uploaded"), ("", "4 Waste Detectors"), ("", "41/41 Pytest")],
-            accent="#10b981",
+            "Offline Token Audit",
+            "Pinpoint Cache Busts & Loop Waste",
+            "Drop a Claude Code or Codex .jsonl session log locally — zero bytes ever leave your machine.",
+            [("", "92.0 ms / 10k"), ("", "0B Uploaded"), ("", "4 Detectors"), ("", "41/41 Pytest")],
+            accent="#22d3ee",
         ),
         "og-bot-radar.png": build_og_svg(
             "BOT RADAR v2.3 · ZERO-LLM DETERMINISTIC FORENSICS",
             "Bot Radar v2.3",
             "7-Platform Zero-LLM Bot Forensics",
-            "7 Platforms: X, Bluesky, GitHub, Forums & Habr · 643 Accounts",
+            "Deterministic 5-family telemetry across X, Bluesky, GitHub, Dev Forums & Habr.",
             [("", "7 Platforms Live"), ("", "643 Accounts"), ("", "5 Signal Families"), ("", "0 LLM Tokens")],
-            accent="#60a5fa",
+            accent="#22d3ee",
         ),
     }
 
