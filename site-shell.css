@@ -1138,3 +1138,74 @@ body[data-winter-fx="off"] .ih-mtfx-layer,
 body[data-winter-fx="off"] .ih-mtfx-bar {
   display: none !important;
 }
+
+/* Mobile eyebrow wrapping & narrow-viewport table scroll affordance */
+.eyebrow {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 8px;
+  max-width: 100%;
+}
+.eyebrow-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.eyebrow-sep {
+  opacity: 0.65;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .eyebrow {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    padding: 6px 10px;
+    line-height: 1.4;
+  }
+  .eyebrow-sep {
+    display: none;
+  }
+  .eyebrow-item {
+    white-space: normal;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+}
+
+@media (max-width: 760px) {
+  .table-wrap,
+  .db-table-wrap {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background-image:
+      linear-gradient(to right, var(--bg-card), var(--bg-card)),
+      linear-gradient(to right, var(--bg-card), var(--bg-card)),
+      linear-gradient(to right, rgba(9, 11, 15, 0.65), rgba(9, 11, 15, 0)),
+      linear-gradient(to left, rgba(9, 11, 15, 0.65), rgba(9, 11, 15, 0));
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    background-size: 20px 100%, 20px 100%, 16px 100%, 16px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .table-wrap::before,
+  .db-table-wrap::before {
+    content: "Scroll horizontally \2192";
+    display: block;
+    position: sticky;
+    left: 0;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-dim);
+    padding: 5px 10px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+}

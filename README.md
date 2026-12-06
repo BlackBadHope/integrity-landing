@@ -76,6 +76,7 @@
 | `POST\|DELETE /api/v1/hosts/heartbeat` | `Bearer <key>` / `IHO` | Records host heartbeats and block events (unions observed agents); `DELETE` removes a host (owner-only) and frees its quota slot. |
 | `GET\|POST\|DELETE /api/v1/keys/manage` | Owner (`IHO`) | Issues and revokes scoped `IHA-` team/agent subkeys (hashed at rest; plaintext never stored in `key:<hash>`). |
 | `GET\|POST /api/v1/alerts/config` | Owner (`IHO`) | Configures Telegram/Slack webhook alerting with anti-SSRF self-block validation. |
+| `GET\|POST /api/v1/bot-radar` | Public (rate-limited) | Deterministic 5-family Zero-LLM bot forensics across 7 platforms (X, Bluesky, GitHub, OpenAI/Cursor/Google Dev Forums, Habr) + 643-account public prototype index. |
 | `* /api/v2/*` & `GET /.well-known/jwks.json` | Strangler v2 | Proxies Platform 2.0 Durable Object SQLite Control Plane and public Ed25519 JWKS verification keys via `V2_CONTROL_PLANE`. |
 
 ### Required Cloudflare KV & Secret Bindings
@@ -136,25 +137,30 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 Part of the **[Integrity Harness](https://integrityharness.dev)** mechanical safety & governance stack for autonomous AI coding agents:
 
-| Repository | Role | Runtime & Status |
+| Repository | Role | Runtime & Status (2026-12-06 Arena) |
 | :--- | :--- | :--- |
-| **[agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)** | OS process-tree emergency stop (`panic` / `resume` blocked for LLM ancestors with `exit 3`), vendor-agnostic time-bounded **Break-Glass** (default OFF, `master_panic` wins), fail-closed missing state, atomic lockfile, 5-IDE hooks & firewall cutoff | Python 3.10+ stdlib · `v0.3.3` · 103/103 tests · PyPI `integrity-killswitch` + Official MCP Registry · MIT |
-| **[agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics)** | Hardened strictly read-only JSONL analyzer & allowlisted-root MCP server for prompt-cache bust cliffs, compaction inflections & identical retry loops | Python 3.10+ stdlib · `v0.2.0` · 41/41 tests · PyPI `agent-token-forensics` + Official MCP Registry · MIT |
-| **[evidence-gate](https://github.com/BlackBadHope/evidence-gate)** | SHA-256 digest-bound test ledger & anti-loop rate-limit FSM (`64.4×` CLI / `976×` in-proc cache speedup) | Python 3.10+ stdlib · `v0.1.2` · 36 tests · PyPI `integrity-evidence-gate` · MIT |
-| **[integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate)** | Safe 3-Tier Web Driver & Execution Firewall MCP (`allow_writes=False` default), fuzzer-hardened (1,826 → 0 B3 findings across PathJail/SecretScrubber/SSRF), 25 declarative recipes & transactional rollback | Python stdlib (0 deps) · `v0.2.0` · 45/45 tests · PyPI `integrity-web-gate` · MIT |
-| **[integrity-platform](https://github.com/BlackBadHope/integrity-platform)** | Platform 2.0 core: hardened Go daemon (`integrityd`, `5.66 µs` policy eval, `59.7 µs` Ed25519 verify) + Cloudflare Durable Object SQLite + Ed25519 JWKS Witness | Go 1.23+ · Cloudflare Workers DO · `v2.0.0-alpha.2` · 37/37 tests · MIT |
-| **[neon-studio](https://github.com/BlackBadHope/neon-studio)** | 100% Google ToS-compliant local Gemini coding harness (Official Gemini API, Official Gemini CLI & HITL Copy-Paste Bridge) with Unified SQLite WAL store (Prompt Queue, Checkpoints & 1-click CAS Diff Rewind), fail-closed Security HUD clamping & P0 ledger | Python 3.10+ stdlib (0 core deps) · `v0.5.0` · 98/98 pytest · MIT (`git+https://...`) |
-| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API, offline `/token-audit`, **7-platform Zero-LLM Bot Radar v2.3** (+ 643-account index) & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · 73 passing (65/66 JS + 8 Py) · MIT |
+| **[agent-killswitch](https://github.com/BlackBadHope/agent-killswitch)** | OS process-tree emergency stop (`panic` / `resume` blocked for LLM ancestors with `exit 3`), vendor-agnostic time-bounded **Break-Glass** (default OFF, `master_panic` wins), `11.19 ms` in-proc p50 / `136.5 ms` CLI p50 | Python 3.10+ stdlib · `v0.3.3` · 103/103 tests (+35 subtests) · PyPI `integrity-killswitch` + Official MCP Registry · MIT |
+| **[agent-token-forensics](https://github.com/BlackBadHope/agent-token-forensics)** | Hardened strictly read-only JSONL analyzer & allowlisted-root MCP server (`92.0 ms / 108.7k/s` for 10k turns) for prompt-cache bust cliffs, compaction inflections & identical retry loops | Python 3.10+ stdlib · `v0.2.0` · 41/41 tests · PyPI `agent-token-forensics` + Official MCP Registry · MIT |
+| **[evidence-gate](https://github.com/BlackBadHope/evidence-gate)** | SHA-256 digest-bound test ledger & anti-loop rate-limit FSM (`34.2×` in-proc `386.0 → 11.29 ms` / `4.04×` CLI `485.3 → 120.2 ms` warm cache speedup; 1-byte invalidation) | Python 3.10+ stdlib · `v0.1.2` · 35 PASS + 1 Win-symlink skip (36) · PyPI `integrity-evidence-gate` · MIT |
+| **[integrity-web-gate](https://github.com/BlackBadHope/integrity-web-gate)** | Safe 3-Tier Web Driver & Execution Firewall MCP (`allow_writes=False` default), `9.14 ms` p50 / `11.05 ms` avg Tier-1 HTTP (`-81.9%` tokens, `4.1×` vs warm Playwright), `790.7 req/s` Async Fleet, 4/4 security gates PASS | Python stdlib (0 deps) · `v0.2.0` · 45/45 tests · MIT (`git+https://...`) |
+| **[integrity-platform](https://github.com/BlackBadHope/integrity-platform)** | Platform 2.0 core: hardened Go daemon (`integrityd`, `4.25 µs` policy allow / `235.5k/s`, `34.98 µs` Ed25519 verify `0 B/op`, `1.55 µs` secret scan) + Cloudflare Durable Object SQLite (`500` heartbeats in `34.03 ms`) | Go 1.27 · Cloudflare Workers DO · `v2.0.0-alpha.1` · 37/37 tests (23 Go + 14 Node) · MIT |
+| **[neon-studio](https://github.com/BlackBadHope/neon-studio)** | 100% Google ToS-compliant local Gemini coding harness (Official Gemini API, Official Gemini CLI & HITL Bridge) with Unified SQLite WAL (`42.0 µs` write, `0.206 ms` CAS rewind, `27.1 ms` HUD, `4.28 MB/s` scrub) & P0 ledger | Python 3.10+ stdlib (0 core deps) · `v0.5.0` · 98/98 pytest · MIT (`git+https://...`) |
+| **[agent-governance-suite](https://github.com/BlackBadHope/agent-governance-suite)** | Deterministic Python policy engine (`0.85 µs/eval` / `1.18M/s`, compile `20.98 ms`, verify `6.14 ms`), context-budget thermostat & 5-way single-flight QuotaLedger lock | Python 3.10+ stdlib · `v0.2.0` · 28/28 tests · MIT |
+| **[swarm-consensus-kit](https://github.com/BlackBadHope/swarm-consensus-kit)** | Multi-agent consensus evaluator (`17.68 µs/eval` / `56.6k/s`) & isolated packet compactor (`24.6 µs/op` / `40.7k/s`) | Python 3.10+ stdlib · `v0.2.0` · 30/30 tests · MIT |
+| **[uroboros-audit-kit](https://github.com/BlackBadHope/uroboros-audit-kit)** | Deterministic route lint + GO-path audit (`9.73 µs/route` / `102.8k/s`), 40-route pedigree blast radius (`1.28 µs`), & linear-time secret redactor (`4.71 MB/s`) | Python 3.10+ stdlib · `v0.1.1` · 20/20 tests · MIT |
+| **[integrity-landing](https://github.com/BlackBadHope/integrity-landing)** | **This repo** — Cloudflare Pages UI (`integrityharness.dev`), Edge Control Plane API, offline `/token-audit`, **7-platform Zero-LLM Bot Radar v2.3** (+ 643-account index) & Platform 2.0 Strangler Proxy | Cloudflare Pages + Functions · `v1.3.0` · 73 passing (65/66 JS + 8 Py) · MIT |
 
-### Verified Local Hook Performance (Dec 2026 · 25 Optimization Waves)
+### Verified Benchmark Arena (2026-12-06 · Zero Mocks)
 
-Same-host before/after benchmarks against reconstructed pre-Wave-1 preimages (zero mocks, `166/166` pytest PASS in `5.46s`, `0` security regressions; `S_ISLNK`, `O_NOFOLLOW`, `allow_nan=False`, and atomic `fsync` preserved):
+Measured on **Windows 11 Pro (`x86_64`)**, **Python 3.12 / Go 1.27 / Node 24**, zero mocks (`437` PASS + `1` Win-symlink skip = `438` OSS tests across 9 repos, `0` failures):
 
-- **PreToolUse E2E subprocess p50:** `177.20 → 85.10 ms` (`-52.0%`, `2.08×`)
-- **Hook cold import:** `154.55 → 45.07 ms` (`-70.8%`, `3.43×`)
-- **Secret scanner:** `0.867 → 0.051 ms` (`-94.1%`, `17.01×`)
-- **Fast file SHA-256 check:** `0.321 → 0.027 ms` (`-91.6%`, `11.96×`)
-- **120-file state GC:** `7.849 → 0.642 ms` (`-91.8%`, `12.23×`)
+- **Go Policy & Crypto (`integrity-platform`):** `4.25 µs` allow (`235.5k/s`) · `6.99 µs` deny · `1.55 µs` secret scan · `34.98 µs` Ed25519 verify (`0 B/op`) · `34.03 ms` / 500 TenantDO heartbeats (`0%` loss)
+- **Token Forensics (`agent-token-forensics`):** `92.0 ms` lib (`108.7k/s`) · `142.2 ms` standalone · `157.4 ms` CLI for 10,000-turn 4-schema JSONL (2.13 MB)
+- **Evidence Cache (`evidence-gate`):** `34.2×` in-proc (`386.0 → 11.29 ms`) · `4.04×` CLI (`485.3 → 120.2 ms`) · 1-byte edit invalidation verified
+- **Killswitch (`agent-killswitch`):** `11.19 ms` in-proc p50 (p95 `13.65 ms`) · `136.5 ms` Win32 CLI p50
+- **Web Gate (`integrity-web-gate`):** `9.14 ms` p50 / `11.05 ms` avg Tier-1 HTTP (`-81.9%` tokens; `4.1×` vs warm Playwright) · `790.7 req/s` Async Fleet (200 reqs, c=40)
+- **Neon Studio (`neon-studio v0.5.0`):** WAL write `42.0 µs` (`14.5k/s`) · CAS rewind `0.206 ms` · Security HUD `27.1 ms` · secret scrubber `4.28 MB/s`
+- **Local Hook Optimization (25 Waves, `166/166` pytest PASS in `5.46s`, `0` security regressions):** PreToolUse E2E subprocess p50 `177.20 → 85.10 ms` (`-52.0%`, `2.08×`); hook cold import `154.55 → 45.07 ms` (`3.43×`); secret scanner `0.867 → 0.051 ms` (`17.01×`); fast SHA-256 `0.321 → 0.027 ms` (`11.96×`); 120-file state GC `7.849 → 0.642 ms` (`12.23×`).
 
 ---
 

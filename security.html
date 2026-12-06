@@ -341,7 +341,7 @@ node control-plane/cli/integrity-verify.mjs \
   --chain witness-chain.json \
   --jwks jwks.json</div>
             <p style="margin-top: 12px; font-size: 13px;">
-              Checks RFC 8785 canonical JSON payload digest, <code>receipt_sha256</code> binding, contiguous monotonic <code>seq</code> with zero gaps/forks, genesis anchor, and Ed25519 signature against the matching <code>kid</code>.
+              Checks RFC 8785 canonical JSON payload digest, <code>receipt_sha256</code> binding, contiguous monotonic <code>seq</code> with zero gaps/forks, genesis anchor, and Ed25519 signature against the matching <code>kid</code>. Verified <code>2026-12-06</code> Arena (Windows 11, Python 3.12 / Go 1.27 / Node 24, zero mocks; 437 PASS + 1 Win-symlink skip = 438 tests across 9 OSS repos): <code>daemon-go</code> policy allow <code>4.25 &mu;s</code> (<code>235.5k/s</code>), deny <code>6.99 &mu;s</code>, secret scan <code>1.55 &mu;s</code>, Ed25519 verify <code>34.98 &mu;s</code> (<code>0 B/op</code>), offline verify+consume <code>40.37 &mu;s</code>, and 500 TenantDO heartbeats in <code>34.03 ms</code> (0.0% loss).
             </p>
           </div>
         </div>

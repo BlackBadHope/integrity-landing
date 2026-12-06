@@ -985,7 +985,11 @@
     <div class="container hero-grid">
       <div>
         <div class="eyebrow">
-          <strong>LOCAL FIREWALL &amp; KILLSWITCH</strong> · ZERO-CODE-EGRESS · MIT OPEN SOURCE
+          <span class="eyebrow-item"><strong>LOCAL FIREWALL &amp; KILLSWITCH</strong></span>
+          <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
+          <span class="eyebrow-item">ZERO-CODE-EGRESS</span>
+          <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
+          <span class="eyebrow-item">MIT OPEN SOURCE</span>
         </div>
         <h1>A Local Firewall &amp; Killswitch for Autonomous Coding Agents.</h1>
         <p class="hero-sub">
@@ -1026,10 +1030,10 @@
           <div class="term-dots"><span></span><span></span><span></span></div>
           <span id="term-title">agent-killswitch · OS process-tree enforcement</span>
         </div>
-        <div class="term-tabs" role="tablist">
-          <button class="term-tab active" data-demo="killswitch" role="tab">1. Killswitch</button>
-          <button class="term-tab" data-demo="quota" role="tab">2. Quota Brake</button>
-          <button class="term-tab" data-demo="witness" role="tab">3. Cloud Witness</button>
+        <div class="term-tabs" role="tablist" aria-label="Interactive harness scenarios">
+          <button type="button" class="term-tab active" data-demo="killswitch" role="tab" aria-selected="true">1. Killswitch</button>
+          <button type="button" class="term-tab" data-demo="quota" role="tab" aria-selected="false">2. Quota Brake</button>
+          <button type="button" class="term-tab" data-demo="witness" role="tab" aria-selected="false">3. Cloud Witness</button>
         </div>
         <div class="term-body" id="term-output"></div>
       </div>
@@ -1055,10 +1059,10 @@
           <p>Runs locally as six public, MIT open-source tools wrapped around your coding agents.</p>
           <ul class="check-list">
             <li><span class="mark">+</span><span><strong><a href="/neon-studio" style="color: var(--green); text-decoration: underline;"><code>Neon Studio v0.5.0</code> (Free MIT — 100% ToS-Compliant Gemini Harness Pack)</a>:</strong> Local fail-closed Gemini harness on <code>127.0.0.1:18955</code> using <strong>Official Gemini API</strong>, <strong>Official Gemini CLI</strong> &amp; <strong>HITL Copy-Paste Bridge</strong> (0 core deps, 98/98 pytest), with Unified SQLite WAL store (Prompt Queue, File Checkpoints &amp; 1-click CAS Diff Rewind), fail-closed Security HUD clamping, Kahn Swarm Core, GO-gates &amp; stdio MCP. <a href="/neon-studio" style="color: var(--accent);">Install &amp; Live Sandbox &rarr;</a></span></li>
-            <li><span class="mark">+</span><span><strong><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code> (v0.2.0 · MIT — Safe 3-Tier Web Driver &amp; Execution Firewall MCP)</a>:</strong> 0 external deps (pure Python stdlib, 45/45 pytest), 9-tool Stdio MCP server (<code>allow_writes=False</code> by default), fuzzer-hardened (1,826 &rarr; 0 B3 findings across PathJail, SecretScrubber &amp; SSRF), Tier-1 HTTP <code>7.37 ms</code> baseline / <code>9.90 ms</code> live (<code>-81.9%</code> tokens vs raw HTML), Async Fleet <code>1,567 req/s</code>, 25 declarative recipes, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>. <a href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">v0.2.0 Release &rarr;</a></span></li>
+            <li><span class="mark">+</span><span><strong><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--green); text-decoration: underline;"><code>integrity-web-gate</code> (v0.2.0 · MIT — Safe 3-Tier Web Driver &amp; Execution Firewall MCP)</a>:</strong> 0 external deps (pure Python stdlib, 45/45 pytest), 9-tool Stdio MCP server (<code>allow_writes=False</code> by default), fuzzer-hardened (1,826 &rarr; 0 B3 findings across PathJail, SecretScrubber &amp; SSRF), Tier-1 HTTP <code>9.14 ms</code> p50 / <code>11.05 ms</code> avg (<code>-81.9%</code> tokens vs raw HTML; <code>4.1&times;</code> faster than warm Playwright), Async Fleet <code>790.7 req/s</code>, 25 declarative recipes, fail-closed CAPTCHA handoff, and transactional <code>Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</code>. <a href="https://github.com/BlackBadHope/integrity-web-gate/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">v0.2.0 Release &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><a href="/bot-radar" style="color: var(--accent); text-decoration: underline;"><code>Bot Radar v2.3</code> (7-Platform Zero-LLM Forensics &amp; 643-Account Prototype Index)</a>:</strong> Deterministic 4-signal engine (Temporal, Protocol, Graph, Stylometry) across X (x.com), Bluesky/ATProto, GitHub, Dev Forums &amp; Habr — flags cron LLM reply bots and DM-funnel spam with zero LLM token burn and zero login. <a href="/bot-radar" style="color: var(--green);">Open Live Radar &rarr;</a></span></li>
             <li><span class="mark">+</span><span><strong><code>agent-killswitch</code> (<code>v0.3.3</code> · PyPI <code>integrity-killswitch</code> + Official MCP Registry · 103/103 tests):</strong> Fail-closed missing state, vendor-agnostic time-bounded <strong>Break-Glass</strong> (default OFF, <code>master_panic</code> wins), atomic lockfile, Win32 / Linux <code>/proc</code> / macOS <code>ps</code> ancestry check, 1-command <code>install-hooks --all</code>, <code>net-cut</code> firewall cutoff, and <code>harden</code> ACLs.</span></li>
-            <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (<code>v0.1.2</code> · PyPI <code>integrity-evidence-gate</code> · 36 tests):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites (<code>64.4&times;</code> CLI / <code>976&times;</code> in-proc).</span></li>
+            <li><span class="mark">+</span><span><strong><code>evidence-gate</code> (<code>v0.1.2</code> · PyPI <code>integrity-evidence-gate</code> · 35 PASS + 1 Win-symlink skip):</strong> SHA-256 digest-bound PASS cache + single-flight locks stop agents from burning quota re-running unchanged suites (<code>34.2&times;</code> in-proc / <code>4.04&times;</code> CLI warm cache speedup).</span></li>
             <li><span class="mark">+</span><span><strong><a href="/token-audit" style="color: var(--green); text-decoration: underline;"><code>agent-token-forensics</code> (<code>v0.2.0</code> · PyPI + Official MCP Registry · 41/41 tests)</a>:</strong> Hardened read-only JSONL analyzer &amp; allowlisted-root MCP server pinpointing prompt-cache busts, retry loops, &gt;80k uncompacted tails, and oversized tool blobs — 100% offline. <a href="/token-audit" style="color: var(--accent);">Drop a .jsonl in Browser &rarr;</a></span></li>
             <li><span class="mark mark-no">x</span><span><strong>Never uploaded:</strong> source code, credentials, terminal stdout, or internal host topology.</span></li>
           </ul>
@@ -1123,8 +1127,8 @@
             <span class="pill">0 External Deps (Stdlib)</span>
             <span class="pill">9-Tool Stdio MCP (RO Default)</span>
             <span class="pill">1,826 &rarr; 0 Fuzzer-Hardened</span>
-            <span class="pill">Tier-1 HTTP 7.37 ms (-81.9% tokens)</span>
-            <span class="pill">Async Fleet 1,567 req/s</span>
+            <span class="pill">Tier-1 HTTP 9.14 ms p50 (-81.9% tokens)</span>
+            <span class="pill">Async Fleet 790.7 req/s</span>
             <span class="pill">SSRF/CIDR/IPv6 + SecretScrubber</span>
             <span class="pill">Plan &rarr; Preimage &rarr; Verify &rarr; Rollback</span>
           </div>
@@ -1292,34 +1296,34 @@
   <section id="benchmarks">
     <div class="container">
       <div class="section-head">
-        <div class="section-tag">Verified Dec 2026 Benchmarks &middot; 9 Public OSS Repos &middot; 438 Tests Passing</div>
+        <div class="section-tag">Verified 2026-12-06 Benchmark Arena &middot; 9 Public OSS Repos &middot; 437 PASS + 1 Win-Symlink Skip (438 Tests)</div>
         <h2>Deterministic overhead, measured on real workloads.</h2>
         <p class="section-desc">
-          Zero runtime dependencies across our MIT execution firewall &amp; governance stack (Python 3.10+ stdlib &amp; Go 1.23 <code>integrityd</code>). Every figure below is live-measured with zero mocks — 438 OSS tests + 166/166 local hook optimization tests passing with 0 security regressions.
+          Zero runtime dependencies across our MIT execution firewall &amp; governance stack (Windows 11, Python 3.12 / Go 1.27 / Node 24, zero mocks). Every figure below is live-measured on <code>2026-12-06</code> — 437 PASS + 1 Win-symlink skip (438 OSS tests) + 166/166 local hook optimization tests passing with 0 failures and 0 security regressions.
         </p>
       </div>
 
       <!-- BENCHMARK_TABLE_START -->
       <div class="bench-kpis">
         <div class="bench-kpi">
-          <div class="bench-kpi-label">GO Policy Engine</div>
-          <div class="bench-kpi-val">5.66 &mu;s</div>
-          <div class="bench-kpi-sub">176,741 allow/s &middot; Ed25519 59.7 &mu;s (0 allocs) &middot; <a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">daemon-go &rarr;</a></div>
+          <div class="bench-kpi-label">Go Policy Engine</div>
+          <div class="bench-kpi-val">4.25 &mu;s</div>
+          <div class="bench-kpi-sub">235,460 allow/s &middot; Ed25519 34.98 &mu;s (0 allocs) &middot; <a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">daemon-go &rarr;</a></div>
         </div>
         <div class="bench-kpi">
           <div class="bench-kpi-label">Evidence Cache Hit</div>
-          <div class="bench-kpi-val">64.4&times;</div>
-          <div class="bench-kpi-sub">8,625 ms &rarr; 133.9 ms CLI (8.83 ms / 976&times; in-proc) &middot; <a href="https://github.com/BlackBadHope/evidence-gate/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
+          <div class="bench-kpi-val">34.2&times;</div>
+          <div class="bench-kpi-sub">386.0 ms &rarr; 11.29 ms in-proc (485.3 &rarr; 120.2 ms / 4.04&times; CLI) &middot; <a href="https://github.com/BlackBadHope/evidence-gate/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
         </div>
         <div class="bench-kpi">
           <div class="bench-kpi-label">Token Forensics</div>
-          <div class="bench-kpi-val">65,045/s</div>
-          <div class="bench-kpi-sub">10,000 turns in 153.7 ms lib / 226.6 ms standalone &middot; <a href="https://github.com/BlackBadHope/agent-token-forensics/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
+          <div class="bench-kpi-val">108.7k/s</div>
+          <div class="bench-kpi-sub">10,000 turns in 92.0 ms lib / 142.2 ms standalone / 157.4 ms CLI &middot; <a href="https://github.com/BlackBadHope/agent-token-forensics/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
         </div>
         <div class="bench-kpi">
           <div class="bench-kpi-label">Killswitch Check</div>
-          <div class="bench-kpi-val">13.1 ms</div>
-          <div class="bench-kpi-sub">in-proc p50 (167.7 ms Win32 CLI p50 &middot; 25.2 MB RSS) &middot; <a href="https://github.com/BlackBadHope/agent-killswitch/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
+          <div class="bench-kpi-val">11.19 ms</div>
+          <div class="bench-kpi-sub">in-proc p50 (p95 13.65 ms &middot; 136.5 ms Win32 CLI p50) &middot; <a href="https://github.com/BlackBadHope/agent-killswitch/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">tests &rarr;</a></div>
         </div>
       </div>
 
@@ -1335,52 +1339,58 @@
           </thead>
           <tbody>
             <tr>
-              <td><a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>integrity-platform / daemon-go</code></a> <code>v2.0.0-alpha.2</code></td>
+              <td><a href="https://github.com/BlackBadHope/integrity-platform/tree/main/daemon-go" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>integrity-platform / daemon-go</code></a> <code>v2.0.0-alpha.1</code></td>
               <td>Go policy + Ed25519 + 500 heartbeats</td>
-              <td><code>5.66 &mu;s</code> allow (176.7k/s) &middot; <code>9.89 &mu;s</code> deny &middot; <code>2.27 &mu;s</code> secret scan &middot; Ed25519 <code>59.7 &mu;s</code></td>
-              <td>37/37 tests PASS &middot; 0 B/op Ed25519 &middot; 50/50 witness receipts (0 forks)</td>
+              <td><code>4.25 &mu;s</code> allow (235.5k/s) &middot; <code>6.99 &mu;s</code> deny &middot; <code>1.55 &mu;s</code> secret scan &middot; Ed25519 <code>34.98 &mu;s</code></td>
+              <td>37/37 tests PASS (23 Go + 14 Node) &middot; 0 B/op Ed25519 &middot; 500 heartbeats <code>34.03 ms</code> (0% loss)</td>
             </tr>
             <tr>
               <td><a href="https://github.com/BlackBadHope/agent-killswitch/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>agent-killswitch</code></a> <code>v0.3.3</code></td>
-              <td>100 consecutive <code>check</code> invocations</td>
-              <td><code>13.05 ms</code> in-proc p50 (p95 16.01 ms) &middot; <code>167.7 ms</code> Win32 CLI p50</td>
-              <td>103/103 tests PASS &middot; 25.2 MB RSS &middot; Break-Glass + OS ancestry walk</td>
+              <td>100 in-proc <code>check</code> + 25 CLI subprocess</td>
+              <td><code>11.19 ms</code> in-proc p50 (p95 13.65 ms, 87.6/s) &middot; <code>136.5 ms</code> Win32 CLI p50</td>
+              <td>103/103 tests PASS (+35 subtests) &middot; Break-Glass + OS ancestry walk</td>
             </tr>
             <tr>
               <td><a href="https://github.com/BlackBadHope/agent-token-forensics/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>agent-token-forensics</code></a> <code>v0.2.0</code></td>
-              <td>10,000-turn JSONL (4 schemas)</td>
-              <td><code>153.7 ms</code> lib (65,045/s) &middot; <code>226.6 ms</code> standalone &middot; <code>246.8 ms</code> CLI</td>
-              <td>41/41 tests PASS &middot; 23.3 MB RSS &middot; strictly read-only + MCP allowlist</td>
+              <td>10,000-turn 4-schema JSONL (2.13 MB)</td>
+              <td><code>92.0 ms</code> lib (<strong>108.7k/s</strong>) &middot; <code>142.2 ms</code> standalone &middot; <code>157.4 ms</code> CLI</td>
+              <td>41/41 tests PASS &middot; strictly read-only + MCP allowlist</td>
             </tr>
             <tr>
               <td><a href="https://github.com/BlackBadHope/evidence-gate/tree/main/tests" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>evidence-gate</code></a> <code>v0.1.2</code></td>
-              <td>Full 36-test suite cold vs SHA-256 cache</td>
-              <td><code>8,625.3 ms &rarr; 133.9 ms</code> CLI (<strong>64.4&times;</strong>) &middot; <code>8.83 ms</code> in-proc (<strong>976.3&times;</strong>)</td>
-              <td>36 tests &middot; 0 re-runs &middot; 1-byte edit invalidation verified</td>
+              <td>Real pytest suite cold vs SHA-256 warm cache</td>
+              <td><code>386.0 ms &rarr; 11.29 ms</code> in-proc (<strong>34.2&times;</strong>) &middot; <code>485.3 &rarr; 120.2 ms</code> CLI (<strong>4.04&times;</strong>)</td>
+              <td>35 PASS + 1 Win-symlink skip (36) &middot; 1-byte edit invalidation verified</td>
             </tr>
             <tr>
               <td><a href="https://github.com/BlackBadHope/integrity-web-gate" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>integrity-web-gate</code></a> <code>v0.2.0</code></td>
-              <td>Tier-1 HTTP vs warm Playwright &amp; Async Fleet</td>
-              <td><code>9.90 ms</code> avg (<code>7.37 ms</code> baseline, <strong>-81.9%</strong> tokens; 9.5&times; vs Chromium) &middot; Fleet <code>1,567 req/s</code></td>
-              <td>45/45 tests PASS &middot; 0 deps (stdlib) &middot; 9-tool Stdio MCP (<code>allow_writes=False</code>)</td>
+              <td>Tier-1 HTTP &times;50 + 200-req Fleet (c=40) + Playwright</td>
+              <td><code>9.14 ms</code> p50 / <code>11.05 ms</code> avg (<strong>-81.9%</strong> tokens; 4.1&times; vs warm Playwright) &middot; Fleet <code>790.7 req/s</code></td>
+              <td>45/45 tests PASS &middot; 4/4 security gates PASS (SSRF, scrub, GO, CAPTCHA)</td>
             </tr>
             <tr>
               <td><a href="https://github.com/BlackBadHope/agent-governance-suite" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>agent-governance-suite</code></a> <code>v0.2.0</code></td>
-              <td>1,000 <code>decide()</code> + <code>context_guard</code> + 5-way lock</td>
-              <td><code>88.69 &mu;s/eval</code> (11,275/s) &middot; <code>context_guard 4.18 &mu;s</code> &middot; compile <code>28.9 ms</code></td>
-              <td>28/28 tests PASS &middot; 5-way Barrier lock race: strictly 1 win / 4 blocked</td>
+              <td>1,000 <code>decide()</code> + compile/verify &times;15 + 5-way race</td>
+              <td><code>0.85 &mu;s/eval</code> (<strong>1.18M/s</strong>) &middot; compile <code>20.98 ms</code> &middot; verify <code>6.14 ms</code></td>
+              <td>28/28 tests PASS &middot; 5-way QuotaLedger race: strictly 1 win / 4 denied</td>
             </tr>
             <tr>
               <td><a href="/neon-studio" style="color: var(--green);"><code>neon-studio</code></a> <code>v0.5.0</code></td>
-              <td>Unified SQLite WAL + Security HUD + CAS Rewind</td>
-              <td>0 core deps &middot; 100% Google ToS-clean (API / CLI / HITL Bridge)</td>
-              <td>98/98 pytest PASS &middot; 7/7 CI green &middot; PathJail + SHA-256 P0 ledger</td>
+              <td>WAL 500w/500r + 50 CAS rewind + 200 HUD + 1 MB scrub</td>
+              <td>WAL write <code>42.0 &mu;s</code> (14.5k/s) &middot; CAS rewind <code>0.206 ms</code> &middot; HUD <code>27.1 ms</code> &middot; scrub <code>4.28 MB/s</code></td>
+              <td>98/98 pytest PASS &middot; 0 core deps &middot; 100% Google ToS-clean</td>
             </tr>
             <tr>
-              <td><a href="https://github.com/BlackBadHope/swarm-consensus-kit" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>swarm-consensus-kit</code></a> <code>v0.2.0</code> &amp; <a href="https://github.com/BlackBadHope/uroboros-audit-kit" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>uroboros-audit-kit</code></a> <code>v0.1.1</code></td>
-              <td>Packet consensus / compact &amp; 200 KB linear redact</td>
-              <td>consensus <code>0.41 ms</code> &middot; compact <code>0.14 ms</code> &middot; 200 KB redact <code>70.4 ms</code></td>
-              <td>30/30 + 20/20 tests PASS &middot; UTF-8 safe Windows/Linux CI green</td>
+              <td><a href="https://github.com/BlackBadHope/swarm-consensus-kit" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>swarm-consensus-kit</code></a> <code>v0.2.0</code></td>
+              <td>5,000 consensus evals + 2,000 packet isolations</td>
+              <td>consensus <code>17.68 &mu;s/eval</code> (56.6k/s) &middot; packet isolation <code>24.6 &mu;s/op</code> (40.7k/s)</td>
+              <td>30/30 tests PASS &middot; zero external deps &middot; Windows/Linux CI green</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/BlackBadHope/uroboros-audit-kit" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>uroboros-audit-kit</code></a> <code>v0.1.1</code></td>
+              <td>2,000 route audits + 40-route pedigree + 1.12 MB redact</td>
+              <td>route audit <code>9.73 &mu;s</code> (102.8k/s) &middot; blast radius <code>1.28 &mu;s</code> &middot; redact <code>4.71 MB/s</code></td>
+              <td>20/20 tests PASS &middot; linear-time secret redaction verified</td>
             </tr>
           </tbody>
         </table>

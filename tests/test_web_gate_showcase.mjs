@@ -66,8 +66,8 @@ test("index.html and README.md showcase integrity-web-gate v0.2.0 with git+https
     indexHtml.includes("git+https://github.com/BlackBadHope/integrity-web-gate.git"),
     "index.html missing git+https install command"
   );
-  assert.ok(indexHtml.includes("7.37 ms") && indexHtml.includes("-81.9%"), "index.html missing Tier-1 benchmark");
-  assert.ok(indexHtml.includes("1,567 req/s"), "index.html missing Async Fleet benchmark");
+  assert.ok(indexHtml.includes("9.14 ms") && indexHtml.includes("-81.9%"), "index.html missing Tier-1 benchmark");
+  assert.ok(indexHtml.includes("790.7 req/s"), "index.html missing Async Fleet benchmark");
   assert.ok(indexHtml.includes("allow_writes=False"), "index.html missing default read-only MCP guard");
   assert.ok(indexHtml.includes("SecretScrubber"), "index.html missing SecretScrubber");
 

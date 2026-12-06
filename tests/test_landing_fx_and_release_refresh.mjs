@@ -45,19 +45,28 @@ test("index.html and README.md publish verified Dec 2026 OSS & 25W hook benchmar
 
   for (const token of [
     "v0.5.0",
-    "5.66",
-    "64.4",
-    "65,045",
-    "13.1",
+    "4.25",
+    "34.2",
+    "108.7k/s",
+    "11.19",
     "177.2",
     "85.1",
     "166/166",
+    "437",
     "438",
     "daemon-go",
     "agent-governance-suite",
   ]) {
     assert.ok(indexHtml.includes(token), `index.html missing verified benchmark/release token: ${token}`);
   }
+
+  for (const stale of ["7.37 ms", "1,567 req/s", "167.7 ms", "65,045/s", "5.66", "88.69", "28.9 ms"]) {
+    assert.equal(indexHtml.includes(stale), false, `index.html must not contain stale benchmark token: ${stale}`);
+  }
+
+  assert.ok(fs.existsSync(path.join(ROOT, "sitemap.xml")), "sitemap.xml must exist");
+  assert.ok(fs.existsSync(path.join(ROOT, "robots.txt")), "robots.txt must exist");
+  assert.match(indexHtml, /role="tab"\s+aria-selected="true"/, "index.html .term-tab must include role=tab + aria-selected");
 
   assert.doesNotMatch(indexHtml, /\bEV\s*#?\d{4,6}\b/i, "index.html must not leak internal EV# ledger IDs");
   assert.doesNotMatch(readme, /\bEV\s*#?\d{4,6}\b/i, "README.md must not leak internal EV# ledger IDs");

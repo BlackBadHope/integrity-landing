@@ -69,7 +69,9 @@
     termTitle.textContent = d.title;
     termOut.innerHTML = d.html;
     document.querySelectorAll(".term-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.demo === key);
+      const isActive = b.dataset.demo === key;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", isActive ? "true" : "false");
     });
   }
   document.querySelectorAll(".term-tab").forEach((b) => {
