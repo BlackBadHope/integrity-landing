@@ -14,6 +14,7 @@ const ALL_PAGES = [
   "bot-radar.html",
   "dashboard.html",
   "activate.html",
+  "thank-you.html",
   "security.html",
   "privacy.html",
   "terms.html",
@@ -79,7 +80,7 @@ test("shared /site-shell.css and /site-shell.js exist and are strictly self-only
   assert.doesNotMatch(js, /C:\\Users\\|ghp_|sk-[a-zA-Z0-9]{16,}/);
 });
 
-test("ALL 10 HTML pages (including token-audit.html and 404.html) include /site-shell.css, /site-shell.js, and identical canonical header nav + footer links", () => {
+test("ALL 11 HTML pages (including thank-you.html, token-audit.html and 404.html) include /site-shell.css, /site-shell.js, and identical canonical header nav + footer links", () => {
   for (const page of ALL_PAGES) {
     const filePath = path.join(ROOT, page);
     assert.ok(fs.existsSync(filePath), `${page} must exist`);
@@ -109,7 +110,7 @@ test("ALL 10 HTML pages (including token-audit.html and 404.html) include /site-
   }
 });
 
-test("ALL 10 HTML pages satisfy strict self-only CSP, zero inline handlers, and zero secret/IP leaks", () => {
+test("ALL 11 HTML pages satisfy strict self-only CSP, zero inline handlers, and zero secret/IP leaks", () => {
   for (const page of ALL_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     assert.doesNotMatch(html, /<script[^>]+src="https?:/i, `${page} must not load external scripts`);
@@ -138,7 +139,7 @@ test("index.html fixes Step 03 CSS grid overflow and surfaces Bot Radar >=2 time
   assert.ok(tokenAuditLinks.length >= 4, `expected >=4 links to /token-audit in index.html, found ${tokenAuditLinks.length}`);
 });
 
-test("ALL 10 HTML pages ship og:image + summary_large_image and all 4 OG PNG cards are valid 1200x630 PNGs", () => {
+test("ALL 11 HTML pages ship og:image + summary_large_image and all 4 OG PNG cards are valid 1200x630 PNGs", () => {
   for (const img of ["og-home.png", "og-token-audit.png", "og-neon-studio.png", "og-bot-radar.png"]) {
     const imgPath = path.join(ROOT, img);
     assert.ok(fs.existsSync(imgPath), `${img} must exist`);
@@ -165,4 +166,21 @@ test("ALL 10 HTML pages ship og:image + summary_large_image and all 4 OG PNG car
   assert.ok(indexHtml.includes("https://www.creem.io/my-orders/login"), "index.html missing Manage Billing link");
   assert.ok(indexHtml.includes("https://www.agensi.io/r/BLACKHOPE"), "index.html missing Agensi link");
   assert.ok(indexHtml.includes("support@integrityharness.dev"), "index.html missing support email");
+});
+
+test("thank-you.html exists, uses site-shell.css/js, has zero inline scripts, noindex/canonical, and links to /activate, /dashboard, /#install", () => {
+  const filePath = path.join(ROOT, "thank-you.html");
+  assert.ok(fs.existsSync(filePath), "thank-you.html must exist");
+  const html = fs.readFileSync(filePath, "utf8");
+
+  assert.match(html, /<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i, "thank-you.html must set noindex, nofollow");
+  assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/integrityharness\.dev\/thank-you"\s*\/?>/i, "thank-you.html must set canonical URL");
+  assert.match(html, /<meta\s+property="og:url"\s+content="https:\/\/integrityharness\.dev\/thank-you"\s*\/?>/i, "thank-you.html must set og:url");
+  assert.match(html, /<link\s+rel="stylesheet"\s+href="\/site-shell\.css"\s*\/?>/, "thank-you.html must include /site-shell.css");
+  assert.match(html, /<script\s+src="\/site-shell\.js"\s+defer><\/script>/, "thank-you.html must include /site-shell.js");
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "thank-you.html must have zero inline <script> tags");
+  assert.doesNotMatch(html, /\bon[a-z]+\s*=/i, "thank-you.html must have zero inline event handlers");
+  assert.ok(html.includes('href="/activate"'), "thank-you.html must link to /activate");
+  assert.ok(html.includes('href="/dashboard"'), "thank-you.html must link to /dashboard");
+  assert.ok(html.includes('href="/#install"'), "thank-you.html must link to /#install");
 });

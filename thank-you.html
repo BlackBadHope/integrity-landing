@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b0f" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Thank You — Integrity Harness Cloud</title>
+  <meta name="description" content="Thank you for subscribing to Integrity Harness Cloud. Activate your Bearer license key or claim your Creem.io Order ID to get started." />
+  <link rel="canonical" href="https://integrityharness.dev/thank-you" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://integrityharness.dev/thank-you" />
+  <meta property="og:title" content="Thank You — Integrity Harness Cloud" />
+  <meta property="og:description" content="Subscription confirmed. Activate your Integrity Harness Cloud license key or claim your Creem.io Order ID." />
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
+  <link rel="stylesheet" href="/site-shell.css" />
+  <style>
+    :root {
+      --maxw: 840px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--mono); }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    main {
+      flex: 1;
+      padding: 56px 0 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--green-border);
+      border-radius: 4px;
+      background: var(--green-bg);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .eyebrow strong { color: var(--green); font-weight: 700; }
+
+    .ty-card {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 36px 32px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 3.8vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 660px;
+      margin-bottom: 26px;
+    }
+
+    .ty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ty-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 650;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .ty-btn-green {
+      background: var(--green);
+      color: #04130d;
+    }
+    .ty-btn-green:hover { background: #14cf91; }
+    .ty-btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .ty-btn-secondary:hover {
+      background: #181e2a;
+      border-color: #46556e;
+    }
+
+    .steps-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+    }
+    .steps-card h2 {
+      font-size: 17px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .next-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .step-box {
+      min-width: 0;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .step-num {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .step-box h3 {
+      font-size: 14.5px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .step-box p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .step-box a {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .support-note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .support-note a {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .next-steps { grid-template-columns: minmax(0, 1fr); }
+      .ty-card { padding: 24px 20px; }
+      .steps-card { padding: 20px; }
+      .ty-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-container site-nav-bar">
+      <a class="site-brand" href="/">
+        <span class="site-brand-dot" aria-hidden="true"></span>
+        <span>Integrity Harness</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/token-audit" class="nav-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
+      <a href="/neon-studio" class="nav-neon">Neon Studio <span class="nav-badge">v0.5</span></a>
+      <a href="/bot-radar" class="nav-radar">Bot Radar</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/security">Security</a>
+    </nav>
+      <div class="site-cta">
+        <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+        <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+        <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+      </div>
+    </div>
+    <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Overview</a>
+    <a href="/token-audit">Token Audit <span class="nav-badge nav-badge-new">FREE</span></a>
+    <a href="/neon-studio">Neon Studio <span class="nav-badge">v0.5</span></a>
+    <a href="/bot-radar">Bot Radar</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-secondary" href="/dashboard?demo=1">Live Demo</a>
+      <a class="site-btn site-btn-green" href="/#pricing">Get Started</a>
+    </div>
+  </nav>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <section class="ty-card" aria-labelledby="ty-heading">
+        <div class="eyebrow">
+          <span class="eyebrow-item"><strong>CHECKOUT COMPLETE</strong></span>
+          <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
+          <span class="eyebrow-item">INTEGRITY HARNESS CLOUD</span>
+          <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
+          <span class="eyebrow-item">SELF-SERVE ACTIVATION</span>
+        </div>
+        <h1 id="ty-heading">Thank you for subscribing to Integrity Harness Cloud.</h1>
+        <p class="lead">
+          Your subscription is confirmed. Claim your Bearer license key using your Creem.io Order ID and checkout email on
+          <code>/activate</code>, then connect your local agent fleet or open the Cloud Dashboard.
+        </p>
+        <div class="ty-actions">
+          <a class="ty-btn ty-btn-green" href="/activate">Activate License Key</a>
+          <a class="ty-btn ty-btn-secondary" href="/dashboard">Open Cloud Dashboard</a>
+          <a class="ty-btn ty-btn-secondary" href="/#install">Install Local Harness</a>
+        </div>
+      </section>
+
+      <section class="steps-card" aria-labelledby="next-steps-heading">
+        <h2 id="next-steps-heading">Next steps to go live in under 60 seconds</h2>
+        <div class="next-steps">
+          <div class="step-box">
+            <span class="step-num">STEP 01</span>
+            <h3>Find your Creem.io Order ID</h3>
+            <p>
+              Check your confirmation email from Creem.io for your <code>ord_...</code> Order ID and the checkout email address used at purchase.
+            </p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">STEP 02</span>
+            <h3>Claim your Bearer key</h3>
+            <p>
+              Open <a href="/activate">/activate</a> and submit your Order ID + email to receive your signed Cloud Control Plane Bearer license key immediately.
+            </p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">STEP 03</span>
+            <h3>Connect fleet &amp; dashboard</h3>
+            <p>
+              Install the MIT local harness at <a href="/#install">/#install</a> or sign in to the <a href="/dashboard">Cloud Dashboard</a> with your new Bearer key.
+            </p>
+          </div>
+        </div>
+        <p class="support-note">
+          Need help or an invoice? Contact <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> or manage billing anytime in the <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Creem.io customer portal</a>.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="site-footer-grid">
+        <div class="site-footer-brand">
+          <a class="site-brand" href="/">
+            <span class="site-brand-dot" aria-hidden="true"></span>
+            <span>Integrity Harness</span>
+          </a>
+          <p class="site-footer-desc">
+            Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+          </p>
+          <p class="site-footer-support">
+            Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+          </p>
+        </div>
+        <div class="site-footer-col">
+          <h4>Product</h4>
+          <a href="/">Overview</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/activate">Activate License</a>
+          <a href="/dashboard">Cloud Dashboard</a>
+          <a href="/dashboard?demo=1">Live Demo</a>
+        </div>
+        <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/token-audit">Token Audit (Offline)</a>
+        <a href="/neon-studio">Neon Studio v0.5</a>
+        <a href="/bot-radar">Bot Radar</a>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+        <div class="site-footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+          <a href="/api/v1/health">API Health</a>
+          <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
+        <span>Zero source code upload &middot; MIT Local Data Plane</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/site-shell.js" defer></script>
+</body>
+</html>
