@@ -1623,7 +1623,22 @@ test("[SECURITY P1-6 & P1-19] v2 proxies fail-closed 503 when unconfigured & OWN
 test("[RT-W1..W4 SECURITY] strict CSP+COOP+CORP (with cross-origin public overrides), per-IP rate limits, v2+jwks proxy headers & 502/413", async () => {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
-  assert.match(headersTxt, /script-src 'self';/, "_headers must enforce script-src 'self' without unsafe-inline");
+  assert.match(
+    headersTxt,
+    /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/,
+    "_headers must enforce exact script-src 'self' https://static.cloudflareinsights.com; without unsafe-inline, unsafe-eval, or arbitrary CDNs"
+  );
+  assert.match(
+    headersTxt,
+    /connect-src 'self' https:\/\/cloudflareinsights\.com;/,
+    "_headers must enforce exact connect-src 'self' https://cloudflareinsights.com;"
+  );
+  const scriptSrcDirective = headersTxt.match(/script-src [^;\r\n]+/)?.[0] || "";
+  assert.doesNotMatch(
+    scriptSrcDirective,
+    /'unsafe-inline'|'unsafe-eval'|https:\/\/(?!static\.cloudflareinsights\.com\b)/,
+    "script-src must forbid unsafe-inline, unsafe-eval, and arbitrary CDNs"
+  );
   assert.match(headersTxt, /object-src 'none'/, "_headers must enforce object-src 'none'");
   assert.match(headersTxt, /Cross-Origin-Opener-Policy:\s*same-origin/, "_headers must enforce COOP same-origin");
   assert.match(headersTxt, /Cross-Origin-Resource-Policy:\s*same-origin/, "_headers must enforce CORP same-origin");

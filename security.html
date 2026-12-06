@@ -481,8 +481,8 @@ node control-plane/cli/integrity-verify.mjs \
             <tbody>
               <tr>
                 <td><strong>Cloudflare, Inc.</strong></td>
-                <td>Edge compute, web hosting, KV (v1.3), and per-tenant SQLite Durable Objects (v2.0).</td>
-                <td>SHA-256 Witness digests, host IDs, killswitch state, OCSF audit events, hashed API tokens, and write-only alert webhook configuration.</td>
+                <td>Edge compute, web hosting, cookieless Cloudflare Web Analytics (Cloudflare Pages), KV (v1.3), and per-tenant SQLite Durable Objects (v2.0).</td>
+                <td>SHA-256 Witness digests, host IDs, killswitch state, OCSF audit events, hashed API tokens, write-only alert webhook configuration, and aggregated cookieless page-view telemetry (no cookies or cross-site identifiers).</td>
                 <td>TLS 1.3 in transit, HSTS (<code>max-age=31536000</code> / <code>63072000</code>), strict CSP, encryption at rest, isolated per-tenant Durable Object storage.</td>
               </tr>
               <tr>
@@ -499,9 +499,9 @@ node control-plane/cli/integrity-verify.mjs \
               </tr>
               <tr>
                 <td><strong>Analytics / Ad Trackers</strong></td>
-                <td><span class="badge green">NONE — ZERO TRACKING</span></td>
-                <td><strong>Zero third-party analytics scripts, zero advertising pixels, and zero tracking cookies.</strong></td>
-                <td>Enforced at HTTP layer via strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>; <code>frame-ancestors 'none'</code>).</td>
+                <td><span class="badge green">COOKIELESS ONLY — ZERO AD TRACKING</span></td>
+                <td><strong>Zero advertising pixels, zero cross-site trackers, and zero tracking cookies.</strong> Only cookieless Cloudflare Web Analytics (first-party Cloudflare Pages beacon, aggregated page-view counts only).</td>
+                <td>Enforced at HTTP layer via strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>; <code>script-src 'self' https://static.cloudflareinsights.com</code>; <code>connect-src 'self' https://cloudflareinsights.com</code>; <code>frame-ancestors 'none'</code>).</td>
               </tr>
             </tbody>
           </table>
