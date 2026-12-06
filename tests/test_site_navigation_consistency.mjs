@@ -86,8 +86,8 @@ test("ALL 11 HTML pages (including thank-you.html, token-audit.html and 404.html
     assert.ok(fs.existsSync(filePath), `${page} must exist`);
     const html = fs.readFileSync(filePath, "utf8");
 
-    assert.match(html, /<link\s+rel="stylesheet"\s+href="\/site-shell\.css"\s*\/?>/, `${page} missing /site-shell.css`);
-    assert.match(html, /<script\s+src="\/site-shell\.js"\s+defer><\/script>/, `${page} missing /site-shell.js`);
+    assert.match(html, /<link\s+rel="stylesheet"\s+href="\/site-shell\.css\?v=[A-Za-z0-9._-]+"\s*\/?>/, `${page} missing versioned /site-shell.css?v=...`);
+    assert.match(html, /<script\s+src="\/site-shell\.js\?v=[A-Za-z0-9._-]+"\s+defer><\/script>/, `${page} missing versioned /site-shell.js?v=...`);
 
     const primaryNavMatch = html.match(/<nav\s+class="site-nav"[^>]*>([\s\S]*?)<\/nav>/i);
     assert.ok(primaryNavMatch, `${page} missing <nav class="site-nav">`);
@@ -176,8 +176,8 @@ test("thank-you.html exists, uses site-shell.css/js, has zero inline scripts, no
   assert.match(html, /<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i, "thank-you.html must set noindex, nofollow");
   assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/integrityharness\.dev\/thank-you"\s*\/?>/i, "thank-you.html must set canonical URL");
   assert.match(html, /<meta\s+property="og:url"\s+content="https:\/\/integrityharness\.dev\/thank-you"\s*\/?>/i, "thank-you.html must set og:url");
-  assert.match(html, /<link\s+rel="stylesheet"\s+href="\/site-shell\.css"\s*\/?>/, "thank-you.html must include /site-shell.css");
-  assert.match(html, /<script\s+src="\/site-shell\.js"\s+defer><\/script>/, "thank-you.html must include /site-shell.js");
+  assert.match(html, /<link\s+rel="stylesheet"\s+href="\/site-shell\.css\?v=[A-Za-z0-9._-]+"\s*\/?>/, "thank-you.html must include versioned /site-shell.css?v=...");
+  assert.match(html, /<script\s+src="\/site-shell\.js\?v=[A-Za-z0-9._-]+"\s+defer><\/script>/, "thank-you.html must include versioned /site-shell.js?v=...");
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "thank-you.html must have zero inline <script> tags");
   assert.doesNotMatch(html, /\bon[a-z]+\s*=/i, "thank-you.html must have zero inline event handlers");
   assert.ok(html.includes('href="/activate"'), "thank-you.html must link to /activate");

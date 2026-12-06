@@ -74,9 +74,9 @@ try {
 
   // Integrity Technical Monograph palette (RGB tuples for sprite rendering).
   var PALETTE = {
-    frost: [226, 232, 240],   // #e2e8f0
-    ice: [148, 163, 184],     // #94a3b8
-    emerald: [16, 185, 129]   // #10b981
+    frost: [241, 245, 249],   // #f1f5f9 crisp winter white
+    ice: [186, 206, 228],     // #bacee4 icy blue-silver
+    emerald: [16, 185, 129]   // #10b981 brand accent glint
   };
 
   var reducedMotionQuery =
@@ -147,12 +147,12 @@ try {
       window.matchMedia("(pointer: coarse)").matches;
 
     if (width < 640 || coarse) {
-      return Math.max(18, Math.min(28, Math.round(width / 22)));
+      return Math.max(28, Math.min(42, Math.round(width / 13)));
     }
     if (width < 1024) {
-      return Math.max(32, Math.min(46, Math.round(width / 22)));
+      return Math.max(48, Math.min(68, Math.round(width / 15)));
     }
-    return Math.max(48, Math.min(72, Math.round(width / 24)));
+    return Math.max(76, Math.min(112, Math.round(width / 17)));
   }
 
   function createSprite(rgb, size, softBokeh) {
@@ -208,34 +208,34 @@ try {
     var alpha;
     var spriteKey;
 
-    if (roll < 0.46) {
-      // Far layer: micro-frost particles
+    if (roll < 0.44) {
+      // Far layer: fine winter frost particles
       layer = 0;
-      radius = 0.8 + Math.random() * 0.8;
-      speedY = 14 + Math.random() * 14;
-      driftAmp = 6 + Math.random() * 10;
+      radius = 1.2 + Math.random() * 1.0;
+      speedY = 16 + Math.random() * 15;
+      driftAmp = 8 + Math.random() * 12;
       driftFreq = 0.35 + Math.random() * 0.35;
-      alpha = 0.16 + Math.random() * 0.18;
-      spriteKey = Math.random() < 0.65 ? "iceCrisp" : "frostCrisp";
-    } else if (roll < 0.86) {
-      // Mid layer: crisp snow crystals + subtle emerald glint (~10%)
+      alpha = 0.30 + Math.random() * 0.22;
+      spriteKey = Math.random() < 0.55 ? "iceCrisp" : "frostCrisp";
+    } else if (roll < 0.85) {
+      // Mid layer: crisp festive snow crystals + subtle emerald glint (~10%)
       layer = 1;
-      radius = 1.4 + Math.random() * 1.2;
-      speedY = 24 + Math.random() * 20;
-      driftAmp = 12 + Math.random() * 16;
+      radius = 2.0 + Math.random() * 1.6;
+      speedY = 26 + Math.random() * 22;
+      driftAmp = 14 + Math.random() * 18;
       driftFreq = 0.45 + Math.random() * 0.45;
       var isEmerald = Math.random() < 0.1;
-      alpha = isEmerald ? 0.18 + Math.random() * 0.14 : 0.28 + Math.random() * 0.26;
+      alpha = isEmerald ? 0.34 + Math.random() * 0.22 : 0.50 + Math.random() * 0.30;
       spriteKey = isEmerald ? "emeraldCrisp" : "frostCrisp";
     } else {
-      // Near layer: sparse soft bokeh flakes
+      // Near layer: soft glowing bokeh snowflakes
       layer = 2;
-      radius = 3.2 + Math.random() * 2.6;
-      speedY = 34 + Math.random() * 22;
-      driftAmp = 18 + Math.random() * 20;
+      radius = 4.2 + Math.random() * 2.8;
+      speedY = 36 + Math.random() * 24;
+      driftAmp = 20 + Math.random() * 22;
       driftFreq = 0.28 + Math.random() * 0.3;
-      var isEmeraldBokeh = Math.random() < 0.16;
-      alpha = isEmeraldBokeh ? 0.1 + Math.random() * 0.08 : 0.11 + Math.random() * 0.11;
+      var isEmeraldBokeh = Math.random() < 0.15;
+      alpha = isEmeraldBokeh ? 0.20 + Math.random() * 0.14 : 0.24 + Math.random() * 0.18;
       spriteKey = isEmeraldBokeh ? "emeraldBokeh" : "frostBokeh";
     }
 
