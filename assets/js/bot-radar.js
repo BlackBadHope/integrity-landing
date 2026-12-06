@@ -490,6 +490,7 @@
   const dbBenchPanel = document.getElementById("db-benchmarks-panel");
   const dbCountInfo = document.getElementById("db-count-info");
   const dbLoadMoreBtn = document.getElementById("db-load-more");
+  const dbToggleAllBtn = document.getElementById("db-toggle-all");
   const dbVerdictFilter = document.getElementById("db-verdict-filter");
   const dbSearch = document.getElementById("db-search");
   const dbClustersList = document.getElementById("db-clusters-list");
@@ -502,7 +503,8 @@
 
   let indexData = null;
   let dbTab = "all";
-  let dbLimit = 50;
+  let dbLimit = 10;
+  let dbExpandedAll = false;
 
   function prettyPlatform(p) {
     if (p === "x") return "X (x.com)";
@@ -580,6 +582,7 @@
       dbTablePanel.hidden = true;
       dbBenchPanel.hidden = false;
       dbLoadMoreBtn.hidden = true;
+      if (dbToggleAllBtn) dbToggleAllBtn.hidden = true;
       renderBenchmarksPanel();
       dbCountInfo.textContent =
         "Prototype snapshot " + (indexData.generated_at || "") +
@@ -606,7 +609,8 @@
     });
 
     dbTbody.textContent = "";
-    const slice = filtered.slice(0, dbLimit);
+    const effectiveLimit = dbExpandedAll ? filtered.length : dbLimit;
+    const slice = filtered.slice(0, effectiveLimit);
     if (slice.length === 0) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
@@ -713,7 +717,13 @@
       });
     }
 
-    dbLoadMoreBtn.hidden = slice.length >= filtered.length;
+    dbLoadMoreBtn.hidden = dbExpandedAll || slice.length >= filtered.length;
+    if (dbToggleAllBtn) {
+      dbToggleAllBtn.hidden = filtered.length <= 10;
+      dbToggleAllBtn.textContent = dbExpandedAll
+        ? "Collapse to Top 10"
+        : "Show All (" + filtered.length + ")";
+    }
     dbCountInfo.textContent =
       "Showing " + slice.length + " of " + filtered.length + " matching (" +
       (indexData.entries || []).length + " total in prototype snapshot " + (indexData.generated_at || "") + ")";
@@ -722,14 +732,20 @@
   document.querySelectorAll(".db-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       dbTab = btn.getAttribute("data-db-tab") || "all";
-      dbLimit = 50;
+      dbLimit = 10;
+      dbExpandedAll = false;
       document.querySelectorAll(".db-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
       renderDbTable();
     });
   });
-  if (dbVerdictFilter) dbVerdictFilter.addEventListener("change", () => { dbLimit = 50; renderDbTable(); });
-  if (dbSearch) dbSearch.addEventListener("input", () => { dbLimit = 50; renderDbTable(); });
-  if (dbLoadMoreBtn) dbLoadMoreBtn.addEventListener("click", () => { dbLimit += 50; renderDbTable(); });
+  if (dbVerdictFilter) dbVerdictFilter.addEventListener("change", () => { dbLimit = 10; dbExpandedAll = false; renderDbTable(); });
+  if (dbSearch) dbSearch.addEventListener("input", () => { dbLimit = 10; dbExpandedAll = false; renderDbTable(); });
+  if (dbLoadMoreBtn) dbLoadMoreBtn.addEventListener("click", () => { dbLimit += 25; renderDbTable(); });
+  if (dbToggleAllBtn) dbToggleAllBtn.addEventListener("click", () => {
+    dbExpandedAll = !dbExpandedAll;
+    if (!dbExpandedAll) dbLimit = 10;
+    renderDbTable();
+  });
 
   async function loadPrototypeIndex() {
     try {

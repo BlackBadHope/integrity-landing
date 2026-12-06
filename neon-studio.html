@@ -12,13 +12,14 @@
   <meta property="og:title" content="Neon Studio v0.5.0 — Unified Gemini Harness Pack (SQLite WAL, Fail-Closed Killswitch, 100% ToS-Clean)" />
   <meta property="og:description" content="Unified SQLite WAL store (Prompt Queue + 1-click CAS Rewind), fail-closed Security HUD &amp; Killswitch clamping, Official Gemini API, Official Gemini CLI, and Human-in-the-Loop Copy-Paste Web Bridge (0 core deps, zero browser scraping), 98/98 pytest, 7/7 CI green, and stdio MCP on 127.0.0.1:18955. Free MIT." />
   <meta property="og:image" content="https://integrityharness.dev/og-neon-studio.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Neon Studio v0.5.0 — 100% ToS-Compliant Fail-Closed Gemini Harness Pack (Free MIT)" />
   <meta name="twitter:description" content="Unified SQLite WAL store, fail-closed Security HUD &amp; Killswitch clamping, Official Gemini API / CLI &amp; HITL Copy-Paste Web Bridge (0 core deps, 98/98 pytest, 7/7 CI green) &amp; stdio MCP on 127.0.0.1:18955. Free MIT." />
   <meta name="twitter:image" content="https://integrityharness.dev/og-neon-studio.png" />
-  <link rel="stylesheet" href="/site-shell.css?v=20261206-snow3" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261206-vis1" />
   <style>
     :root {
       --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1);
@@ -116,7 +117,11 @@
     th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: var(--bg-elev); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
     tr:last-child td { border-bottom: none; }
-    .cmp-bad { color: #fca5a5; } .cmp-good { color: #6ee7b7; }
+    .cmp-bad { color: var(--text-muted); }
+    .cmp-good { color: var(--text); }
+    .cmp-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; margin-right: 8px; vertical-align: middle; }
+    .cmp-badge-bad { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .cmp-badge-good { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.38); color: #6ee7b7; }
 
     .os-tabs { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; margin-bottom: 14px; background: var(--bg-elev); }
     .os-tab { padding: 7px 14px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); background: transparent; border: none; border-right: 1px solid var(--border); cursor: pointer; }
@@ -213,29 +218,17 @@
         <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
         <span class="eyebrow-item">UNIFIED GEMINI HARNESS PACK</span>
         <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
-        <span class="eyebrow-item">SQLITE WAL</span>
-        <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
         <span class="eyebrow-item">100% TOS-COMPLIANT</span>
-        <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
-        <span class="eyebrow-item">98/98 PYTEST</span>
-        <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
-        <span class="eyebrow-item">7/7 CI GREEN</span>
         <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
         <span class="eyebrow-item">FREE MIT</span>
       </div>
       <h1>One Fail-Closed Local Harness Pack for Gemini.</h1>
       <p class="hero-sub">
-        <strong>Neon Studio v0.5.0</strong> wraps Gemini in a 100% local loopback (<code>127.0.0.1:18955</code>) fail-closed studio &mdash;
-        <strong>100% ToS-compliant</strong> across the <strong>Official Gemini API</strong>, <strong>Official Gemini CLI</strong>, and a
-        <strong>Human-in-the-Loop Copy-Paste Web Bridge</strong> (zero consumer browser scraping or headless automation). Powered by a zero-dependency
-        <strong>Unified SQLite WAL store</strong> (persistent Prompt Queue, File Checkpoints &amp; <strong>1-click CAS Diff Rewind</strong>),
-        <strong>fail-closed Security HUD &amp; Killswitch clamping</strong>, <strong>Synchronous Kahn Swarm Core &amp; Fleet Dispatch</strong>,
-        5 built-in pure-stdlib modules (Killswitch, Token Forensics, Evidence Gate, Swarm Consensus, Uroboros T0 Audit),
-        atomic CAS + <code>.bak</code> rollback, GO-gates, and a built-in <strong>stdio MCP server</strong> (<code>neon-studio mcp</code>). 100% Free &amp; MIT Open Source.
+        <strong>Neon Studio v0.5.0</strong> runs on <code>127.0.0.1:18955</code> across the <strong>Official Gemini API</strong>, <strong>Official Gemini CLI</strong>, and a <strong>Human-in-the-Loop Copy-Paste Web Bridge</strong> (zero browser scraping). Ships with a zero-dep <strong>SQLite WAL</strong> store, 1-click CAS rewind, fail-closed Killswitch, Kahn Swarm core, and stdio MCP (<code>neon-studio mcp</code>).
       </p>
       <div class="security-callout">
         <span class="dot" aria-hidden="true"></span>
-        <span>Official API / CLI / HITL Bridge (0 core deps, 100% ToS-clean, zero browser scraping) &middot; Unified SQLite WAL &amp; Fail-Closed Killswitch &middot; 98/98 pytest &middot; 7/7 CI</span>
+        <span>0 Core Deps &middot; 100% ToS-Compliant &middot; Unified SQLite WAL &amp; Killswitch &middot; 98/98 pytest &middot; 7/7 CI</span>
       </div>
       <div class="hero-actions">
         <a class="btn btn-green" href="#install">1-Click / CI Install &darr;</a>
@@ -243,12 +236,11 @@
         <a class="btn btn-secondary" href="https://github.com/BlackBadHope/neon-studio/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">v0.5.0 Release Notes &rarr;</a>
       </div>
       <div class="compat-row">
-        <span>New in v0.5.0:</span>
-        <span class="pill">Unified SQLite WAL Store (Queue + CAS Rewind)</span>
-        <span class="pill">Fail-Closed Security HUD &amp; Killswitch Clamping</span>
-        <span class="pill">Kahn Swarm Core &amp; Fleet Dispatch</span>
-        <span class="pill">100% ToS-Compliant &middot; Zero Browser Scraping</span>
-        <span class="pill">Built-In stdio MCP (7 Tools) &amp; SKILL.md &middot; 98/98 pytest</span>
+        <span>Built-in:</span>
+        <span class="pill">SQLite WAL + CAS Rewind</span>
+        <span class="pill">Fail-Closed Killswitch</span>
+        <span class="pill">Kahn Swarm Dispatch</span>
+        <span class="pill">stdio MCP (7 Tools)</span>
       </div>
     </div>
   </section>
@@ -376,14 +368,14 @@
         <table>
           <thead><tr><th>Capability</th><th>Google Drive 2-Way Sync Hack</th><th>Neon Studio (Free MIT)</th></tr></thead>
           <tbody>
-            <tr><td><strong>Simultaneous use with Antigravity / IDE</strong></td><td class="cmp-bad">Broken — Drive creates <code>(1)</code> conflict copies and corrupts <code>.git</code> locks.</td><td class="cmp-good"><strong>Native &amp; safe.</strong> Localhost runner uses SHA-256 CAS checks so concurrent IDE edits are never clobbered.</td></tr>
-            <tr><td><strong>Real file delete &amp; rename</strong></td><td class="cmp-bad">Fails or resurrects deleted files on next sync cycle.</td><td class="cmp-good"><strong>First-class <code>delete_file</code> &amp; <code>rename_file</code></strong> with path-jail, CAS preimage check, explicit GO-gate, and recoverable <code>.bak</code> snapshots.</td></tr>
-            <tr><td><strong>Atomic CAS + SQLite WAL Diff Rewind</strong></td><td class="cmp-bad">None — silent full-file overwrites with no preimage check.</td><td class="cmp-good"><strong>Enforced on every write:</strong> verifies <code>expected_sha256</code>, records Unified SQLite WAL checkpoints + <code>.bak</code> snapshots, and supports <strong>1-click CAS-verified rewind</strong> (<code>/api/rewind</code>).</td></tr>
-            <tr><td><strong>Fail-closed Killswitch &amp; Security HUD</strong></td><td class="cmp-bad">No killswitch or posture clamp — runaway loops keep overwriting synced files.</td><td class="cmp-good"><strong>4-level fail-closed Killswitch</strong> (<code>OPEN</code> / <code>READ_ONLY</code> / <code>LOCKDOWN</code> / <code>KILL</code>) + monotonic server-side Security HUD clamping (<code>lock_strict_p0</code>, <code>blocked_ro</code>, <code>blocked_fail_closed</code>).</td></tr>
-            <tr><td><strong>Kahn Swarm Core &amp; Safe Fleet Dispatch</strong></td><td class="cmp-bad">Manual copy-paste across disconnected sessions with no concurrency bounds.</td><td class="cmp-good"><strong>Built-in Kahn Swarm &amp; Fleet Dispatch:</strong> <code>&lt;=4</code> RO auditors + <code>&lt;=1</code> serialized executor (<code>neon-studio dispatch</code> / <code>swarm</code>), TTL Advisory Leases, AIMD Pacer, and persistent SQLite WAL Prompt Queue.</td></tr>
-            <tr><td><strong>Secret scrubbing (<code>.env</code>, keys, tokens)</strong></td><td class="cmp-bad">Uploads your entire repo (including <code>.env</code> if missed) to Google Drive cloud.</td><td class="cmp-good"><strong>Fail-closed local scrubber</strong> blocks secret paths and redacts tokens before anything leaves <code>127.0.0.1</code> (Official API, CLI, or HITL bundle).</td></tr>
-            <tr><td><strong>Clean GFM tables, HITL Bridge &amp; Ctrl+V paste</strong></td><td class="cmp-bad">Manual repo uploads, broken Markdown tables, and fragile browser scraping scripts.</td><td class="cmp-good"><strong>100% ToS-compliant Official API / CLI + HITL Copy-Paste Bridge</strong>, clean GFM pipe-table rendering, and instant <code>Ctrl+V</code> / drag-and-drop screenshots.</td></tr>
-            <tr><td><strong>Tamper-evident P0 audit trail</strong></td><td class="cmp-bad">Zero structured audit log of what the model touched.</td><td class="cmp-good"><strong>Append-only SHA-256 P0 ledger</strong> recording before/after hashes, rollback path, and GO decision (upgradeable to Cloud Witness).</td></tr>
+            <tr><td><strong>Concurrent IDE Use</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">BROKEN</span>Creates <code>(1)</code> conflict copies &amp; corrupts <code>.git</code> locks.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">NATIVE CAS</span>SHA-256 preimage checks prevent silent IDE clobbering.</td></tr>
+            <tr><td><strong>Delete &amp; Rename</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">UNSAFE</span>Fails or resurrects deleted files on next sync.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">GO-GATED</span>Path-jailed <code>delete_file</code> / <code>rename_file</code> with <code>.bak</code> snapshots.</td></tr>
+            <tr><td><strong>Atomic Rewind</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">NONE</span>Silent full-file overwrites with no preimage check.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">SQLITE WAL</span>Verifies <code>expected_sha256</code> + 1-click rewind via <code>/api/rewind</code>.</td></tr>
+            <tr><td><strong>Killswitch &amp; HUD</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">MISSING</span>Runaway loops keep overwriting synced files.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">4-LEVEL</span><code>OPEN</code> / <code>READ_ONLY</code> / <code>LOCKDOWN</code> / <code>KILL</code> + monotonic HUD clamp.</td></tr>
+            <tr><td><strong>Swarm Dispatch</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">MANUAL</span>Copy-paste across sessions with no concurrency bounds.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">KAHN SWARM</span><code>&lt;=4</code> RO auditors + <code>&lt;=1</code> executor, TTL leases &amp; WAL queue.</td></tr>
+            <tr><td><strong>Secret Scrubbing</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">EXPOSED</span>Uploads full repo (including <code>.env</code>) to cloud sync.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">FAIL-CLOSED</span>Blocks secret paths &amp; redacts tokens before leaving <code>127.0.0.1</code>.</td></tr>
+            <tr><td><strong>ToS &amp; Workflow</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">FRAGILE</span>Manual uploads, broken tables, fragile sync hacks.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">100% TOS-CLEAN</span>Official API / CLI + HITL Copy-Paste Bridge &amp; <code>Ctrl+V</code> paste.</td></tr>
+            <tr><td><strong>Audit Trail</strong></td><td class="cmp-bad"><span class="cmp-badge cmp-badge-bad">ZERO LOG</span>No structured record of what the model changed.</td><td class="cmp-good"><span class="cmp-badge cmp-badge-good">P0 LEDGER</span>Append-only SHA-256 chain with before/after &amp; rollback proof.</td></tr>
           </tbody>
         </table>
       </div>

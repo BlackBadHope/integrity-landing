@@ -258,22 +258,46 @@ def build_architecture(theme: str, service_version: str, html_pages: int) -> str
 """
 
 
-def build_badge(label: str, value: str, value_color: str) -> str:
+def build_badge(label: str, value: str, value_color_dark: str, value_color_light: str | None = None) -> str:
     lw = max(50, int(len(label) * 7.2) + 20)
     vw = max(76, int(len(value) * 7.2) + 22)
     w = lw + vw
     clip_id = "clip-" + re.sub(r"[^a-z0-9]+", "", (label + value).lower())
+    light_val_map = {
+        "#39c5cf": "#0e7490",
+        "#3fb950": "#1a7f37",
+        "#f0f6fc": "#1f2328",
+    }
+    vc_light = value_color_light or light_val_map.get(value_color_dark.lower(), "#0e7490")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="24" viewBox="0 0 {w} 24" role="img" aria-label="{escape(label)}: {escape(value)}">
   <title>{escape(label)}: {escape(value)}</title>
+  <style>
+    :root {{
+      --bg-l: #f6f8fa;
+      --bg-r: #ffffff;
+      --bd: #d0d7de;
+      --fg-l: #57606a;
+      --fg-r: {vc_light};
+    }}
+    @media (prefers-color-scheme: dark) {{
+      :root {{
+        --bg-l: #161b22;
+        --bg-r: #0d1117;
+        --bd: #30363d;
+        --fg-l: #9198a1;
+        --fg-r: {value_color_dark};
+      }}
+    }}
+  </style>
   <defs><clipPath id="{clip_id}"><rect width="{w}" height="24" rx="6"/></clipPath></defs>
   <g clip-path="url(#{clip_id})">
-    <rect width="{lw}" height="24" fill="#161b22"/>
-    <rect x="{lw}" width="{vw}" height="24" fill="#0d1117"/>
-    <line x1="{lw}" y1="0" x2="{lw}" y2="24" stroke="#30363d" stroke-width="1"/>
+    <rect width="{lw}" height="24" fill="var(--bg-l)"/>
+    <rect x="{lw}" width="{vw}" height="24" fill="var(--bg-r)"/>
+    <line x1="{lw}" y1="0" x2="{lw}" y2="24" stroke="var(--bd)" stroke-width="1"/>
   </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="{lw / 2:.1f}" y="15.8" text-anchor="middle" font-family='{MONO}' font-size="11.5" font-weight="500" fill="#9198a1">{escape(label)}</text>
-  <text x="{lw + vw / 2:.1f}" y="15.8" text-anchor="middle" font-family='{MONO}' font-size="11.5" font-weight="600" fill="{value_color}">{escape(value)}</text>
+  <rect x="0.5" y="0.5" width="{w - 1}" height="23" rx="5.5" fill="none" stroke="var(--bd)" stroke-width="1"/>
+  <text x="{lw / 2:.1f}" y="15.8" text-anchor="middle" font-family='{MONO}' font-size="11.5" font-weight="500" fill="var(--fg-l)">{escape(label)}</text>
+  <text x="{lw + vw / 2:.1f}" y="15.8" text-anchor="middle" font-family='{MONO}' font-size="11.5" font-weight="600" fill="var(--fg-r)">{escape(value)}</text>
 </svg>
 """
 
@@ -343,16 +367,16 @@ def render_png_assets(repo_root: Path) -> None:
             "LOCAL FIREWALL & KILLSWITCH · ZERO-CODE-EGRESS",
             "Integrity Harness",
             "Runtime Firewall for Coding Agents",
-            "4.25 us Go · 108.7k/s · 34.2x Gate · 9 OSS Repos · 437 PASS + 1 Skip",
-            [("", "4.25 us Go"), ("", "108.7k/s Forensics"), ("", "34.2x Gate"), ("", "9 OSS Repos")],
+            "4.25 us Go · 108.7k/s · 34.2x Gate · 10 OSS Repos · 437 PASS + 1 Skip",
+            [("", "4.25 us Go"), ("", "108.7k/s Forensics"), ("", "34.2x Gate"), ("", "10 OSS Repos")],
             accent="#10b981",
         ),
         "og-neon-studio.png": build_og_svg(
             "NEON STUDIO v0.5.0 · 100% GOOGLE TOS-COMPLIANT",
             "Neon Studio v0.5.0",
             "Unified Local Gemini Harness Pack",
-            "Official API / CLI / HITL Bridge · SQLite WAL + CAS Diff Rewind · 98/98 Pytest",
-            [("", "42.0 us WAL"), ("", "0.206 ms CAS"), ("", "4.28 MB/s Scrub"), ("", "0 Core Deps")],
+            "Official API / CLI / HITL Bridge · SQLite WAL + CAS Diff Rewind · 10 Core Repos",
+            [("", "42.0 us WAL"), ("", "0.206 ms CAS"), ("", "10 Core Repos"), ("", "98/98 Pytest")],
             accent="#10b981",
         ),
         "og-token-audit.png": build_og_svg(

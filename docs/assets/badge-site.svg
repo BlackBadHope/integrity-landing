@@ -1,12 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="216" height="24" viewBox="0 0 216 24" role="img" aria-label="live: integrityharness.dev">
   <title>live: integrityharness.dev</title>
+  <style>
+    :root {
+      --bg-l: #f6f8fa;
+      --bg-r: #ffffff;
+      --bd: #d0d7de;
+      --fg-l: #57606a;
+      --fg-r: #0e7490;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-l: #161b22;
+        --bg-r: #0d1117;
+        --bd: #30363d;
+        --fg-l: #9198a1;
+        --fg-r: #39c5cf;
+      }
+    }
+  </style>
   <defs><clipPath id="clip-liveintegrityharnessdev"><rect width="216" height="24" rx="6"/></clipPath></defs>
   <g clip-path="url(#clip-liveintegrityharnessdev)">
-    <rect width="50" height="24" fill="#161b22"/>
-    <rect x="50" width="166" height="24" fill="#0d1117"/>
-    <line x1="50" y1="0" x2="50" y2="24" stroke="#30363d" stroke-width="1"/>
+    <rect width="50" height="24" fill="var(--bg-l)"/>
+    <rect x="50" width="166" height="24" fill="var(--bg-r)"/>
+    <line x1="50" y1="0" x2="50" y2="24" stroke="var(--bd)" stroke-width="1"/>
   </g>
-  <rect x="0.5" y="0.5" width="215" height="23" rx="5.5" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="25.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1">live</text>
-  <text x="133.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="#39c5cf">integrityharness.dev</text>
+  <rect x="0.5" y="0.5" width="215" height="23" rx="5.5" fill="none" stroke="var(--bd)" stroke-width="1"/>
+  <text x="25.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="500" fill="var(--fg-l)">live</text>
+  <text x="133.0" y="15.8" text-anchor="middle" font-family='ui-monospace, "Cascadia Code", Consolas, monospace' font-size="11.5" font-weight="600" fill="var(--fg-r)">integrityharness.dev</text>
 </svg>

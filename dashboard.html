@@ -8,12 +8,17 @@
   <link rel="canonical" href="https://integrityharness.dev/dashboard" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://integrityharness.dev/dashboard" />
+  <meta property="og:title" content="Cloud Fleet Dashboard — Integrity Harness Control Plane" />
+  <meta property="og:description" content="Manage fleet killswitch, connected hosts, SHA-256 Cloud Witness receipts, block logs, team agent sub-keys, and Telegram/Slack alerts." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cloud Fleet Dashboard — Integrity Harness Control Plane" />
+  <meta name="twitter:description" content="Central fleet killswitch, SHA-256 Cloud Witness receipts, and scoped team agent sub-keys." />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
-  <link rel="stylesheet" href="/site-shell.css?v=20261206-snow3" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261206-vis1" />
   <style>
     :root {
       --red-dark: #dc2626;
@@ -39,10 +44,12 @@
 
     .container { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; width: 100%; }
 
-    main { flex: 1; padding: 32px 0 64px; }
+    main { flex: 1; padding: 32px 0 64px; position: relative; z-index: 5; }
 
     .card {
-      background: var(--bg-card);
+      position: relative;
+      z-index: 5;
+      background: #131822;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
@@ -134,7 +141,9 @@
     }
 
     .kpi {
-      background: var(--bg-card);
+      position: relative;
+      z-index: 5;
+      background: #131822;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 18px;
@@ -144,6 +153,8 @@
     .kpi .sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 
     .banner {
+      position: relative;
+      z-index: 5;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -153,16 +164,16 @@
       border-radius: var(--radius);
       margin-bottom: 18px;
       border: 1px solid var(--green-border);
-      background: var(--green-bg);
+      background: linear-gradient(0deg, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0.14)), #10141c;
     }
     .banner.panic {
       border-color: var(--red-border);
-      background: var(--red-bg);
+      background: linear-gradient(0deg, rgba(239, 68, 68, 0.14), rgba(239, 68, 68, 0.14)), #10141c;
       animation: pulseBorder 1.8s infinite;
     }
     .banner.demo {
       border-color: var(--amber-border);
-      background: var(--amber-bg);
+      background: linear-gradient(0deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.14)), #10141c;
     }
     @keyframes pulseBorder {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }

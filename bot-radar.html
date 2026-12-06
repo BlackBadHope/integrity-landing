@@ -12,13 +12,14 @@
   <meta property="og:title" content="Bot Radar — Zero-LLM X (x.com) &amp; Bluesky Bot Forensics + Public Prototype Index" />
   <meta property="og:description" content="Deterministic 5-family bot forensics for X (x.com) &amp; Bluesky + searchable experimental multi-platform prototype database (640+ indexed accounts, clusters &amp; benchmarks). Zero LLM cost." />
   <meta property="og:image" content="https://integrityharness.dev/og-bot-radar.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Bot Radar — Zero-LLM X (x.com) &amp; Bluesky Bot Forensics | Integrity Harness" />
   <meta name="twitter:description" content="Scan X (x.com) &amp; Bluesky accounts + browse our experimental 640+ account multi-platform prototype bot index &amp; benchmarks. Zero LLM cost." />
   <meta name="twitter:image" content="https://integrityharness.dev/og-bot-radar.png" />
-  <link rel="stylesheet" href="/site-shell.css?v=20261206-snow3" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261206-vis1" />
   <style>
     :root {
       --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.1); --blue-border: rgba(96, 165, 250, 0.35);
@@ -475,8 +476,9 @@
 
         <div class="db-footer">
           <span id="db-count-info">Snapshot loading...</span>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button type="button" class="btn btn-secondary btn-sm" id="db-load-more" hidden>Load 50 More</button>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="db-load-more" hidden>Load 25 More</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="db-toggle-all" hidden>Show All Rows</button>
             <a class="btn btn-secondary btn-sm" href="/data/bot-radar-index.json" target="_blank" rel="noopener noreferrer">Raw JSON &#8599;</a>
           </div>
         </div>

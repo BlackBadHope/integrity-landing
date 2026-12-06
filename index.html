@@ -13,6 +13,7 @@
   <meta property="og:title" content="Integrity Harness — Local Firewall &amp; Killswitch for Autonomous Coding Agents" />
   <meta property="og:description" content="Stop Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity from bypassing guardrails or burning quota in loops. Zero-dependency local enforcement — your source code never leaves your machine." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:alt" content="Integrity Harness — Local Firewall, Killswitch &amp; Token Forensics for Autonomous Coding Agents" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -51,7 +52,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/site-shell.css?v=20261206-snow3" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261206-vis1" />
   <style>
     :root {
       --blue: #3b82f6;
@@ -185,27 +186,25 @@
       color: #93c5fd;
       overflow-x: auto;
     }
+    .hero-cmd-row code { white-space: nowrap; }
     .hero-repo-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 14px;
+      align-items: center;
     }
     .hero-repo-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-code);
+      gap: 5px;
+      padding: 2px 0;
       font-family: var(--mono);
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-muted);
-      transition: border-color 0.15s, color 0.15s;
+      transition: color 0.15s;
     }
     .hero-repo-link:hover {
-      border-color: var(--green-border);
       color: var(--green);
     }
     .compat-row {
@@ -320,7 +319,69 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       gap: 18px;
-      align-items: stretch;
+      align-items: start;
+    }
+    .arch-visual-frame {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0b0e14;
+      overflow: hidden;
+    }
+    .arch-visual-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .arch-visual-cap {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .visual-showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .visual-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .visual-card-media {
+      background: #090b0f;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+    }
+    .visual-card-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .visual-card-meta {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .visual-card-meta strong { font-size: 13.5px; color: var(--text); }
+    .visual-card-meta span { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+    @media (max-width: 900px) {
+      .visual-showcase-grid { grid-template-columns: minmax(0, 1fr); }
     }
     .arch-box {
       background: var(--bg-card);
@@ -998,8 +1059,8 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-green" href="/token-audit">Audit .jsonl Logs Offline &rarr;</a>
-          <a class="btn btn-primary" href="#install">Install Free Killswitch CLI</a>
-          <a class="btn btn-secondary" href="/dashboard?demo=1">Try Cloud Dashboard Demo</a>
+          <a class="btn btn-secondary" href="#install">Install Free Killswitch CLI</a>
+          <a class="btn btn-secondary" href="/dashboard?demo=1">Live Dashboard Demo</a>
         </div>
         <div class="hero-oss-strip" aria-label="Quick install and GitHub repositories">
           <div class="hero-cmd-row">
@@ -1083,6 +1144,13 @@
             <li><span class="mark">+</span><span><strong>Cryptographic JIT GO-Tokens (Hybrid Control Plane):</strong> Fail-closed, time-bounded HMAC scope tokens with single-use nonces and secret-path shields for privileged writes.</span></li>
             <li><span class="mark">+</span><span><strong>Scoped Agent Sub-Keys &amp; Alerts:</strong> Issue host-bound agent keys that can tighten or notarize, never resume — plus Telegram/Slack alerts &amp; JSON/CSV audit export.</span></li>
           </ul>
+          <figure class="arch-visual-frame">
+            <img src="/docs/assets/architecture-dark.svg" alt="Integrity Harness local data plane to Cloudflare Pages edge control plane architecture diagram" loading="eager" width="1160" height="440" />
+            <figcaption class="arch-visual-cap">
+              <span>Edge Control Plane Topology</span>
+              <span>Zero-Code-Egress · Ed25519 + HMAC</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
 
@@ -1203,6 +1271,28 @@
         <div class="radar-strip-cta">
           <a class="btn btn-green" href="/token-audit">Audit Your .jsonl Free &rarr;</a>
         </div>
+      </div>
+
+      <!-- REAL PRODUCT VISUALS SHOWCASE -->
+      <div class="visual-showcase-grid" aria-label="Product screenshots">
+        <figure class="visual-card">
+          <div class="visual-card-media">
+            <img src="/assets/token-audit-real-session.png" alt="Real 232-turn agent JSONL forensic audit report showing 97.4% apparent vs 10.9% effective cache hit rate and waste breakdown" loading="eager" width="1545" height="965" />
+          </div>
+          <figcaption class="visual-card-meta">
+            <strong>Real 232-Turn Token Forensics Report</strong>
+            <span>97.4% apparent vs 10.9% effective cache</span>
+          </figcaption>
+        </figure>
+        <figure class="visual-card">
+          <div class="visual-card-media">
+            <img src="/docs/assets/hero.png" alt="Integrity Harness local firewall, interactive killswitch console, and zero-code-egress workspace preview" loading="eager" width="1440" height="900" />
+          </div>
+          <figcaption class="visual-card-meta">
+            <strong>Interactive Firewall &amp; Killswitch Console</strong>
+            <span>4.25 &mu;s Go hot path · 0 runtime deps</span>
+          </figcaption>
+        </figure>
       </div>
 
       <div class="roi-wrap">
