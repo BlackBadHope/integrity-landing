@@ -1,3 +1,8 @@
+/paper            / 301
+/paper/           / 301
+/paper/*          / 301
+/token-audit      / 301
+/token-audit.html / 301
 /bot-radar        / 301
 /bot-radar.html   / 301
 /neon-studio      / 301

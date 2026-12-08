@@ -1,22 +1,9 @@
 # Integrity Harness
 
-> Deterministic, fail-closed runtime governance and inference economics for autonomous AI coding agents.
+> Unified Custom MCP Server for deterministic, fail-closed runtime governance of autonomous coding agents.
 > Built by Ilia Pikalov (ORCID: https://orcid.org/0009-0007-3996-827X, GitHub: https://github.com/BlackBadHope).
-
-## Core Product (3 Pillars — MIT / Open Source)
-- Audit (`agent-token-forensics`): Offline JSONL token, prompt-cache miss, and runaway loop forensics (`pipx install agent-token-forensics`). https://github.com/BlackBadHope/agent-token-forensics
-- Guard (`agent-killswitch`): OS process-tree emergency killswitch and fail-closed budget/loop circuit breakers (`pipx install integrity-killswitch`). https://github.com/BlackBadHope/agent-killswitch
-- Verify (`evidence-gate`): SHA-256 digest-bound test execution cache and deterministic verification gate (`pipx install integrity-evidence-gate`). https://github.com/BlackBadHope/evidence-gate
-
-## Formal Systems Research
-- Preprint v14.0: Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents
-  - Landing page: https://integrityharness.dev/paper/
-  - PDF: https://integrityharness.dev/paper/breaking-private-kv-wall.pdf
-  - Interactive HBM/KPN Calculator: https://integrityharness.dev/paper/calculator
-  - Code, proofs & 2-second stdlib verifier: https://github.com/BlackBadHope/stateless-kpn-fdcr
+> Public release and accompanying systems paper coming soon.
 
 ## Canonical Pages
 - Home: https://integrityharness.dev/
-- Offline Token Audit: https://integrityharness.dev/token-audit
-- Security & Architecture: https://integrityharness.dev/security
-- Research Paper v14.0: https://integrityharness.dev/paper/
+- Security: https://integrityharness.dev/security
