@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents</title>
+  <link rel="canonical" href="https://integrityharness.dev/paper/">
+  <meta name="description" content="Closed-form prefix-replay cost bounds, HBM decode roofline collapse (10.90x-13.36x), silent reasoning-budget truncation proof, and deterministic Kahn fan-out with zero-VRAM FDCR routing.">
+  <!-- Mandatory Highwire Press Meta Tags for Google Scholar Indexing -->
+  <meta name="citation_title" content="Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents">
+  <meta name="citation_author" content="Pikalov, Ilia">
+  <meta name="citation_publication_date" content="2026/12/08">
+  <meta name="citation_online_date" content="2026/12/08">
+  <meta name="citation_pdf_url" content="https://integrityharness.dev/paper/breaking-private-kv-wall.pdf">
+  <meta name="citation_abstract_html_url" content="https://integrityharness.dev/paper/">
+  <meta name="citation_language" content="en">
+  <!-- Uncomment immediately after Zenodo DOI and arXiv ID minting:
+  <meta name="citation_doi" content="10.5281/zenodo.REPLACE_ME">
+  <meta name="citation_arxiv_id" content="2612.XXXXX">
+  -->
+  <!-- OpenGraph / X Card Meta Tags -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents">
+  <meta property="og:description" content="10.90x-13.36x private-KV HBM decode collapse, 0/180 vs 20/180 silent truncations, 4.01 ms zero-VRAM router, and 2-second stdlib verifier (Apache-2.0).">
+  <meta property="og:url" content="https://integrityharness.dev/paper/">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#111;background:#fff}
+    .meta{color:#555;font-size:14px} .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+    .btn{display:inline-block;padding:8px 14px;border-radius:6px;text-decoration:none;border:1px solid #222;color:#111;font-weight:600;font-size:14px}
+    .btn.primary{background:#111;color:#fff} pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font-size:13px}
+    .box{background:#f8fafc;border-left:4px solid #111;padding:12px 16px;margin:18px 0;font-size:14.5px}
+  </style>
+</head>
+<body>
+  <h1 class="citation_title">Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents</h1>
+  <p class="meta"><strong class="citation_author">Ilia Pikalov</strong> &middot; Independent Systems Researcher &middot; Preprint &middot; December 8, 2026</p>
+  <div class="cta">
+    <a class="btn primary" href="breaking-private-kv-wall.pdf">Download PDF</a>
+    <a class="btn" href="calculator.html">Interactive HBM &amp; Break-Even Calculator</a>
+    <a class="btn" href="https://github.com/BlackBadHope/stateless-kpn-fdcr">Code, Logs &amp; 2-Sec Reproducer (Apache-2.0)</a>
+  </div>
+  <h2>Abstract</h2>
+  <p>Long-horizon coding and auditing agents fail in two opposite regimes. Stateful ReAct loops append every observation to one growing context: even with 75%–95% prefix caching, billing scales as &Theta;(&eta;&Delta;N&sup2;), and unamortized private-KV HBM decode reads collapse ideal 80L 70B (<code>TP=4</code>) throughput by <strong>10.90&times;</strong> on 4&times; TPU v5p and <strong>13.36&times;</strong> on 4&times; H100 (32k &rarr; 346k tokens)—persisting under FP8, 80L MLA (30.51&times;–34.45&times; at 1M), PD-disaggregation, and Context Parallelism—while multi-turn reasoning compounds silent truncations. Conversely, naive homogeneous fan-out suffers observability-deprivation collapse (0/24 generic workers catching a live Linux 7.0 <code>cgroup v2</code> deadlock) and disk-blind judge failures (9/9/9, 10/10).</p>
+  <p>We unify deterministic Two-Stage BSP/Kahn Process Network (KPN) fan-out—bounding context to O(N/K) with closed-form break-even N* and optimal sharding K*(N)—with Factorized Diagnostic Capability Routing (<strong>FDCR</strong>, 40&times;35=1,400 zero-roleplay cards), a 1.19 MiB zero-VRAM pure-Python <code>Model2Vec</code> router (4.01 ms p95), and a fail-safe <code>NOT_MY_LAYER</code> abstention cascade. In Phase-1 live Gemini API runs (<code>gemini-3.8-flash</code>, 2,357 calls, $5.85, <code>LIVE_PROOF</code> graded on synthetic 16-file repos and zero-leak incidents), KPN on <code>LOC+SEC</code> lifts ITT pass rate 90.00% &rarr; 98.33% (p &lt; 10<sup>-6</sup>), cuts cost 1.86&times;–1.97&times; and latency 2.84&times;–2.93&times;, eliminates truncations (0/180 vs. 20/180, p = 1.91&times;10<sup>-6</sup>), and confirms stateful cost inversion on <code>COUP</code> (0.879&times; API-OK). <code>FDCR</code> achieves 100.0% orthogonal abstention (80/80) and selective precision (42/42), while exposing wild subword shift (53.75%) motivating Phase-2 SWE-bench Verified evaluation.</p>
+  <h2>Reproduce Offline in 2 Seconds (Python 3.12 Stdlib Only)</h2>
+  <pre>git clone https://github.com/BlackBadHope/stateless-kpn-fdcr
+cd stateless-kpn-fdcr
+python3 verify_paper.py</pre>
+  <div class="box">
+    <strong>Companion Open-Source Tooling (MIT):</strong> Measure local prompt-cache replay overhead offline (zero upload, zero telemetry) via <code>pipx install agent-token-forensics</code>. Additional open-source local execution guardrails are hosted at <a href="https://integrityharness.dev">integrityharness.dev</a>.
+  </div>
+</body>
+</html>
