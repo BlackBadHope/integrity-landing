@@ -20,4 +20,3 @@ Please include steps to reproduce, affected URL/function path, and expected vs. 
 - **Strict Self-Only CSP:** Zero external CDNs, fonts, iframes, or `eval()`.
 - **Role Separation:** Scoped agent sub-keys (`IHA-*`, `role === "agent"`) can never invoke tenant-owner restore/admin controls, even if a platform admin header is present.
 - **Zero Hardcoded Upstream Workers:** Platform 2.0 proxy routes require explicit `env.V2_CONTROL_PLANE` Service Binding or `env.CONTROL_PLANE_ORIGIN` configuration (fail-closed `503` otherwise).
-- **Edge Caching & Rate Limiting:** Public telemetry/relay endpoints (such as `/api/v1/bot-radar`) enforce edge caching and per-IP rate limiting.

@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Integrity Harness - Local Firewall and Killswitch for Autonomous Coding Agents</title>
-  <meta name="description" content="Local policy firewall, OS process-tree killswitch, SHA-256 evidence ledger, and offline token auditing for autonomous coding agents. Built by BlackBadHope." />
+  <meta name="description" content="Local policy firewall, OS process-tree killswitch, SHA-256 evidence ledger, and offline token auditing for autonomous coding agents. Built by Ilia Pikalov (BlackBadHope)." />
   <link rel="canonical" href="https://integrityharness.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://integrityharness.dev/" />
   <meta property="og:title" content="Integrity Harness - Local Firewall and Killswitch for Autonomous Coding Agents" />
-  <meta property="og:description" content="Local policy firewall, OS process-tree killswitch, and SHA-256 evidence ledger for autonomous coding agents. Built by BlackBadHope." />
+  <meta property="og:description" content="Local policy firewall, OS process-tree killswitch, and SHA-256 evidence ledger for autonomous coding agents. Built by Ilia Pikalov (BlackBadHope)." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="./favicon.ico" />
@@ -23,6 +23,7 @@
   <header class="corner-chrome" id="corner-chrome" inert>
     <a class="brand-wordmark" href="#top" id="brand-top-link">Integrity Harness</a>
     <nav class="corner-actions" aria-label="Primary actions">
+      <a class="btn-ghost" href="/paper/">Paper v14.0</a>
       <button type="button" class="btn-ghost" data-open-dialog="arch-dialog">Architecture</button>
       <button type="button" class="btn-solid" data-open-dialog="install-dialog">Install Core</button>
     </nav>
@@ -82,7 +83,7 @@
 
         <div class="editorial-beat beat-finale" id="s3-copy">
           <h2>Your code stays on your hardware.</h2>
-          <p>MIT-licensed core, SHA-256 tamper-evident logs, and offline token auditing. Built by BlackBadHope.</p>
+          <p>MIT-licensed core, SHA-256 tamper-evident logs, and offline token auditing. Built by Ilia Pikalov (BlackBadHope).</p>
           <div class="beat-actions beat-actions-center">
             <button type="button" class="btn-solid" data-open-dialog="install-dialog">Install Core (MIT)</button>
             <button type="button" class="btn-ghost" data-open-dialog="arch-dialog">Explore modules</button>
@@ -108,16 +109,15 @@
     </div>
     <p class="modal-lead">Runs locally with zero cloud dependency. MIT-licensed core with deterministic policy admission, SHA-256 audit ledger, and process-tree killswitch.</p>
     <div class="code-box">
-      <pre id="install-cmd">git clone https://github.com/BlackBadHope/integrity-core.git
-cd integrity-core
-python -m pip install -e .
-integrity-ctl status</pre>
+      <pre id="install-cmd">pipx install agent-token-forensics   # Audit: offline JSONL token &amp; cache forensics
+pipx install agent-killswitch        # Guard: OS process-tree emergency killswitch
+pipx install evidence-gate           # Verify: SHA-256 digest-bound test gate</pre>
       <button type="button" class="btn-copy" id="copy-install-btn">Copy command</button>
     </div>
     <div class="modal-links">
-      <a class="modal-link" href="./token-audit.html">Token Audit</a>
-      <a class="modal-link" href="./security.html">Security</a>
-      <a class="modal-link" href="./neon-studio.html">Neon Studio</a>
+      <a class="modal-link" href="/paper/">Paper v14.0</a>
+      <a class="modal-link" href="/token-audit">Token Audit</a>
+      <a class="modal-link" href="/security">Security</a>
       <a class="modal-link" href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">github.com/BlackBadHope</a>
     </div>
   </dialog>
@@ -147,10 +147,10 @@ integrity-ctl status</pre>
       </div>
     </dl>
     <div class="modal-links" style="margin-top: 18px;">
-      <a class="modal-link" href="./token-audit.html">Token Audit</a>
-      <a class="modal-link" href="./bot-radar.html">Bot Radar</a>
-      <a class="modal-link" href="./dashboard.html">Dashboard</a>
-      <a class="modal-link" href="./security.html">Security</a>
+      <a class="modal-link" href="/paper/">Paper v14.0</a>
+      <a class="modal-link" href="/paper/calculator">HBM Calculator</a>
+      <a class="modal-link" href="/token-audit">Token Audit</a>
+      <a class="modal-link" href="/security">Security</a>
     </div>
   </dialog>
 
