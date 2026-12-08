@@ -4,8 +4,8 @@ Static site and research landing for **Integrity Harness** — deterministic, fa
 
 ## Core Open-Source Stack
 - **Audit:** [`agent-token-forensics`](https://github.com/BlackBadHope/agent-token-forensics) (`pipx install agent-token-forensics`)
-- **Guard:** [`agent-killswitch`](https://github.com/BlackBadHope/agent-killswitch) (`pipx install agent-killswitch`)
-- **Verify:** [`evidence-gate`](https://github.com/BlackBadHope/evidence-gate) (`pipx install evidence-gate`)
+- **Guard:** [`agent-killswitch`](https://github.com/BlackBadHope/agent-killswitch) (`pipx install integrity-killswitch`)
+- **Verify:** [`evidence-gate`](https://github.com/BlackBadHope/evidence-gate) (`pipx install integrity-evidence-gate`)
 
 ## Formal Systems Research
 - **Preprint v14.0:** [*Breaking the Private-KV Wall: Stateless Kahn Fan-Out and Factorized Capabilities for Frontier Agents*](https://integrityharness.dev/paper/)
