@@ -1,9 +1,27 @@
-# Integrity Harness
+# Integrity Harness — Deterministic Control Plane for Non-Deterministic AI Workers
 
-> Unified Custom MCP Server for deterministic, fail-closed runtime governance of autonomous coding agents.
+> Verifiable technical specification for Integrity Harness (Core v7.0.1, BSL 1.1) and five MIT-licensed PyPI libraries.
 > Built by Ilia Pikalov (ORCID: https://orcid.org/0009-0007-3996-827X, GitHub: https://github.com/BlackBadHope).
-> Public release and accompanying systems paper coming soon.
 
-## Canonical Pages
-- Home: https://integrityharness.dev/
-- Security: https://integrityharness.dev/security
+## Summary
+Integrity Harness separates stochastic LLM reasoning from a deterministic, fail-closed control plane inspired by Kahn Process Networks (Kahn 1974). Workers are ephemeral and stateless; continuity lives in a bounded `Continuity Capsule` (<= 2048 UTF-8 bytes), ordering is enforced via monotonic `fence_seq` + CAS commits, untrusted web inputs are isolated by a transitive Biba Write Boundary (`taint=WEB`), and runtime integrity is attested with Ed25519-signed `drift_receipt.v1` and `evidence_bundle.v1` artifacts.
+
+## Canonical Pages & Machine Specs
+- Home & Verifiable RFC: https://integrityharness.dev/
+- Security & Threat Model: https://integrityharness.dev/security
+- Machine-Readable Spec JSON: https://integrityharness.dev/.well-known/agent-spec.json
+
+## Core Invariants
+1. 4-State Separation: `Observed` / `Authorized` / `Changed` / `Verified` are distinct ledger states.
+2. Bounded Continuation: `continuity_capsule.v1` payload <= 2048 UTF-8 bytes (fail-closed on overflow).
+3. Monotonic Fencing: single-writer CAS commit rejects any worker with stale `fence_seq`.
+4. Biba Write Boundary: `taint=WEB` blocks `workspace_rw` (semantic covert channels out of scope).
+5. Cryptographic Attestation: 12 deterministic canary probes signed with Ed25519 (`drift_receipt.v1`).
+
+## Open-Source Packages & Repositories
+- https://github.com/BlackBadHope/cloud-stateless-worker-waves
+- `pip install agent-killswitch`
+- `pip install evidence-gate`
+- `pip install integrity-evidence-gate`
+- `pip install agent-token-forensics`
+- `pip install integrity-web-gate`

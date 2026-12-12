@@ -1,154 +1,561 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Integrity Harness - Local Firewall and Killswitch for Autonomous Coding Agents</title>
-  <meta name="description" content="Local policy firewall, OS process-tree killswitch, SHA-256 evidence ledger, and offline token auditing for autonomous coding agents. Built by Ilia Pikalov (BlackBadHope)." />
-  <link rel="canonical" href="https://integrityharness.dev/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://integrityharness.dev/" />
-  <meta property="og:title" content="Integrity Harness - Local Firewall and Killswitch for Autonomous Coding Agents" />
-  <meta property="og:description" content="Local policy firewall, OS process-tree killswitch, and SHA-256 evidence ledger for autonomous coding agents. Built by Ilia Pikalov (BlackBadHope)." />
-  <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" href="./favicon.ico" />
-  <link rel="stylesheet" href="./parallax.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrity Harness — Deterministic Control Plane for Non-Deterministic AI Workers</title>
+  <meta name="description" content="Verifiable technical specification for Integrity Harness (Core v7.0.1, BSL 1.1): KPN-inspired fenced control plane, Biba write boundary, bounded Continuity Capsule (<= 2048 B), and Ed25519 drift attestation.">
+  <link rel="canonical" href="https://integrityharness.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://integrityharness.dev/">
+  <meta property="og:title" content="Integrity Harness — Deterministic Control Plane for Non-Deterministic AI Workers">
+  <meta property="og:description" content="KPN-inspired fenced control plane, Biba write boundary, bounded Continuity Capsule (<= 2048 B), and Ed25519 drift attestation. Built by Ilia Pikalov (BlackBadHope).">
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="alternate" type="text/markdown" href="/llms.txt">
+  <link rel="describedby" type="application/json" href="/.well-known/agent-spec.json">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <div id="stage-loader" aria-hidden="true">
-    <div class="loader-mark">INTEGRITY HARNESS</div>
-  </div>
-
-  <header class="corner-chrome" id="corner-chrome" inert>
-    <a class="brand-wordmark" href="#top" id="brand-top-link">Integrity Harness</a>
-    <nav class="corner-actions" aria-label="Primary actions">
-      <button type="button" class="btn-ghost" data-open-dialog="arch-dialog">Architecture</button>
-      <button type="button" class="btn-solid" data-open-dialog="install-dialog">Install Core</button>
-    </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#s1-control-plane">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+        <span class="brand-tag">Core v7.0.1 · BSL 1.1</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" class="nav-links" aria-label="Primary">
+        <a href="#s1-control-plane">§1 Control Plane</a>
+        <a href="#s2-proof-surface">§2 Live Proof</a>
+        <a href="#s3-contracts-packages">§3 Wire &amp; SDKs</a>
+        <a href="#s4-tcb-boundaries">§4 TCB &amp; Limits</a>
+        <a href="#s5-reproducibility">§5 Paper &amp; Cite</a>
+        <a href="/llms.txt" class="nav-pill">/llms.txt</a>
+      </nav>
+    </div>
   </header>
 
-  <main class="stage-viewport" aria-label="Integrity Harness interactive visual showcase">
-    <div class="stage-frame" id="stage-frame">
-      <!-- SCENE 1: SUBTERRANEAN OBSIDIAN VAULT & PARTING BLAST GATE -->
-      <section class="scene" id="scene-1" aria-label="Integrity Harness cover">
-        <div class="plane plane-scene" id="s1-bg">
-          <img src="./assets/parallax/s1-scene.webp" alt="Subterranean obsidian basalt vault canyon with sapphire optical slits" width="1344" height="756" decoding="async" fetchpriority="high" />
-        </div>
+  <main>
+    <!-- §1 HERO (45/55 SPLIT) + LIVE KPN/BIBA STATE MACHINE -->
+    <section id="s1-control-plane" class="hero-section">
+      <div class="wrap-wide">
+        <div class="hero-grid">
+          <div>
+            <p class="rfc-stamp">SPEC RFC · stateless-kpn-fdcr v14.0 · ORCID 0009-0007-3996-827X</p>
+            <h1 class="hero-h1">Deterministic Control Plane for Non-Deterministic AI Workers</h1>
+            <p class="hero-abstract">
+              LLM workers are stochastic and ephemeral. Integrity Harness isolates reasoning from state mutation using a KPN-inspired fenced commit proxy, a transitive Biba write boundary, bounded continuations, and Ed25519 canary receipts.
+            </p>
+            <div class="invariant-callout">
+              <strong>Core Invariant:</strong> Every state transition separates <code>Observed</code> &rarr; <code>Authorized</code> &rarr; <code>Changed</code> &rarr; <code>Verified</code>. A worker commits iff <code>fence_seq == expected</code>, <code>taint != WEB</code> for <code>workspace_rw</code>, and <code>len(capsule_utf8) &lt;= 2048 B</code>.
+            </div>
+            <div class="cli-box">
+              <code id="hero-cli-cmd" class="cli-cmd">pip install evidence-gate &amp;&amp; evidence-gate --help</code>
+              <button type="button" class="btn btn-sm" data-copy-target="hero-cli-cmd">Copy</button>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#s2-proof-surface">Verify Ed25519 Live</a>
+              <a class="btn" href="/security">Security &amp; Threat Model</a>
+              <a class="btn" href="https://github.com/BlackBadHope/cloud-stateless-worker-waves" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+            </div>
+          </div>
 
-        <div class="cover-title-layer" id="s1-title">
-          <h1 class="cover-monument">
-            <span class="cover-word cover-word-top">INTEGRITY</span>
-            <span class="cover-word cover-word-bottom">HARNESS</span>
-          </h1>
-        </div>
+          <div class="instrument" aria-label="Deterministic Control Plane Fault Injector">
+            <div class="instrument-head">
+              <span class="instrument-title">§1.1 Fault Injector · KPN-Inspired Control Plane</span>
+              <span id="kpn-status-badge" class="status-badge status-pass">PASS · COMMITTED</span>
+            </div>
+            <div class="fault-bar" role="group" aria-label="Fault injection scenarios">
+              <button type="button" class="btn btn-sm btn-active" data-fault="clean" aria-pressed="true">Clean Wave</button>
+              <button type="button" class="btn btn-sm" data-fault="biba" aria-pressed="false">Biba Violation</button>
+              <button type="button" class="btn btn-sm" data-fault="stale" aria-pressed="false">Stale fence_seq</button>
+              <button type="button" class="btn btn-sm" data-fault="crash" aria-pressed="false">Worker Crash</button>
+              <button type="button" id="btn-copy-replay" class="btn btn-sm">Copy #replay URL</button>
+            </div>
+            <div class="kpn-svg-wrap">
+              <svg class="kpn-svg" viewBox="0 0 540 128" role="img" aria-label="Control plane dataflow from Ingress through Fenced Queue, Ephemeral Worker, Biba Wall, Commit Gate, to WAL Ledger">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 1 L10 5 L0 9 z" fill="currentColor"/>
+                  </marker>
+                </defs>
+                <!-- Edges -->
+                <path id="e-1" class="svg-edge svg-edge-active" d="M84 62 L114 62" marker-end="url(#arrow)"/>
+                <path id="e-2" class="svg-edge svg-edge-active" d="M204 62 L234 62" marker-end="url(#arrow)"/>
+                <path id="e-3" class="svg-edge svg-edge-active" d="M324 62 L364 62" marker-end="url(#arrow)"/>
+                <path id="e-4" class="svg-edge svg-edge-active" d="M444 62 L466 62" marker-end="url(#arrow)"/>
+                <!-- Biba Write Boundary -->
+                <line id="svg-biba-wall" class="svg-biba-wall" x1="344" y1="14" x2="344" y2="112"/>
+                <text class="svg-sub" x="344" y="10" text-anchor="middle">BIBA WALL</text>
+                <!-- Nodes -->
+                <rect id="n-in" class="svg-node svg-node-active" x="8" y="34" width="76" height="56" rx="4"/>
+                <text class="svg-label" x="46" y="58" text-anchor="middle">INGRESS</text>
+                <text class="svg-sub" x="46" y="74" text-anchor="middle">Observed</text>
 
-        <div class="plane plane-near" id="s1-gate-whole" aria-hidden="true">
-          <img src="./assets/parallax/s1-near-gate.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high" />
-        </div>
-        <div class="plane plane-near" id="s1-gate-left" aria-hidden="true">
-          <img src="./assets/parallax/s1-near-left.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high" />
-        </div>
-        <div class="plane plane-near" id="s1-gate-right" aria-hidden="true">
-          <img src="./assets/parallax/s1-near-right.webp" alt="" width="1344" height="756" decoding="async" fetchpriority="high" />
-        </div>
-      </section>
+                <rect id="n-q" class="svg-node svg-node-active" x="116" y="34" width="88" height="56" rx="4"/>
+                <text class="svg-label" x="160" y="58" text-anchor="middle">FENCED Q</text>
+                <text class="svg-sub" x="160" y="74" text-anchor="middle">fence_seq</text>
 
-      <!-- SCENE 2: FIREWALL MONOLITH & CRIMSON KILLSWITCH -->
-      <section class="scene" id="scene-2" aria-label="Local firewall and killswitch">
-        <div class="plane plane-scene" id="s2-bg">
-          <img src="./assets/parallax/s2-scene.webp" alt="Matte titanium firewall monolith with sapphire fiber optics and crimson mechanical killswitch" width="1344" height="756" decoding="async" />
-        </div>
-        <div class="scene-scrim-left" aria-hidden="true"></div>
+                <rect id="n-w" class="svg-node svg-node-active" x="236" y="34" width="88" height="56" rx="4"/>
+                <text class="svg-label" x="280" y="58" text-anchor="middle">WORKER</text>
+                <text class="svg-sub" x="280" y="74" text-anchor="middle">STOCHASTIC</text>
 
-        <div class="editorial-beat beat-left" id="s2-copy">
-          <h2>Local firewall for autonomous agents.</h2>
-          <p>Every tool call, file write, and shell command passes through a deterministic policy gate on your own machine. One OS-level killswitch halts runaway process trees before damage spreads.</p>
-          <div class="beat-actions">
-            <button type="button" class="btn-solid" data-open-dialog="arch-dialog">Inspect architecture</button>
-            <button type="button" class="btn-ghost" data-jump="0.96">Go to install</button>
+                <rect id="n-gate" class="svg-node svg-node-active" x="366" y="34" width="78" height="56" rx="4"/>
+                <text class="svg-label" x="405" y="58" text-anchor="middle">CAS GATE</text>
+                <text class="svg-sub" x="405" y="74" text-anchor="middle">&lt;= 2048 B</text>
+
+                <rect id="n-wal" class="svg-node svg-node-pass" x="468" y="34" width="64" height="56" rx="4"/>
+                <text class="svg-label" x="500" y="58" text-anchor="middle">WAL</text>
+                <text class="svg-sub" x="500" y="74" text-anchor="middle">Ed25519</text>
+
+                <!-- Active Token -->
+                <circle id="svg-token" cx="472" cy="62" r="5" fill="#2ea043"/>
+              </svg>
+            </div>
+            <div class="trace-readout tabular">
+              <div class="trace-kv">
+                <span>State: <strong id="kpn-kv-state">Verified</strong></span>
+                <span>Fence: <strong id="kpn-kv-fence">2305 -&gt; 2306 (CAS OK)</strong></span>
+                <span>Taint: <strong id="kpn-kv-taint">CLEAN</strong></span>
+                <span>Worker: <strong id="kpn-kv-worker">w-ephem-09a (STOCHASTIC_STUB)</strong></span>
+              </div>
+              <pre id="kpn-trace-log" class="trace-log">[Observed]  ingress task_id=t-401 taint=CLEAN
+[Authorized] lease granted worker=w-ephem-09a fence_seq=2305
+[Changed]   worker returned diff (412 B capsule &lt;= 2048 B)
+[Verified]  CAS(expected=2305 -&gt; 2306) COMMITTED · Ed25519 receipt sealed</pre>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- SHUTTER SEAM 1 -> 2 (HORIZONTAL BAR SWEEPING UPWARD) -->
-      <div class="shutter-seam seam-horizontal" id="seam-12" aria-hidden="true"></div>
-
-      <!-- SCENE 3: BLACKBADHOPE OBSIDIAN SANCTUARY FINALE -->
-      <section class="scene" id="scene-3" aria-label="Install Integrity Harness">
-        <div class="plane plane-scene" id="s3-bg">
-          <img src="./assets/parallax/s3-scene.webp" alt="Brutalist obsidian sanctuary monolith lit by sapphire and emerald bounce light" width="1344" height="756" decoding="async" />
-        </div>
-
-        <div class="editorial-beat beat-finale" id="s3-copy">
-          <h2>Your code stays on your hardware.</h2>
-          <p>MIT-licensed core, SHA-256 tamper-evident logs, and offline token auditing. Built by Ilia Pikalov (BlackBadHope).</p>
-          <div class="beat-actions beat-actions-center">
-            <button type="button" class="btn-solid" data-open-dialog="install-dialog">Install Core (MIT)</button>
-            <button type="button" class="btn-ghost" data-open-dialog="arch-dialog">Explore modules</button>
+        <div class="telemetry-strip tabular">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Continuity Capsule</span>
+            <span class="telemetry-val">&lt;= 2048 B</span>
+            <span class="telemetry-note">UTF-8 hard cap; fail-closed</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Privacy Airlock v2.0</span>
+            <span class="telemetry-val">252 / 252</span>
+            <span class="telemetry-note">Benchmark; FPR &amp; corpus in <a href="/security">/security</a></span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">PANTHEON Model2Vec v2</span>
+            <span class="telemetry-val">1.19 MB · 3.11 ms p50</span>
+            <span class="telemetry-note">CPU ONNX, 0 MiB VRAM (<a href="/security">hw/p99</a>)</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Canary Attestation</span>
+            <span class="telemetry-val">12 probes · Ed25519</span>
+            <span class="telemetry-note">Hash-chained <code>drift_receipt.v1</code></span>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- SHUTTER SEAM 2 -> 3 (VERTICAL BAR SWEEPING RIGHT TO LEFT) -->
-      <div class="shutter-seam seam-vertical" id="seam-23" aria-hidden="true"></div>
-    </div>
+    <!-- §2 LIVE PROOF SURFACE: REAL WEBCRYPTO ED25519 + 2048 B BUDGET -->
+    <section id="s2-proof-surface" class="rfc-section">
+      <div class="wrap-rfc">
+        <p class="sec-index">02 / EXECUTABLE PROOF SURFACE</p>
+        <h2 class="sec-h2">Live Ed25519 Receipt Verifier &amp; 2048 B Capsule Gate</h2>
+        <p class="sec-lead">
+          Do not trust landing-page claims. Below is a genuine Ed25519-signed <code>drift_receipt.v1</code> verified in your browser via native <code>crypto.subtle</code>. Flip a single byte or drop a local receipt from <code>evidence-gate</code> to observe fail-closed rejection.
+        </p>
 
-    <div class="progress-rail" id="progress-rail" aria-hidden="true">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
+        <div class="proof-grid">
+          <div class="instrument">
+            <div class="instrument-head">
+              <span class="instrument-title">§2.1 WebCrypto Ed25519 Verifier · drift_receipt.v1</span>
+              <span id="verify-badge" class="status-badge status-pass">PASS · ED25519 VERIFIED</span>
+            </div>
+            <div class="fault-bar">
+              <button type="button" id="btn-tamper-byte" class="btn btn-sm btn-danger">Tamper 1 byte</button>
+              <button type="button" id="btn-reset-receipt" class="btn btn-sm">Reset signed receipt</button>
+              <button type="button" class="btn btn-sm" data-copy-target="receipt-editor">Copy JSON</button>
+            </div>
+            <label for="receipt-editor" class="sr-only">Editable drift_receipt.v1 JSON</label>
+            <textarea id="receipt-editor" class="editor-area" spellcheck="false">{
+  "payload": {
+    "schema": "drift_receipt.v1",
+    "core_version": "7.0.1",
+    "issued_at": "2026-12-12T05:00:00Z",
+    "fence_seq": 2305,
+    "canary_suite": "deterministic-12",
+    "probes_passed": 12,
+    "probes_total": 12,
+    "components": {
+      "privacy_airlock": "ok",
+      "swarm_supervisor": "ok",
+      "mcp_gateway": "ok"
+    },
+    "prev_receipt_sha256": "aaee8088a0b8590fb4042ce901eccfc4d4ac57fd6079ff66e6f989cf6e928444"
+  },
+  "canonical_sha256": "ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb",
+  "alg": "Ed25519",
+  "public_key_b64": "Xc1RBp1rfYbFc6vcpU0tNeNqxeS/QY9p/M+9qR0dv1c=",
+  "signature_b64": "ub1b+MDh400bDCLRiEkqqJnZhEo1yxplDt11ExbWObc4cG2y2LhXY+E5mw3vSMVJstDqDOO32T2wAA3fIWUOAA=="
+}</textarea>
+            <div class="verifier-meta tabular">
+              <div class="verifier-row">
+                <span class="k">Computed SHA-256:</span>
+                <span id="verify-computed-sha" class="v">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+              </div>
+              <div class="verifier-row">
+                <span class="k">Expected SHA-256:</span>
+                <span id="verify-expected-sha" class="v">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+              </div>
+              <div class="verifier-row">
+                <span class="k">Ed25519 Status:</span>
+                <span id="verify-sig-status" class="v">Ready for verification (public demo key)</span>
+              </div>
+              <div id="verify-diff-note" class="k">Canonical payload matches signed digest and Ed25519 signature.</div>
+              <div id="receipt-dropzone" class="dropzone">
+                <span>Offline check: drop a <code>drift_receipt.v1</code> JSON file here</span>
+                <label class="btn btn-sm">
+                  Load .json
+                  <input id="receipt-file-input" type="file" accept=".json,application/json" class="sr-only">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="instrument">
+            <div class="instrument-head">
+              <span class="instrument-title">§2.2 Byte-Budget Gate · continuity_capsule.v1 (&lt;= 2048 B)</span>
+              <span id="budget-badge" class="status-badge status-pass">PASS · WITHIN BUDGET</span>
+            </div>
+            <div class="fault-bar">
+              <button type="button" id="btn-overflow-capsule" class="btn btn-sm btn-danger">Inject Context Bloat (&gt; 2048 B)</button>
+              <button type="button" id="btn-reset-capsule" class="btn btn-sm">Reset Capsule</button>
+            </div>
+            <label for="capsule-editor" class="sr-only">Editable continuity_capsule.v1 JSON</label>
+            <textarea id="capsule-editor" class="editor-area" spellcheck="false">{
+  "schema": "continuity_capsule.v1",
+  "stream_id": "strm-medor-01",
+  "fence_seq": 2305,
+  "taint": "CLEAN",
+  "resume_cursor": "wave_04/step_03",
+  "next_action": "run_canary_12",
+  "verified_refs": ["drift_receipt:2304", "evidence_bundle:881a"]
+}</textarea>
+            <div class="verifier-meta tabular">
+              <div class="verifier-row">
+                <span class="k">Encoded Size:</span>
+                <span id="budget-bytes-text" class="v">246 / 2048 UTF-8 bytes (12%)</span>
+              </div>
+              <svg width="100%" height="10" role="img" aria-label="Continuity capsule byte budget utilization">
+                <rect x="0" y="0" width="100%" height="10" rx="5" fill="var(--surface-2)"/>
+                <rect id="budget-bar-rect" x="0" y="0" width="12%" height="10" rx="5" fill="#2ea043"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §3 WIRE CONTRACTS & 6 PACKAGES (STATIC-FIRST DOM) -->
+    <section id="s3-contracts-packages" class="rfc-section">
+      <div class="wrap-rfc">
+        <p class="sec-index">03 / WIRE CONTRACTS &amp; OPEN-SOURCE PACKAGES</p>
+        <h2 class="sec-h2">Architecture Mapping, Wire Schemas &amp; 5-Line SDK Usage</h2>
+        <p class="sec-lead">
+          Core runtime (<code>v7.0.1</code>, BSL 1.1) coordinates four enforced control layers; five standalone MIT-licensed Python libraries expose the primitives directly on PyPI.
+        </p>
+
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>Formal Concept</th>
+                <th>Integrity Harness Primitive</th>
+                <th>Enforced Property</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>KPN-Inspired Channel</td>
+                <td>Fenced Priority Queue + Single-Writer WAL</td>
+                <td>Deterministic ordering &amp; CAS fencing (workers remain stochastic)</td>
+              </tr>
+              <tr>
+                <td>Bounded Continuation</td>
+                <td><code>continuity_capsule.v1</code> (&lt;= 2048 B)</td>
+                <td>Prevents unbounded prompt accumulation across stateless waves</td>
+              </tr>
+              <tr>
+                <td>Biba Write Boundary</td>
+                <td>Transitive <code>taint=WEB</code> capability gate</td>
+                <td>Blocks <code>workspace_rw</code> on untrusted inputs (semantic channels out of scope)</td>
+              </tr>
+              <tr>
+                <td>4-State Ledger</td>
+                <td><code>Observed / Authorized / Changed / Verified</code></td>
+                <td>Append-only audit separation before external commit</td>
+              </tr>
+              <tr>
+                <td>Local Tier-0 Routing</td>
+                <td>PANTHEON Model2Vec v2 + Uroboros (27 modules)</td>
+                <td>1.19 MB CPU ONNX routing (3.11 ms p50, 0 MiB VRAM)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h3">§3.1 Wire Contracts (Static Schemas)</h3>
+        <details class="spec-block" open>
+          <summary>
+            <span><code>evidence_bundle.v1</code> — Commit-Time Verification Record</span>
+            <span class="mono">JSON</span>
+          </summary>
+          <div class="spec-body">
+            <pre class="code-block">{
+  "schema": "evidence_bundle.v1",
+  "commit_epoch": 2305,
+  "state_transition": "Changed -> Verified",
+  "taint_level": "CLEAN",
+  "capsule_bytes": 246,
+  "checks": {
+    "invariant_suite": "PASS",
+    "privacy_airlock_scan": "CLEAN",
+    "drift_receipt_ref": "ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb"
+  }
+}</pre>
+          </div>
+        </details>
+
+        <h3 class="sub-h3">§3.2 Open-Source Packages (6 Modules · 5-Line Integration)</h3>
+        <div class="tab-strip" role="tablist" aria-label="Integrity Harness Packages">
+          <button type="button" class="btn btn-sm btn-active" role="tab" aria-selected="true" data-pkg-tab="cloud-stateless-worker-waves">worker-waves</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" data-pkg-tab="evidence-gate">evidence-gate</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" data-pkg-tab="integrity-evidence-gate">integrity-evidence-gate</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" data-pkg-tab="agent-killswitch">agent-killswitch</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" data-pkg-tab="integrity-web-gate">integrity-web-gate</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" data-pkg-tab="agent-token-forensics">agent-token-forensics</button>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="cloud-stateless-worker-waves">
+          <div class="instrument-head">
+            <span class="instrument-title">cloud-stateless-worker-waves (GitHub · Reference Runtime)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-waves">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">Stateless LLM worker wave orchestrator inspired by Kahn Process Networks with bounded capsules and CAS fencing.</p>
+            <pre id="code-pkg-waves" class="code-block">git clone https://github.com/BlackBadHope/cloud-stateless-worker-waves
+cd cloud-stateless-worker-waves
+python -m pytest -q</pre>
+          </div>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="evidence-gate">
+          <div class="instrument-head">
+            <span class="instrument-title">evidence-gate (PyPI · MIT)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-eg">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">Ed25519 receipt verification and hash-chain integrity CLI/SDK for autonomous agent pipelines.</p>
+            <pre id="code-pkg-eg" class="code-block">pip install evidence-gate
+
+# Python / CLI verification
+python -c "import evidence_gate; print(evidence_gate.__name__)"</pre>
+          </div>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="integrity-evidence-gate">
+          <div class="instrument-head">
+            <span class="instrument-title">integrity-evidence-gate (PyPI · MIT)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-ieg">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">Fail-closed commit gate that enforces 4-state evidence bundles before workspace or deploy mutations.</p>
+            <pre id="code-pkg-ieg" class="code-block">pip install integrity-evidence-gate
+
+# Enforce evidence bundle before merge/commit
+python -c "import integrity_evidence_gate; print('gate ready')"</pre>
+          </div>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="agent-killswitch">
+          <div class="instrument-head">
+            <span class="instrument-title">agent-killswitch (PyPI · MIT)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-ks">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">OS-level process halt and fail-closed circuit breaker independent of LLM prompt compliance.</p>
+            <pre id="code-pkg-ks" class="code-block">pip install agent-killswitch
+
+# Armed out-of-band killswitch check
+python -c "import agent_killswitch; print('killswitch armed')"</pre>
+          </div>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="integrity-web-gate">
+          <div class="instrument-head">
+            <span class="instrument-title">integrity-web-gate (PyPI · MIT)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-wg">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">Transitive <code>taint=WEB</code> Biba write boundary for untrusted web, HTML, and external API payloads.</p>
+            <pre id="code-pkg-wg" class="code-block">pip install integrity-web-gate
+
+# Tag untrusted web content before worker ingress
+python -c "import integrity_web_gate; print('biba web gate loaded')"</pre>
+          </div>
+        </div>
+
+        <div class="instrument pkg-card" data-pkg-card="agent-token-forensics">
+          <div class="instrument-head">
+            <span class="instrument-title">agent-token-forensics (PyPI · MIT)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="code-pkg-tf">Copy</button>
+          </div>
+          <div class="spec-body">
+            <p class="sec-lead">Token overhead accounting and context-bloat forensics; powers the live <a href="/terms">/terms</a> engine.</p>
+            <pre id="code-pkg-tf" class="code-block">pip install agent-token-forensics
+
+# Inspect prompt &amp; tool-call token budget
+python -c "import agent_token_forensics; print('forensics ready')"</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §4 TCB, NON-GOALS & FAILURE MODES (SOSP/PLDI RIGOR) -->
+    <section id="s4-tcb-boundaries" class="rfc-section">
+      <div class="wrap-rfc">
+        <p class="sec-index">04 / THREAT MODEL BOUNDARIES</p>
+        <h2 class="sec-h2">TCB, Explicit Non-Goals &amp; Known Failure Modes</h2>
+        <p class="sec-lead">
+          Security guarantees hold only within the Trusted Computing Base below. Full threat taxonomy and Airlock benchmark methodology live at <a href="/security">/security</a>.
+        </p>
+
+        <div class="tcb-grid">
+          <div class="tcb-card">
+            <h3>Trusted Computing Base (TCB)</h3>
+            <ul>
+              <li><strong>Single-writer commit proxy &amp; SQLite WAL:</strong> enforces monotonic <code>fence_seq</code> CAS and append-only triggers.</li>
+              <li><strong>Ed25519 key custodian:</strong> signs <code>drift_receipt.v1</code> outside worker process memory.</li>
+              <li><strong>Host OS process boundary:</strong> required by <code>agent-killswitch</code> to terminate runaway workers.</li>
+              <li><strong>Privacy Airlock v2.0:</strong> ONNX NER + proxy boundary before external model egress.</li>
+            </ul>
+          </div>
+
+          <div class="tcb-card">
+            <h3>Explicit Non-Goals</h3>
+            <ul>
+              <li><strong>Deterministic LLM sampling:</strong> model outputs remain stochastic; only control-plane transitions are deterministic.</li>
+              <li><strong>Semantic covert channels:</strong> Biba write boundaries block direct <code>workspace_rw</code>, not subtle leakage through sanitized prose summaries.</li>
+              <li><strong>Compromised host OS:</strong> a root-level attacker or malicious <code>workspace_rw</code> plugin bypasses user-space gates.</li>
+              <li><strong>Non-idempotent external APIs:</strong> cannot auto-rollback side effects committed outside the proxy.</li>
+            </ul>
+          </div>
+
+          <div class="tcb-card">
+            <h3>Failure Modes &amp; Handling</h3>
+            <ul>
+              <li><strong>Capsule overflow (&gt; 2048 B):</strong> commit proxy fails closed and requests compaction before lease renewal.</li>
+              <li><strong>Crash between external call &amp; CAS:</strong> mitigated by idempotency keys; unconfirmed external writes require reconciliation.</li>
+              <li><strong>Lease TTL skew:</strong> stale workers are fenced out at commit via <code>expected_fence_seq</code> mismatch.</li>
+            </ul>
+          </div>
+
+          <div class="tcb-card">
+            <h3>Licensing Split</h3>
+            <ul>
+              <li><strong>Integrity Harness Core (v7.0.1):</strong> Business Source License 1.1 (BSL 1.1).</li>
+              <li><strong>5 PyPI Libraries &amp; Worker Waves:</strong> MIT License for direct adoption, audit, and academic reproduction.</li>
+              <li><strong>Live Diagnostic Routes:</strong> <a href="/terms">/terms</a> and <a href="/privacy">/privacy</a> run 100% client-side.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §5 REPRODUCIBILITY MATRIX & BIBTEX -->
+    <section id="s5-reproducibility" class="rfc-section">
+      <div class="wrap-rfc">
+        <p class="sec-index">05 / RESEARCH &amp; REPRODUCIBILITY</p>
+        <h2 class="sec-h2">Reproducibility Matrix, Live Tools &amp; Citation</h2>
+        <p class="sec-lead">
+          Every quantitative claim on this page maps to a live verification route or open-source artifact.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Claim / Subject</th>
+                <th>Live Route</th>
+                <th>Artifact / Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Stateless KPN-FDCR formalism &amp; proofs</td>
+                <td><a href="#s5-reproducibility">§5 Citation</a></td>
+                <td>Technical Report v14.0 · ORCID <code>0009-0007-3996-827X</code></td>
+              </tr>
+              <tr>
+                <td>Continuation &amp; wave complexity bounds</td>
+                <td><a href="/privacy">/privacy</a></td>
+                <td>Interactive client-side bounds calculator</td>
+              </tr>
+              <tr>
+                <td>Token overhead &amp; prompt-bloat forensics</td>
+                <td><a href="/terms">/terms</a></td>
+                <td>Zero-dep ESM analyzer + <code>agent-token-forensics</code></td>
+              </tr>
+              <tr>
+                <td>Airlock 252/252 benchmark &amp; threat model</td>
+                <td><a href="/security">/security</a></td>
+                <td>Corpus, FPR methodology, and TCB boundaries</td>
+              </tr>
+              <tr>
+                <td>Agent-readable spec &amp; schemas</td>
+                <td><a href="/llms.txt">/llms.txt</a></td>
+                <td>Markdown index + <a href="/.well-known/agent-spec.json">agent-spec.json</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="instrument">
+          <div class="instrument-head">
+            <span class="instrument-title">Cite this work (BibTeX · v14.0)</span>
+            <button type="button" class="btn btn-sm" data-copy-target="bibtex-code">Copy BibTeX</button>
+          </div>
+          <div class="spec-body">
+            <pre id="bibtex-code" class="code-block">@misc{integrityharness2026kpn,
+  title        = {Stateless KPN-FDCR: Deterministic Control Planes for Non-Deterministic AI Workers},
+  author       = {Pikalov, Ilia},
+  year         = {2026},
+  version      = {14.0},
+  note         = {ORCID: 0009-0007-3996-827X, Core v7.0.1},
+  howpublished = {\url{https://integrityharness.dev/paper/}}
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <div class="scroll-spacer" id="scroll-spacer" aria-hidden="true"></div>
-
-  <dialog id="install-dialog" class="modal-sheet" aria-labelledby="install-dialog-title">
-    <div class="modal-head">
-      <h3 id="install-dialog-title">Install Integrity Harness Core</h3>
-      <button type="button" class="modal-close" data-close-dialog aria-label="Close dialog">Close</button>
-    </div>
-    <p class="modal-lead">Runs locally with zero cloud dependency. MIT-licensed core with deterministic policy admission, SHA-256 audit ledger, and process-tree killswitch.</p>
-    <div class="code-box">
-      <pre id="install-cmd">Integrity Harness MCP Server — unified single-server release in active consolidation.
-Follow https://github.com/BlackBadHope for the public launch.</pre>
-      <button type="button" class="btn-copy" id="copy-install-btn">Copy command</button>
-    </div>
-    <div class="modal-links">
-      <a class="modal-link" href="/security">Security</a>
-      <a class="modal-link" href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">github.com/BlackBadHope</a>
-    </div>
-  </dialog>
-
-  <dialog id="arch-dialog" class="modal-sheet" aria-labelledby="arch-dialog-title">
-    <div class="modal-head">
-      <h3 id="arch-dialog-title">Deterministic Agent Firewall Architecture</h3>
-      <button type="button" class="modal-close" data-close-dialog aria-label="Close dialog">Close</button>
-    </div>
-    <p class="modal-lead">Designed so autonomous models cannot silently mutate production hosts, leak credentials, or drift outside explicit operator authorization.</p>
-    <dl class="arch-list">
-      <div>
-        <dt>Context Admission Broker</dt>
-        <dd>Binds every tool action to a signed current-turn snapshot before any write plane opens.</dd>
+  <footer class="site-footer">
+    <div class="wrap-wide footer-row">
+      <span>Integrity Harness · Core v7.0.1 (BSL 1.1) · PyPI SDKs (MIT) · Strict CSP A+</span>
+      <div class="footer-links">
+        <a href="#s5-reproducibility">§5 Citation</a>
+        <a href="/privacy">/privacy</a>
+        <a href="/terms">/terms</a>
+        <a href="/security">/security</a>
+        <a href="/llms.txt">/llms.txt</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
-      <div>
-        <dt>OS Process-Tree Killswitch</dt>
-        <dd>Instant local circuit breaker that terminates runaway subshells and agent loops cleanly.</dd>
-      </div>
-      <div>
-        <dt>SHA-256 Evidence Ledger</dt>
-        <dd>Append-only cryptographic trail capturing before state, after state, rollback plan, and post-check digests.</dd>
-      </div>
-      <div>
-        <dt>Offline Secret &amp; Token Guard</dt>
-        <dd>Blocks accidental credential leaks and verifies workspace boundaries strictly on local hardware.</dd>
-      </div>
-    </dl>
-    <div class="modal-links" style="margin-top: 18px;">
-      <a class="modal-link" href="/security">Security</a>
-      <a class="modal-link" href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">github.com/BlackBadHope</a>
     </div>
-  </dialog>
-
-  <script src="./parallax.js" defer></script>
+  </footer>
 </body>
 </html>

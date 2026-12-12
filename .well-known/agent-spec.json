@@ -1,0 +1,34 @@
+{
+  "schema": "integrity_harness.agent_spec.v1",
+  "name": "Integrity Harness",
+  "author": "Ilia Pikalov",
+  "author_orcid": "0009-0007-3996-827X",
+  "tagline": "Deterministic Control Plane for Non-Deterministic AI Workers",
+  "version": "7.0.1",
+  "core_license": "BSL-1.1",
+  "sdk_license": "MIT",
+  "canonical_url": "https://integrityharness.dev/",
+  "routes": {
+    "home": "/",
+    "security": "/security",
+    "llms_txt": "/llms.txt",
+    "privacy": "/privacy",
+    "terms": "/terms"
+  },
+  "invariants": [
+    { "id": "inv-4state", "name": "4-State Separation", "rule": "Observed, Authorized, Changed, and Verified transitions are distinct append-only states." },
+    { "id": "inv-capsule-budget", "name": "Bounded Continuity Capsule", "rule": "UTF-8 byte length <= 2048 B; commit proxy fails closed on overflow." },
+    { "id": "inv-fence-cas", "name": "Monotonic Fencing & CAS", "rule": "Single-writer commit requires worker fence_seq == expected_fence_seq." },
+    { "id": "inv-biba-web", "name": "Biba Write Boundary", "rule": "Transitive taint=WEB blocks workspace_rw mutations; semantic channels out of scope." },
+    { "id": "inv-ed25519-drift", "name": "Canary Drift Attestation", "rule": "drift_receipt.v1 signs 12 deterministic canary probes and prev_receipt_sha256 with Ed25519." }
+  ],
+  "wire_contracts": ["continuity_capsule.v1", "drift_receipt.v1", "evidence_bundle.v1"],
+  "packages": [
+    { "name": "cloud-stateless-worker-waves", "registry": "github", "url": "https://github.com/BlackBadHope/cloud-stateless-worker-waves" },
+    { "name": "agent-killswitch", "registry": "pypi", "install": "pip install agent-killswitch" },
+    { "name": "evidence-gate", "registry": "pypi", "install": "pip install evidence-gate" },
+    { "name": "integrity-evidence-gate", "registry": "pypi", "install": "pip install integrity-evidence-gate" },
+    { "name": "agent-token-forensics", "registry": "pypi", "install": "pip install agent-token-forensics" },
+    { "name": "integrity-web-gate", "registry": "pypi", "install": "pip install integrity-web-gate" }
+  ]
+}
