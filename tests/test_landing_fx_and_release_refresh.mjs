@@ -96,7 +96,7 @@ test("Winter snow, desktop cursor, and mobile touch FX satisfy strict self-only 
   assert.ok(js.includes("visibilitychange"), "site-shell.js must pause FX on visibilitychange");
   assert.ok(js.includes("cancelAnimationFrame"), "site-shell.js must cancel animation frames on stop/pause");
   assert.ok(css.includes("pointer-events: none"), "site-shell.css must enforce pointer-events: none on FX overlays");
-  assert.ok(css.includes("#8290a6"), "site-shell.css must use WCAG AA --text-dim #8290a6");
+  assert.ok(css.includes("#94a3b8"), "site-shell.css must use WCAG AA/AAA --text-dim #94a3b8");
   assert.ok(css.includes("1080px"), "site-shell.css must collapse 7-link header nav at 1080px");
 });
 

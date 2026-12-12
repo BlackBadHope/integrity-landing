@@ -20,44 +20,44 @@ MONO = 'ui-monospace, "Cascadia Code", Consolas, monospace'
 
 THEMES = {
     "dark": {
-        "bg": "#0d1117",
-        "surface": "#161b22",
-        "border": "#30363d",
-        "dot": "#21262d",
+        "bg": "#0b0f17",
+        "surface": "#131a26",
+        "border": "#243044",
+        "dot": "#243044",
         "dot_op": "0.55",
-        "text": "#f0f6fc",
-        "muted": "#9198a1",
-        "dim": "#6e7681",
+        "text": "#e6edf3",
+        "muted": "#94a3b8",
+        "dim": "#94a3b8",
         "accent": "#39c5cf",
         "accent_bg": "rgba(57,197,207,0.12)",
         "accent_bd": "rgba(57,197,207,0.38)",
         "neutral_bg": "rgba(145,152,161,0.10)",
-        "red": "#f85149",
-        "red_bg": "rgba(248,81,73,0.12)",
-        "red_bd": "rgba(248,81,73,0.38)",
-        "green": "#3fb950",
-        "green_bg": "rgba(63,185,80,0.12)",
+        "red": "#ff5c5c",
+        "red_bg": "rgba(255,92,92,0.12)",
+        "red_bd": "rgba(255,92,92,0.38)",
+        "green": "#00e599",
+        "green_bg": "rgba(0,229,153,0.12)",
         "green_bd": "rgba(63,185,80,0.38)",
     },
     "light": {
         "bg": "#ffffff",
-        "surface": "#f6f8fa",
-        "border": "#d0d7de",
-        "dot": "#e6ebf1",
+        "surface": "#f8fafc",
+        "border": "#cbd5e1",
+        "dot": "#cbd5e1",
         "dot_op": "0.75",
-        "text": "#1f2328",
-        "muted": "#59636e",
-        "dim": "#6e7781",
+        "text": "#0f172a",
+        "muted": "#475569",
+        "dim": "#475569",
         "accent": "#0e7490",
         "accent_bg": "#ecfeff",
         "accent_bd": "#67e8f9",
         "neutral_bg": "#eaeef2",
-        "red": "#cf222e",
+        "red": "#b91c1c",
         "red_bg": "#ffebe9",
         "red_bd": "#ffaba8",
-        "green": "#1a7f37",
-        "green_bg": "#dafbe1",
-        "green_bd": "#82e596",
+        "green": "#007a52",
+        "green_bg": "#d1fae5",
+        "green_bd": "#6ee7b7",
     },
 }
 
@@ -265,8 +265,8 @@ def build_badge(label: str, value: str, value_color_dark: str, value_color_light
     clip_id = "clip-" + re.sub(r"[^a-z0-9]+", "", (label + value).lower())
     light_val_map = {
         "#39c5cf": "#0e7490",
-        "#3fb950": "#1a7f37",
-        "#f0f6fc": "#1f2328",
+        "#00e599": "#007a52",
+        "#e6edf3": "#0f172a",
     }
     vc_light = value_color_light or light_val_map.get(value_color_dark.lower(), "#0e7490")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="24" viewBox="0 0 {w} 24" role="img" aria-label="{escape(label)}: {escape(value)}">
@@ -316,7 +316,7 @@ def build_og_svg(
         text = f"{label}: {val}" if label else val
         pw = max(168, int(len(text) * 10.6) + 38)
         stroke_col = accent if idx == 0 else "rgba(255,255,255,0.14)"
-        val_col = accent if idx == 0 else "#f0f6fc"
+        val_col = accent if idx == 0 else "#e6edf3"
         pills.append(
             f'<rect x="{px}" y="468" width="{pw}" height="46" rx="8" fill="#0c0d10" stroke="{stroke_col}" stroke-width="1.2"/>'
             f'<text x="{px + pw / 2:.1f}" y="497" text-anchor="middle" font-family=\'{MONO}\' font-size="16.5" font-weight="600" fill="{val_col}">{escape(text)}</text>'
@@ -461,8 +461,8 @@ def main() -> None:
         "architecture-light.svg": build_architecture("light", args.service_version, args.html_pages),
         "badge-site.svg": build_badge("live", "integrityharness.dev", "#39c5cf"),
         "badge-runtime.svg": build_badge("runtime", "Cloudflare Pages", "#39c5cf"),
-        "badge-deps.svg": build_badge("deps", "0 runtime", "#f0f6fc"),
-        "badge-tests.svg": build_badge("tests", f"{args.tests_passing} passing", "#3fb950"),
+        "badge-deps.svg": build_badge("deps", "0 runtime", "#e6edf3"),
+        "badge-tests.svg": build_badge("tests", f"{args.tests_passing} passing", "#00e599"),
         "badge-csp.svg": build_badge("security", "self-only CSP", "#39c5cf"),
     }
 

@@ -6,7 +6,7 @@
       --bg-r: #ffffff;
       --bd: #d0d7de;
       --fg-l: #57606a;
-      --fg-r: #1f2328;
+      --fg-r: #0f172a;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -14,7 +14,7 @@
         --bg-r: #0d1117;
         --bd: #30363d;
         --fg-l: #9198a1;
-        --fg-r: #f0f6fc;
+        --fg-r: #e6edf3;
       }
     }
   </style>

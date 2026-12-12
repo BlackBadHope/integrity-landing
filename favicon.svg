@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Integrity Harness">
+  <rect width="64" height="64" rx="12" fill="#0B0F17"/>
+  <!-- Left chamfered cyan bracket -->
+  <path d="M23 11H15L7 23V41L15 53H23V45H18L14 39V25L18 19H23V11Z" fill="#38BDF8"/>
+  <!-- Centered emerald GREEN GATE bar -->
+  <rect x="28" y="11" width="8" height="42" rx="1.5" fill="#00E599"/>
+  <!-- Right chamfered cyan bracket -->
+  <path d="M41 11H49L57 23V41L49 53H41V45H46L50 39V25L46 19H41V11Z" fill="#38BDF8"/>
+</svg>

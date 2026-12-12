@@ -1,16 +1,19 @@
 :root {
-  --obsidian: #090b0f;
-  --obsidian-panel: #0e1219;
-  --obsidian-border: rgba(148, 163, 184, 0.22);
-  --ink: #eef2f7;
-  --ink-muted: #cbd5e1;
-  --sapphire: #3b82f6;
-  --sapphire-soft: rgba(59, 130, 246, 0.28);
-  --emerald: #22c55e;
-  --crimson: #ef4444;
-  --font-display: "Segoe UI Variable Display", "Bahnschrift", "Inter", system-ui, -apple-system, sans-serif;
-  --font-sans: "Segoe UI Variable Text", "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --obsidian: #0b0f17;
+  --obsidian-panel: #131a26;
+  --obsidian-border: #64748b;
+  --obsidian-divider: #243044;
+  --ink: #e6edf3;
+  --ink-muted: #94a3b8;
+  --sapphire: #38bdf8;
+  --sapphire-soft: rgba(56, 189, 248, 0.28);
+  --emerald: #00e599;
+  --emerald-ink: #0b0f17;
+  --crimson: #ff5c5c;
+  --amber: #f59e0b;
+  --font-display: "Onest", "Outfit", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Segoe UI Variable Text", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
 }
 
 *,
@@ -116,31 +119,30 @@ body {
 }
 
 .btn-solid {
-  background: var(--sapphire);
-  color: #f4f7fb;
-  border: 1px solid rgba(147, 197, 253, 0.45);
-  box-shadow: 0 8px 24px rgba(9, 11, 15, 0.5);
+  background: var(--emerald);
+  color: var(--emerald-ink);
+  border: 1px solid rgba(0, 229, 153, 0.65);
+  box-shadow: 0 8px 24px rgba(11, 15, 23, 0.55);
 }
 
 .btn-solid:hover,
 .btn-solid:focus-visible {
-  background: #2563eb;
-  outline: 2px solid #93c5fd;
+  background: #00cc88;
+  outline: 2px solid var(--sapphire);
   outline-offset: 2px;
 }
 
 .btn-ghost {
-  background: rgba(14, 18, 25, 0.78);
+  background: var(--obsidian-panel);
   color: var(--ink);
-  border: 1px solid rgba(148, 163, 184, 0.34);
-  backdrop-filter: blur(8px);
+  border: 1px solid var(--obsidian-border);
 }
 
 .btn-ghost:hover,
 .btn-ghost:focus-visible {
-  background: rgba(24, 31, 44, 0.92);
-  border-color: rgba(147, 197, 253, 0.55);
-  outline: 2px solid #93c5fd;
+  background: #192233;
+  border-color: var(--sapphire);
+  outline: 2px solid var(--sapphire);
   outline-offset: 2px;
 }
 
