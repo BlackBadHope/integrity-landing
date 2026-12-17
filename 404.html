@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060c18" />
+  <title>404 — Route Not Found | Integrity Harness</title>
+  <meta name="description" content="The requested route does not exist on integrityharness.dev. Return to Overview, Live Proof, Wire &amp; SDKs, or Security." />
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261215-v4rebuild" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .err-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+    }
+    .err-card {
+      max-width: 620px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 36px 32px;
+      text-align: left;
+    }
+    .err-code {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: #fca5a5;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(24px, 3.5vw, 32px);
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .err-card p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+    .err-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-container site-nav-bar">
+      <a class="site-brand" href="/">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="color:var(--green);flex-shrink:0;">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/#architecture-stack">Architecture</a>
+      <a href="/#s3-contracts-packages">Quickstart &amp; SDKs</a>
+      <a href="/security">Security &amp; DPA</a>
+      <a href="/activate">Activate</a>
+    </nav>
+      <div class="site-cta">
+        <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
+        <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+      </div>
+    </div>
+    <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Overview</a>
+    <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
+    </div>
+  </nav>
+  </header>
+
+  <main class="err-main">
+    <section class="err-card">
+      <span class="err-code">HTTP 404 · FAIL-CLOSED ROUTE</span>
+      <h1>Page not found.</h1>
+      <p>
+        The route you requested does not exist on <code>integrityharness.dev</code>.
+        Return to the verifiable specification, live Ed25519 verifier, or open-source packages below.
+      </p>
+      <div class="err-actions">
+        <a class="site-btn site-btn-green" href="/">Back to Overview</a>
+        <a class="site-btn" href="/#s2-proof-surface">Live Ed25519 Proof</a>
+        <a class="site-btn" href="/#s3-contracts-packages">Wire &amp; SDKs</a>
+        <a class="site-btn" href="/security">Security &amp; DPA</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="site-footer-grid">
+        <div class="site-footer-brand">
+          <a class="site-brand" href="/">
+            <span class="site-brand-dot" aria-hidden="true"></span>
+            <span>Integrity Harness</span>
+          </a>
+          <p class="site-footer-desc">
+            Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+          </p>
+          <p class="site-footer-support">
+            Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+          </p>
+        </div>
+        <div class="site-footer-col">
+          <h4>Product</h4>
+          <a href="/">Overview</a>
+          <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
+          </div>
+        <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+        <div class="site-footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+          <a href="/api/v1/health">API Health</a>
+          <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
+        <span>Zero source code upload &middot; MIT Local Data Plane</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/site-shell.js?v=20261215-v4rebuild" defer></script>
+</body>
+</html>

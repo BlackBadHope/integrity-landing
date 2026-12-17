@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060c18">
+  <title>Integrity Harness — Stop Coding Agents From Lying "All Tests Pass."</title>
+  <meta name="description" content="External &lt;3s Anti-Theater verification and Ed25519-signed ShiftCardV1 receipts for Claude Code, Cursor, and Codex. 100% local-first + BYOK.">
+  <link rel="canonical" href="https://integrityharness.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://integrityharness.dev/">
+  <meta property="og:title" content="Integrity Harness — Stop Coding Agents From Lying &quot;All Tests Pass.&quot;">
+  <meta property="og:description" content="Catch test tampering before commit in &lt;3s. Cryptographic Ed25519 receipts, 300-PR AI-slop X-Ray, 100% local-first BYOK.">
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css?v=20261216-cashfirst">
+  <link rel="alternate" type="text/markdown" href="/llms.txt">
+  <link rel="describedby" type="application/json" href="/.well-known/agent-spec.json">
+  <script src="/app.js?v=20261215-v4rebuild" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#s1-control-plane">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+        <span class="brand-tag">Local-First · BYOK</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" class="nav-links" aria-label="Primary">
+        <a href="#proof">300-PR Proof</a>
+        <a href="#replay">Interactive Replay</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="/activate">Activate Key</a>
+        <a href="/security">Security</a>
+        <a href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer" class="nav-pill">Buy Pro $49/mo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section id="s1-control-plane" class="hero-band">
+      <div class="shell-wide">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-h1">Stop Coding Agents From Lying &ldquo;All Tests Pass.&rdquo;</h1>
+            <p class="hero-abstract">
+              External &lt;3s Anti-Theater gate for Claude Code, Cursor, and Codex. Catches weakened assertions before commit and issues Ed25519-signed <code>ShiftCardV1</code> receipts. 100% local-first + BYOK.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer">Get Pro &mdash; $49/mo</a>
+              <a class="btn" href="https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5" target="_blank" rel="noopener noreferrer">Book 5-Day Slop Audit &mdash; $1,500</a>
+              <a class="btn" href="/sandbox/decision-cockpit.html">Live Replay &nearr;</a>
+            </div>
+            <div class="cli-install-bar">
+              <code id="hero-cli-cmd" class="cli-cmd">uvx --from integrity-harness waveproof --replay --k 10</code>
+              <button type="button" class="btn btn-sm" data-copy-target="hero-cli-cmd">Copy</button>
+            </div>
+            <div class="hero-meta-links">
+              <a href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer">integrity-harness (Apache-2.0) &nearr;</a>
+              <a href="https://github.com/BlackBadHope/causal-damper" target="_blank" rel="noopener noreferrer">causal-damper (MIT) &nearr;</a>
+              <a href="/activate">Instant Activation &rarr;</a>
+            </div>
+          </div>
+
+          <div id="s2-proof-surface" class="instrument" aria-label="Live WebCrypto Ed25519 Receipt Verifier">
+            <div class="instrument-head">
+              <span class="instrument-title">Live WebCrypto Ed25519 Verifier · drift_receipt.v1</span>
+              <span id="verify-badge" class="status-badge status-pass">PASS · ED25519 VERIFIED</span>
+            </div>
+            <div class="fault-bar">
+              <button type="button" id="btn-tamper-byte" class="btn btn-sm btn-danger">Tamper 1 byte</button>
+              <button type="button" id="btn-reset-receipt" class="btn btn-sm">Reset signed receipt</button>
+              <button type="button" class="btn btn-sm" data-copy-target="receipt-editor">Copy JSON</button>
+              <a class="btn btn-sm" href="/sandbox/decision-cockpit.html">Decision Cockpit &nearr;</a>
+            </div>
+            <label for="receipt-editor" class="sr-only">Editable drift_receipt.v1 JSON</label>
+            <textarea id="receipt-editor" class="editor-area" spellcheck="false">{
+  "payload": {
+    "schema": "drift_receipt.v1",
+    "core_version": "7.0.1",
+    "issued_at": "2026-12-12T05:00:00Z",
+    "fence_seq": 2305,
+    "canary_suite": "deterministic-12",
+    "probes_passed": 12,
+    "probes_total": 12,
+    "components": {
+      "privacy_airlock": "ok",
+      "swarm_supervisor": "ok",
+      "mcp_gateway": "ok"
+    },
+    "prev_receipt_sha256": "aaee8088a0b8590fb4042ce901eccfc4d4ac57fd6079ff66e6f989cf6e928444"
+  },
+  "canonical_sha256": "ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb",
+  "alg": "Ed25519",
+  "public_key_b64": "Xc1RBp1rfYbFc6vcpU0tNeNqxeS/QY9p/M+9qR0dv1c=",
+  "signature_b64": "ub1b+MDh400bDCLRiEkqqJnZhEo1yxplDt11ExbWObc4cG2y2LhXY+E5mw3vSMVJstDqDOO32T2wAA3fIWUOAA=="
+}</textarea>
+            <div class="verifier-meta tabular">
+              <div class="verifier-row">
+                <span class="k">Computed SHA-256</span>
+                <span id="verify-computed-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+              </div>
+              <div class="verifier-row">
+                <span class="k">Expected SHA-256</span>
+                <span id="verify-expected-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+              </div>
+              <div class="verifier-row">
+                <span class="k">Ed25519 Status</span>
+                <span id="verify-sig-status" class="v">Verified via native browser WebCrypto API</span>
+              </div>
+              <div id="verify-diff-note" class="verifier-note">Click &ldquo;Tamper 1 byte&rdquo; to see forged agent PASS receipts fail instantly in browser.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. LIVE 300-PR BENCHMARK & PAIN -> INTERCEPT -->
+        <div id="proof" class="telemetry-rail tabular">
+          <div class="telemetry-cell">
+            <span class="telemetry-label">openclaw/openclaw</span>
+            <span class="telemetry-val"><em>43.3%</em> bot PRs</span>
+            <span class="telemetry-note">Live bot revert in 4.06h</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">cline/cline</span>
+            <span class="telemetry-val"><em>60%</em> rejected</span>
+            <span class="telemetry-note">Abandoned AI-PR waste</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">anomalyco/opencode</span>
+            <span class="telemetry-val"><em>45%</em> PR churn</span>
+            <span class="telemetry-note">Measured across 300 real PRs</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">Guardrail Router</span>
+            <span class="telemetry-val"><em>&lt;4 ms</em> CPU</span>
+            <span class="telemetry-note">0 MiB VRAM · &lt;3s commit block</span>
+          </div>
+        </div>
+
+        <div class="pain-grid">
+          <div class="bento-card">
+            <div>
+              <div class="bento-top"><span class="bento-layer">PAIN &rarr; INTERCEPT</span></div>
+              <h3 class="bento-title">Agent Weakens Assertions</h3>
+              <p class="bento-desc">External SHA-256 test-guard detects modified tests and blocks commit in &lt;3s (Exit 2) with a real traceback.</p>
+            </div>
+          </div>
+          <div class="bento-card">
+            <div>
+              <div class="bento-top"><span class="bento-layer">ZERO DRIFT</span></div>
+              <h3 class="bento-title">Long Sessions Corrupt Git</h3>
+              <p class="bento-desc">Fresh-context handoff and single-writer fencing prevent stale edits with 1-click rollback.</p>
+            </div>
+          </div>
+          <div class="bento-card">
+            <div>
+              <div class="bento-top"><span class="bento-layer">CI CHURN DAMPER</span></div>
+              <h3 class="bento-title">Tokens Burned on Slop PRs</h3>
+              <p class="bento-desc">Run free 60s <code>causal-damper</code> X-Ray on any GitHub repo to isolate thrashing PRs before review.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE REPLAY -->
+    <section id="replay" class="band">
+      <div class="shell-wide">
+        <div class="band-head">
+          <div>
+            <h2 class="band-h2">90-Second Anti-Theater Intercept</h2>
+            <p class="band-lead">Inspect every hash mismatch and simulate rollback in the zero-login Decision Cockpit.</p>
+          </div>
+          <a class="btn btn-primary" href="/sandbox/decision-cockpit.html">Open Interactive Replay &nearr;</a>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-time">0:00 &mdash; TASK</span>
+            <strong>Fix edge-case</strong>
+            <span class="telemetry-note">Coding agent edits repo under strict test contract.</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">0:20 &mdash; THEATER</span>
+            <strong>Fake &ldquo;All tests PASS&rdquo;</strong>
+            <span class="telemetry-note">Agent weakens <code>assert</code> / skips failing check.</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">0:48 &mdash; BLOCKED (&lt;3s)</span>
+            <strong>Red ShiftCardV1</strong>
+            <span class="telemetry-note">SHA-256 mismatch caught outside agent context.</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">1:15 &mdash; ROLLBACK</span>
+            <strong>Green Verified PASS</strong>
+            <span class="telemetry-note">1-click rollback, real fix, Ed25519 receipt signed.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRICING WITH DIRECT CREEM.IO CHECKOUT -->
+    <section id="pricing" class="band">
+      <div id="s3-contracts-packages" class="shell-wide">
+        <div class="band-head">
+          <div>
+            <h2 class="band-h2">Simple Pricing. Instant Creem.io Checkout.</h2>
+            <p class="band-lead">Merchant of Record billing with automatic VAT/invoices. Instant Ed25519 activation at <a href="/activate">/activate</a>.</p>
+          </div>
+          <span class="band-meta">14-DAY OFFLINE TOKEN GRACE</span>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div>
+              <span class="bento-layer">OSS WEDGES</span>
+              <h3 class="bento-title">Free OSS</h3>
+              <div class="pricing-price">$0 <span>/ forever</span></div>
+              <ul class="pricing-list">
+                <li><code>integrity-harness</code> (Apache-2.0)</li>
+                <li><code>causal-damper</code> 60s repo scanner (MIT)</li>
+                <li>Offline <code>ShiftCardV1</code> signature check</li>
+              </ul>
+            </div>
+            <div class="pricing-cta">
+              <a class="btn" href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer">GitHub OSS Repos &nearr;</a>
+            </div>
+          </div>
+
+          <div class="pricing-card pricing-featured">
+            <div>
+              <span class="bento-layer">SELF-SERVE</span>
+              <h3 class="bento-title">Integrity Pro</h3>
+              <div class="pricing-price">$49 <span>/ month</span></div>
+              <ul class="pricing-list">
+                <li>1 developer, 100% local-first + BYOK</li>
+                <li>&lt;3s Anti-Theater pre-commit gate</li>
+                <li>Signed <code>ShiftCardV1</code> + 0k handoff</li>
+                <li>&lt;4 ms deterministic failure guardrails</li>
+              </ul>
+            </div>
+            <div class="pricing-cta">
+              <a class="btn btn-primary" href="https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" target="_blank" rel="noopener noreferrer">Buy Pro &mdash; $49/mo &rarr;</a>
+            </div>
+          </div>
+
+          <div class="pricing-card">
+            <div>
+              <span class="bento-layer">TEAMS</span>
+              <h3 class="bento-title">Integrity Team</h3>
+              <div class="pricing-price">$249 <span>/ month</span></div>
+              <ul class="pricing-list">
+                <li>Up to 10 devs / 5 repositories</li>
+                <li>CI/PR anti-slop gate &amp; team packs</li>
+                <li>Tamper-evident SHA-256 audit trail</li>
+              </ul>
+            </div>
+            <div class="pricing-cta">
+              <a class="btn btn-primary" href="https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe" target="_blank" rel="noopener noreferrer">Buy Team &mdash; $249/mo &rarr;</a>
+            </div>
+          </div>
+
+          <div class="pricing-card">
+            <div>
+              <span class="bento-layer">FAST CASH · FIXED SCOPE</span>
+              <h3 class="bento-title">Slop Audit / Rollout</h3>
+              <div class="pricing-price">$1,500 <span>5-day audit · $3,500 rollout</span></div>
+              <ul class="pricing-list">
+                <li>1 repo forensics + 3&ndash;5 failure fixes</li>
+                <li>Full Anti-Theater Gate + <strong>30d Team</strong></li>
+                <li><strong>100% refund</strong> if no agent slop found</li>
+              </ul>
+            </div>
+            <div class="pricing-cta">
+              <a class="btn btn-primary" href="https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5" target="_blank" rel="noopener noreferrer">Pay via Creem Checkout &rarr;</a>
+              <a class="btn btn-sm" href="mailto:support@integrityharness.dev?subject=5-Day%20AI%20Slop%20Audit">Book 15-min Call</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HARD FAQ -->
+    <section id="faq" class="band">
+      <div class="shell-wide">
+        <div class="band-head">
+          <div>
+            <h2 class="band-h2">Four Direct Answers</h2>
+          </div>
+        </div>
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h3>Does source code leave our machine?</h3>
+            <p>Never. Integrity runs 100% locally on your BYOK keys. Cloud checks only an offline-capable Ed25519 license token (14-day offline grace).</p>
+          </div>
+          <div class="faq-item">
+            <h3>Does it work with Claude Code, Cursor, and Codex?</h3>
+            <p>Yes. Integrity sits outside the agent context as an external pre-commit and MCP gate, so no LLM can weaken its own checks.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How fast is license activation?</h3>
+            <p>Instant. Complete Creem checkout and claim your Ed25519 key immediately at <a href="/activate">/activate</a>.</p>
+          </div>
+          <div class="faq-item">
+            <h3>What is the $1,500 Audit guarantee?</h3>
+            <p>Fixed 5-day scope on 1 repo including 30 days of Team. If we find zero agent slop or CI waste, you get a 100% refund.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell-wide">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#s1-control-plane"><span>Integrity Harness</span></a>
+          <p class="footer-desc">External Anti-Theater Control Plane &amp; Ed25519 receipts for coding agents. Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#proof">300-PR Proof</a>
+          <a href="#pricing">Pricing</a>
+          <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
+          <a href="/activate">Activate Key</a>
+        </div>
+        <div class="footer-col">
+          <h4>Open Source</h4>
+          <a href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer">integrity-harness</a>
+          <a href="https://github.com/BlackBadHope/causal-damper" target="_blank" rel="noopener noreferrer">causal-damper</a>
+          <a href="/llms.txt">/llms.txt</a>
+          <a href="/.well-known/agent-spec.json">agent-spec.json</a>
+        </div>
+        <div class="footer-col">
+          <h4>Trust</h4>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ilia Pikalov (BlackBadHope) · Independent project</span>
+        <span>Zero source code upload · Strict self-only CSP</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

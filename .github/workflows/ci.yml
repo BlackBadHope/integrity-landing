@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run v3 Site Integrity, Control Plane & Cross-Language E2E tests
+        run: node --test tests/test_site_v3_integrity.mjs tests/test_middleware.mjs tests/test_control_plane.mjs tests/test_e2e_cli_vs_functions.mjs
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Cloud Control Plane CLI tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v

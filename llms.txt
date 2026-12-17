@@ -1,0 +1,23 @@
+# Integrity Harness — External Anti-Theater Control Plane for Coding Agents
+
+> Stop coding agents from lying "All tests pass." External <3s verification, Ed25519-signed ShiftCardV1 receipts, and 300-PR AI-slop forensics. 100% local-first + BYOK.
+> Built by Ilia Pikalov (GitHub: https://github.com/BlackBadHope).
+
+## Canonical Pages & Machine Specs
+- Home & Pricing: https://integrityharness.dev/
+- Interactive Decision Cockpit: https://integrityharness.dev/sandbox/decision-cockpit.html
+- License Activation: https://integrityharness.dev/activate
+- Security & Threat Model: https://integrityharness.dev/security
+- Privacy Policy: https://integrityharness.dev/privacy
+- Terms of Service: https://integrityharness.dev/terms
+- Machine-Readable Spec JSON: https://integrityharness.dev/.well-known/agent-spec.json
+- Live Ed25519 JWKS: https://integrityharness.dev/.well-known/jwks.json
+
+## Public Open-Source Wedges (2 Repos)
+- https://github.com/BlackBadHope/integrity-harness (`uvx --from integrity-harness waveproof --replay --k 10`, Apache-2.0)
+- https://github.com/BlackBadHope/causal-damper (Zero-dep Node CLI for 60s AI-agent PR churn & abandonment forensics, MIT)
+
+## Commercial Plans (Creem.io Merchant of Record)
+- Integrity Pro: $49/mo — https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3
+- Integrity Team: $249/mo — https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe
+- 5-Day AI Slop Audit ($1,500 fixed, 100% refund guarantee + 30d Team) / 2-Week Rollout ($3,500) — https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Integrity Harness">
+  <rect width="64" height="64" rx="12" fill="#060c18"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="11.25" fill="none" stroke="#e8f3ff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Left chamfered ice bracket -->
+  <path d="M23 11H15L7 23V41L15 53H23V45H18L14 39V25L18 19H23V11Z" fill="#8aa4c2"/>
+  <!-- Centered electric cyan-mint GATE bar -->
+  <rect x="28" y="11" width="8" height="42" rx="1.5" fill="#71f4d0"/>
+  <!-- Right chamfered ice bracket -->
+  <path d="M41 11H49L57 23V41L49 53H41V45H46L50 39V25L46 19H41V11Z" fill="#e8f3ff"/>
+</svg>

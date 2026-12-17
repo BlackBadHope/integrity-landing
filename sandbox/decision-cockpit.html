@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060c18">
+  <title>Proof-First Decision Cockpit — Integrity Harness</title>
+  <meta name="description" content="Zero-backend browser WebCrypto Ed25519 Decision Cockpit sandbox for Integrity Harness: inspect pre-checks, sign ephemeral go_receipt.v1 decisions, and verify 1-byte tamper detection fail-closed.">
+  <link rel="canonical" href="https://integrityharness.dev/sandbox/decision-cockpit.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://integrityharness.dev/sandbox/decision-cockpit.html">
+  <meta property="og:title" content="Proof-First Decision Cockpit — Integrity Harness">
+  <meta property="og:description" content="Client-side WebCrypto Ed25519 GO-Receipt signer and fail-closed tamper verifier for autonomous production deploy gates.">
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://integrityharness.dev/og-home.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css?v=20261215-v4wave2">
+  <link rel="stylesheet" href="/assets/css/decision-cockpit.css?v=20261215-w3">
+  <script src="/assets/js/decision-cockpit.js?v=20261215-w3" defer></script>
+</head>
+<body class="cockpit-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+        <span class="brand-tag">Decision Cockpit · Sandbox</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" class="nav-links" aria-label="Primary">
+        <a href="/#s2-proof-surface">Live Proof</a>
+        <a href="/#architecture-stack">Architecture</a>
+        <a href="/#s3-contracts-packages">Quickstart &amp; SDKs</a>
+        <a href="/security">Security &amp; DPA</a>
+        <a href="/activate">Activate</a>
+        <a href="/llms.txt" class="nav-pill">/llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cockpit-main">
+    <div class="cockpit-shell">
+      <div class="cockpit-breadcrumb">
+        <a href="/#s2-proof-surface">&larr; Back to Live Proof Surface</a>
+        <div class="cockpit-breadcrumb-meta mono">
+          <span>Zero-Backend Sandbox</span>
+          <span>&middot;</span>
+          <span>Browser WebCrypto Ed25519</span>
+          <span>&middot;</span>
+          <span>Strict CSP</span>
+        </div>
+      </div>
+
+      <!-- EXECUTIVE GATE HEADER -->
+      <section class="hud-panel gate-header" aria-labelledby="cockpit-h1">
+        <div class="gate-top-row">
+          <div class="gate-tags">
+            <span class="hud-chip hud-chip-accent">GO-2026-V241</span>
+            <span class="hud-chip hud-chip-info">FENCE SEQ 4108</span>
+            <span class="hud-chip">PUBLIC DEMO SCENARIO</span>
+          </div>
+          <span id="gate-status-pill" class="cockpit-pill" data-state="awaiting" role="status" aria-live="polite">
+            <span class="cockpit-pill-dot" aria-hidden="true"></span>
+            <span id="gate-status-text">AWAITING OWNER GO</span>
+          </span>
+        </div>
+        <h1 id="cockpit-h1" class="gate-title">Autonomous Production Deploy Gate &mdash; Release <code>v2.4.1</code> (<code>checkout-worker</code>)</h1>
+        <p class="gate-subtitle">
+          Inspect deterministic pre-checks and issue a cryptographically signed <code>go_receipt.v1</code> directly in your browser using an ephemeral WebCrypto <code>Ed25519</code> keypair. Zero data leaves this tab.
+        </p>
+      </section>
+
+      <!-- 4-CELL EXECUTIVE KPI STRIP -->
+      <section class="kpi-grid" aria-label="Release telemetry metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Blast Radius</span>
+          <span class="kpi-value">3 edge routes &middot; 0 DB writes</span>
+          <span class="kpi-note">Scoped to stateless <code>checkout-worker</code></span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Rollback Plan</span>
+          <span class="kpi-value kpi-value-accent">Atomic pointer swap &lt; 12s</span>
+          <span class="kpi-note">Pinned fallback release <code>v2.4.0</code></span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Readiness Score</span>
+          <span class="kpi-value">94%</span>
+          <div class="readiness-bar" aria-hidden="true"><div class="readiness-fill"></div></div>
+          <span class="kpi-note">Canary error budget nominal</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Deterministic Pre-Checks</span>
+          <span class="kpi-value kpi-value-pass">3 / 3 PASS</span>
+          <span class="kpi-note">Fail-closed gate invariants met</span>
+        </article>
+      </section>
+
+      <!-- MAIN TWO-COLUMN COCKPIT WORKBENCH -->
+      <div class="cockpit-grid">
+        <!-- LEFT COLUMN: PRE-CHECKS + OWNER DECISION CONTROLS -->
+        <section class="hud-panel" aria-labelledby="prechecks-heading">
+          <div class="panel-head">
+            <h2 id="prechecks-heading" class="panel-title">Deterministic Pre-Checks (3 / 3)</h2>
+            <span class="hud-chip hud-chip-accent">FAIL-CLOSED</span>
+          </div>
+
+          <ul class="check-list">
+            <li class="check-row">
+              <div class="check-info">
+                <span class="check-name">Ed25519 GO-Token valid</span>
+                <span class="check-detail">Single-use JTI bound to audience <code>checkout-worker</code> &middot; TTL 300s</span>
+              </div>
+              <span class="check-state">PASS</span>
+            </li>
+            <li class="check-row">
+              <div class="check-info">
+                <span class="check-name">SHA-256 artifact digest pinned</span>
+                <span class="check-detail"><code>sha256:9c41f0e8d31b4a72e50c8b91f4d6e023...7a2b</code> verified reproducible</span>
+              </div>
+              <span class="check-state">PASS</span>
+            </li>
+            <li class="check-row">
+              <div class="check-info">
+                <span class="check-name">Biba taint == CLEAN</span>
+                <span class="check-detail">0 untrusted <code>WEB</code> inputs crossed into <code>workspace_rw</code></span>
+              </div>
+              <span class="check-state">PASS</span>
+            </li>
+          </ul>
+
+          <div class="scope-box">
+            <span class="scope-title">Execution Envelope &amp; Change Scope</span>
+            <div class="scope-rows">
+              <div class="scope-row">
+                <span>Routes</span>
+                <span><code>/api/cart</code>, <code>/api/quote</code>, <code>/api/confirm</code></span>
+              </div>
+              <div class="scope-row">
+                <span>Database / Secrets</span>
+                <span>0 schema migrations &middot; 0 secret mutations</span>
+              </div>
+              <div class="scope-row">
+                <span>Verifier Key Mode</span>
+                <span>Ephemeral Browser WebCrypto <code>Ed25519</code></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="decision-actions">
+            <button type="button" id="btn-approve-sign" class="decision-btn-primary">
+              Approve &amp; Sign Ed25519 GO-Receipt
+            </button>
+            <div class="decision-secondary-row">
+              <button type="button" id="btn-dry-run" class="decision-btn-warn">
+                Dry-Run (RO)
+              </button>
+              <button type="button" id="btn-reject-preserve" class="decision-btn-fault">
+                Reject &amp; Preserve State
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: LIVE SIGNED RECEIPT & TAMPER VERIFIER -->
+        <section class="hud-panel" aria-labelledby="receipt-heading">
+          <div class="panel-head">
+            <h2 id="receipt-heading" class="panel-title">Live Signed go_receipt.v1</h2>
+            <span id="receipt-status-pill" class="cockpit-pill" data-state="awaiting" role="status" aria-live="polite">
+              <span class="cockpit-pill-dot" aria-hidden="true"></span>
+              <span id="receipt-status-text">AWAITING SIGNATURE</span>
+            </span>
+          </div>
+
+          <div class="receipt-toolbar">
+            <button type="button" id="btn-tamper-byte" class="receipt-btn receipt-btn-tamper" disabled>Tamper 1 Byte</button>
+            <button type="button" id="btn-restore-receipt" class="receipt-btn" disabled>Restore Signed Payload</button>
+            <button type="button" id="btn-copy-receipt" class="receipt-btn" disabled>Copy Receipt JSON</button>
+          </div>
+
+          <div class="crypto-kv">
+            <div class="crypto-row">
+              <span class="crypto-k">Decision Action</span>
+              <span id="kv-decision-action" class="crypto-v">Pending owner decision</span>
+            </div>
+            <div class="crypto-row">
+              <span class="crypto-k">Canonical SHA-256</span>
+              <span id="kv-canonical-sha" class="crypto-v crypto-v-accent">&mdash;</span>
+            </div>
+            <div class="crypto-row">
+              <span class="crypto-k">Public Key (Hex)</span>
+              <span id="kv-pubkey-hex" class="crypto-v">&mdash;</span>
+            </div>
+            <div class="crypto-row">
+              <span class="crypto-k">Verification Engine</span>
+              <span id="kv-verify-engine" class="crypto-v">Ready (click any decision button to generate &amp; verify)</span>
+            </div>
+          </div>
+
+          <p id="verify-result-note" class="crypto-note">
+            Choose <strong>Approve &amp; Sign Ed25519 GO-Receipt</strong>, <strong>Dry-Run (RO)</strong>, or <strong>Reject &amp; Preserve State</strong> to mint an immutable receipt, then test <strong>Tamper 1 Byte</strong> to observe fail-closed rejection.
+          </p>
+
+          <pre id="receipt-json-output" class="receipt-pre">{
+  "status": "awaiting_decision",
+  "schema": "go_receipt.v1",
+  "gate_id": "GO-2026-V241",
+  "target_service": "checkout-worker",
+  "release": "v2.4.1",
+  "hint": "Click 'Approve & Sign Ed25519 GO-Receipt' to sign with live browser WebCrypto Ed25519."
+}</pre>
+        </section>
+      </div>
+
+      <div class="cockpit-foot-bar">
+        <span>Zero external CDNs &middot; Zero telemetry egress &middot; Canonical Obsidian UI</span>
+        <div class="cockpit-foot-links">
+          <a href="/#s2-proof-surface">Back to Proof Surface</a>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/">Integrity Harness Home</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell-wide">
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ilia Pikalov (BlackBadHope) &middot; Integrity Harness Core v7.0.1 (BSL 1.1)</span>
+        <span>Client-side WebCrypto Ed25519 sandbox &middot; Strict self-only CSP</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

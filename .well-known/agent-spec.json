@@ -1,0 +1,42 @@
+{
+  "schema": "integrity_harness.agent_spec.v1",
+  "name": "Integrity Harness",
+  "author": "Ilia Pikalov",
+  "tagline": "Stop Coding Agents From Lying \"All Tests Pass.\"",
+  "version": "7.0.1",
+  "core_license": "BSL-1.1",
+  "oss_wedge_license": "Apache-2.0",
+  "canonical_url": "https://integrityharness.dev/",
+  "routes": {
+    "home": "/",
+    "sandbox": "/sandbox/decision-cockpit.html",
+    "activate": "/activate",
+    "security": "/security",
+    "llms_txt": "/llms.txt",
+    "jwks": "/.well-known/jwks.json",
+    "privacy": "/privacy",
+    "terms": "/terms"
+  },
+  "packages": [
+    {
+      "name": "integrity-harness",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "registry": "pypi",
+      "install": "uvx --from integrity-harness waveproof --replay --k 10",
+      "url": "https://github.com/BlackBadHope/integrity-harness"
+    },
+    {
+      "name": "causal-damper",
+      "version": "0.1.0",
+      "license": "MIT",
+      "registry": "github",
+      "url": "https://github.com/BlackBadHope/causal-damper"
+    }
+  ],
+  "plans": [
+    { "id": "pro", "price_usd": 49, "interval": "month", "checkout": "https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3" },
+    { "id": "team", "price_usd": 249, "interval": "month", "checkout": "https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe" },
+    { "id": "audit_rollout", "price_usd": 1500, "interval": "one_time", "checkout": "https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5" }
+  ]
+}

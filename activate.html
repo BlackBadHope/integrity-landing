@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060c18" />
+  <title>Activate Your License Key — Integrity Harness Cloud Control Plane</title>
+  <meta name="description" content="Claim your Integrity Harness Cloud Control Plane Bearer license key using your Creem.io Order ID and checkout email." />
+  <link rel="canonical" href="https://integrityharness.dev/activate" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://integrityharness.dev/activate" />
+  <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
+  <link rel="stylesheet" href="/site-shell.css?v=20261215-v4rebuild" />
+  <style>
+    :root {
+      --blue: #3b82f6;
+      --maxw: 840px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    main {
+      flex: 1;
+      padding: 52px 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .eyebrow strong { color: var(--green); font-weight: 600; }
+
+    h1 {
+      font-size: clamp(26px, 3.8vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin-bottom: 12px;
+    }
+    .lead {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card-highlight {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-card) 100%);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--mono);
+      transition: border-color 0.15s;
+    }
+    .field input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+      border-color: var(--green);
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+      font-family: var(--sans);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green {
+      background: var(--green);
+      color: #04130d;
+    }
+    .btn-green:hover:not(:disabled) { background: #14cf91; }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #181e2a;
+      border-color: #46556e;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .alert {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .alert.show { display: block; }
+    .alert-err {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: #fca5a5;
+    }
+    .alert-ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: #6ee7b7;
+    }
+
+    #result-panel { display: none; }
+    #result-panel.show { display: block; }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .key-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-code);
+      border: 1px solid var(--green-border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    .key-value {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+    .meta-row strong { color: var(--text); }
+
+    .quickstart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .quickstart-head h2 {
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-elev);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    pre.code-block {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #cfe0f5;
+      margin-bottom: 14px;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .help-item h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .help-item p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .help-item a, .footer-links a, .alert a {
+      color: var(--green);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid, .help-grid { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-container site-nav-bar">
+      <a class="site-brand" href="/">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="color:var(--green);flex-shrink:0;">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/#architecture-stack">Architecture</a>
+      <a href="/#s3-contracts-packages">Quickstart &amp; SDKs</a>
+      <a href="/security">Security &amp; DPA</a>
+      <a href="/activate" aria-current="page">Activate</a>
+    </nav>
+      <div class="site-cta">
+        <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
+        <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
+      </div>
+    </div>
+    <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Overview</a>
+    <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
+    <a href="/security">Security</a>
+    <div class="site-mobile-cta">
+      <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
+    </div>
+  </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="eyebrow">
+        <strong>SELF-SERVE DELIVERY</strong>
+        <span>POST /api/v1/license/claim</span>
+      </div>
+      <h1>Activate Your License Key</h1>
+      <p class="lead">
+        Paid via Creem.io? Enter the Order ID from your payment receipt and your checkout email to retrieve your
+        <code>IH-…</code> Bearer license key for the Cloud Witness &amp; Central Killswitch API.
+      </p>
+
+      <section class="card" aria-labelledby="claim-heading">
+        <h2 id="claim-heading" style="font-size:17px; margin-bottom:14px;">Claim Active License</h2>
+        <form id="claim-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="order-id">Creem Order ID</label>
+              <input
+                id="order-id"
+                name="order_id"
+                type="text"
+                placeholder="ord_01J..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <div class="field-hint">Shown on your Creem.io receipt and confirmation email.</div>
+            </div>
+            <div class="field">
+              <label for="checkout-email">Checkout Email</label>
+              <input
+                id="checkout-email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+              <div class="field-hint">Must match the email used during checkout (case-insensitive).</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="claim-submit" type="submit" class="btn btn-green">Retrieve License Key</button>
+            <a class="btn btn-secondary" href="/clients/integrity_cloud_cli.py" download>Download 1-File Python CLI</a>
+          </div>
+
+          <div id="claim-alert" class="alert" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="result-panel" class="card card-highlight" aria-live="polite">
+        <div class="result-head">
+          <h2 style="font-size:18px;">Your Tenant Bearer License Key</h2>
+          <span id="license-status-badge" class="badge">STATUS: ACTIVE</span>
+        </div>
+
+        <div class="key-box">
+          <span id="license-key-text" class="key-value"></span>
+          <button id="copy-key-btn" type="button" class="btn btn-green btn-sm">Copy License Key</button>
+        </div>
+
+        <div id="owner-token-wrap" style="display:none; margin-top: 12px;">
+          <div style="font-size:12px; color:var(--text-muted); font-family:var(--mono); margin-bottom:6px;">
+            ONE-TIME OWNER UNLOCK TOKEN (save now — shown once and burned after claim; unlocks Dashboard Resume, Team Sub-Keys &amp; Alerts)
+          </div>
+          <div class="key-box">
+            <span id="owner-token-text" class="key-value"></span>
+            <button id="copy-owner-btn" type="button" class="btn btn-secondary btn-sm">Copy Owner Token</button>
+          </div>
+        </div>
+        <div id="owner-token-claimed-note" style="display:none; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); font-family: var(--mono);">
+          Note: The one-time IHO- Owner Unlock Token was already claimed earlier and burned from server storage for security.
+        </div>
+
+        <div style="margin: 14px 0 18px; display:flex; gap:10px; flex-wrap:wrap;">
+          </div>
+
+        <div class="meta-row">
+          <span>Order: <strong id="meta-order">-</strong></span>
+          <span>Plan / Product: <strong id="meta-product">-</strong></span>
+          <span>Scope: <strong>Local Data Plane &rarr; Hash-Only Cloud Control Plane</strong></span>
+        </div>
+
+        <div class="quickstart-head">
+          <h2>30-Second Quick Start: Wire Big Red PANIC</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="tabs" role="tablist" aria-label="Shell selector">
+              <button type="button" class="tab-btn active" data-shell="bash" role="tab" aria-selected="true">Linux / macOS</button>
+              <button type="button" class="tab-btn" data-shell="pwsh" role="tab" aria-selected="false">Windows pwsh 7</button>
+            </div>
+            <button id="copy-cmd-btn" type="button" class="btn btn-secondary btn-sm">Copy Commands</button>
+          </div>
+        </div>
+
+        <pre id="quickstart-code" class="code-block"></pre>
+        <p style="font-size:12.5px; color:var(--text-muted);">
+          Requires <a href="https://pypi.org/project/integrity-killswitch/" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">integrity-killswitch</a> (MIT, Python 3.10+ stdlib, <code>pip install integrity-killswitch</code>).
+          <code>install-hooks --all</code> + <code>cloud-sync</code> latches local Master Panic automatically when you press the Dashboard's Big Red PANIC button. Optional <code>integrity_cloud_cli.py</code> hashes files locally with SHA-256 — source code and secrets never leave your machine.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="help-grid">
+          <div class="help-item">
+            <h3>Need your key or hit an error?</h3>
+            <p>
+              Webhooks typically provision keys within 2 seconds of payment. If your order is not found after 60 seconds
+              or you need a refund/receipt update, email
+              <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a> with your Order ID.
+            </p>
+          </div>
+          <div class="help-item">
+            <h3>Billing, Refunds &amp; Security</h3>
+            <p>
+              All subscriptions include a 14-day money-back guarantee and 1-click cancellation via Creem.io.
+              See <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="site-footer-grid">
+        <div class="site-footer-brand">
+          <a class="site-brand" href="/">
+            <span class="site-brand-dot" aria-hidden="true"></span>
+            <span>Integrity Harness</span>
+          </a>
+          <p class="site-footer-desc">
+            Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
+          </p>
+          <p class="site-footer-support">
+            Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
+          </p>
+        </div>
+        <div class="site-footer-col">
+          <h4>Product</h4>
+          <a href="/">Overview</a>
+          <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
+          </div>
+        <div class="site-footer-col">
+        <h4>Tools</h4>
+        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+      </div>
+        <div class="site-footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+          <a href="/api/v1/health">API Health</a>
+          <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Manage Billing</a>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
+        <span>Zero source code upload &middot; MIT Local Data Plane</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/activate.js?v=20261215-v4rebuild" defer></script>
+<script src="/site-shell.js?v=20261215-v4rebuild" defer></script>
+</body>
+</html>
