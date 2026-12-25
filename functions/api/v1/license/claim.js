@@ -90,7 +90,7 @@ export async function onRequestPost(context) {
       plan: record.plan || record.product_id || "unknown",
       limits: resolvePlanLimits(record.product_id, record.plan),
       order_id: record.order_id || orderId,
-      dashboard_url: "/dashboard.html",
+      dashboard_url: "/activate#quickstart",
     },
     200
   );

@@ -20,11 +20,35 @@
   "packages": [
     {
       "name": "integrity-harness",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "license": "Apache-2.0",
       "registry": "pypi",
-      "install": "uvx --from integrity-harness waveproof --replay --k 10",
+      "requires_python": ">=3.11",
+      "install": "uvx --from integrity-harness==1.0.2 waveproof --replay --k 10",
+      "wheel_sha256": "27ed6debe4c3d36bd49745b700add6efba9ac1ba96c3d06e8cd703605fbc8a40",
+      "sdist_sha256": "b2925dd7c807e6c7b6d92724b665520c6b86d4dd60de356464bf4fa4af1f3067",
+      "pypi_url": "https://pypi.org/project/integrity-harness/1.0.2/",
       "url": "https://github.com/BlackBadHope/integrity-harness"
+    },
+    {
+      "name": "integrity-killswitch",
+      "version": "0.3.4",
+      "license": "MIT",
+      "registry": "pypi",
+      "requires_python": ">=3.10",
+      "install": "pip install --require-hashes -r requirements.txt",
+      "wheel_sha256": "ee3d2684a7ac52288455f376f021c0bec4284641879bcab350c354a89016afe8",
+      "sdist_sha256": "5e677501ae020081a951f99e3eaad325867ac1423c522a0fda8615b899046b11",
+      "url": "https://pypi.org/project/integrity-killswitch/0.3.4/"
+    },
+    {
+      "name": "integrity_cloud_cli.py",
+      "version": "2460349b1ecc",
+      "license": "MIT",
+      "registry": "github-raw",
+      "requires_python": ">=3.10",
+      "sha256": "391a6d279dfb35ffc7023a5887a5bc0160fd1d60ee5c1ddc75acb20230eccc7d",
+      "url": "https://raw.githubusercontent.com/BlackBadHope/integrity-landing/2460349b1eccbb3fe2db60b4ff83aa7464d6983c/clients/integrity_cloud_cli.py"
     },
     {
       "name": "causal-damper",

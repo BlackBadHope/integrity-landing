@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="shell-html" lang="en">
 <head>
   <meta name="robots" content="noindex, nofollow" />
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
-  <link rel="stylesheet" href="/site-shell.css?v=20261215-v4rebuild" />
+  <link rel="stylesheet" href="/styles.css?v=20261225-p0" />
   <style>
     :root {
       --blue: #3b82f6;
@@ -334,7 +334,7 @@
     }
   </style>
 </head>
-<body>
+<body class="shell-page">
   <header class="site-header">
     <div class="site-container site-nav-bar">
       <a class="site-brand" href="/">
@@ -412,7 +412,7 @@
 
           <div class="actions">
             <button id="claim-submit" type="submit" class="btn btn-green">Retrieve License Key</button>
-            <a class="btn btn-secondary" href="/clients/integrity_cloud_cli.py" download>Download 1-File Python CLI</a>
+            <a class="btn btn-secondary" href="https://raw.githubusercontent.com/BlackBadHope/integrity-landing/2460349b1eccbb3fe2db60b4ff83aa7464d6983c/clients/integrity_cloud_cli.py" target="_blank" rel="noopener noreferrer">Pinned 1-File Python CLI</a>
           </div>
 
           <div id="claim-alert" class="alert" role="status" aria-live="polite"></div>
@@ -443,8 +443,27 @@
           Note: The one-time IHO- Owner Unlock Token was already claimed earlier and burned from server storage for security.
         </div>
 
-        <div style="margin: 14px 0 18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <div id="recovery-codes-wrap" style="display:none; margin-top: 12px;">
+          <div style="font-size:12px; color:var(--text-muted); font-family:var(--mono); margin-bottom:6px;">
+            ONE-TIME RECOVERY CODES (3 single-use codes — save offline now; shown once)
           </div>
+          <pre id="recovery-codes-text" class="code-block" style="margin-bottom:10px;"></pre>
+        </div>
+        <div id="recovery-codes-pending-note" style="display:none; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); font-family: var(--mono);">
+          Note: Automated 3-code recovery downloads activate with Platform 2.0. Until then, receipt/email re-issue is handled via support (&le;24h SLA).
+        </div>
+
+        <div style="margin: 14px 0 12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="download-env-btn" type="button" class="btn btn-secondary btn-sm">Download .env (One-Time)</button>
+          <button id="download-codes-btn" type="button" class="btn btn-secondary btn-sm" disabled>Download Recovery Codes (.txt)</button>
+        </div>
+        <div style="margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 6px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <label for="save-ack-checkbox" style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); cursor:pointer;">
+            <input id="save-ack-checkbox" type="checkbox" />
+            <span>I saved my credentials offline (nothing is stored in browser storage).</span>
+          </label>
+          <button id="dismiss-secrets-btn" type="button" class="btn btn-secondary btn-sm" disabled>Clear &amp; Dismiss</button>
+        </div>
 
         <div class="meta-row">
           <span>Order: <strong id="meta-order">-</strong></span>
@@ -452,8 +471,8 @@
           <span>Scope: <strong>Local Data Plane &rarr; Hash-Only Cloud Control Plane</strong></span>
         </div>
 
-        <div class="quickstart-head">
-          <h2>30-Second Quick Start: Wire Big Red PANIC</h2>
+        <div id="quickstart" class="quickstart-head">
+          <h2>30-Second Quick Start: Hash-Pinned 3-CLI Matrix</h2>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div class="tabs" role="tablist" aria-label="Shell selector">
               <button type="button" class="tab-btn active" data-shell="bash" role="tab" aria-selected="true">Linux / macOS</button>
@@ -465,9 +484,40 @@
 
         <pre id="quickstart-code" class="code-block"></pre>
         <p style="font-size:12.5px; color:var(--text-muted);">
-          Requires <a href="https://pypi.org/project/integrity-killswitch/" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">integrity-killswitch</a> (MIT, Python 3.10+ stdlib, <code>pip install integrity-killswitch</code>).
-          <code>install-hooks --all</code> + <code>cloud-sync</code> latches local Master Panic automatically when you press the Dashboard's Big Red PANIC button. Optional <code>integrity_cloud_cli.py</code> hashes files locally with SHA-256 — source code and secrets never leave your machine.
+          Zero-dep pure-Python closures verified via <code>pip install --require-hashes -r ...</code>:
+          <a href="https://pypi.org/project/integrity-harness/1.0.2/" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">integrity-harness==1.0.2</a> (Apache-2.0, Python &ge;3.11; <a href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">GitHub</a>),
+          <a href="https://pypi.org/project/integrity-killswitch/0.3.4/" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">integrity-killswitch==0.3.4</a> (MIT, Python &ge;3.10; PyPI only), and pinned
+          <a href="https://raw.githubusercontent.com/BlackBadHope/integrity-landing/2460349b1eccbb3fe2db60b4ff83aa7464d6983c/clients/integrity_cloud_cli.py" target="_blank" rel="noopener noreferrer" style="color:var(--green); text-decoration:underline;">integrity_cloud_cli.py</a> (SHA-256 <code>391a6d27...eccc7d</code>). Source code and secrets never leave your machine.
         </p>
+      </section>
+
+      <section id="recover" class="card" data-recovery-ui-enabled="false" aria-labelledby="recover-heading">
+        <h2 id="recover-heading" style="font-size:17px; margin-bottom:10px;">Lost Token or Expired Claim Envelope?</h2>
+        <div id="recover-expired-panel">
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+            <strong>Expired claim envelope (<code>410 Gone</code>):</strong> Encrypted claim envelopes expire after 72 hours for zero-plaintext-KV hygiene.
+            Email <a href="mailto:support@integrityharness.dev?subject=License%20Re-issue%20Request" style="color:var(--green); text-decoration:underline;">support@integrityharness.dev</a>
+            from your checkout address with your Creem Order ID for manual receipt/email re-issue (<strong>&le;24h SLA</strong>).
+          </p>
+        </div>
+        <div id="recover-claimed-panel" style="display:none;">
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+            <strong>Already claimed (<code>409 Conflict</code>):</strong> Your one-time owner token was already delivered and burned from server storage.
+          </p>
+          <div id="recover-disabled-note" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+            Self-serve 3-code recovery UI is disabled until Platform 2.0 activates. Use your Creem receipt via
+            <a href="mailto:support@integrityharness.dev?subject=Owner%20Recovery%20Request" style="color:var(--green); text-decoration:underline;">support@integrityharness.dev</a>
+            (<strong>&le;24h SLA</strong>).
+          </div>
+          <form id="recover-code-form" style="display:none;" novalidate>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="recovery-code-input">Single-Use Recovery Code</label>
+              <input id="recovery-code-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter one of your 3 recovery codes" />
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Verify Recovery Code</button>
+          </form>
+        </div>
+        <div id="recover-alert" class="alert" role="status" aria-live="polite"></div>
       </section>
 
       <section class="card">
@@ -535,7 +585,7 @@
     </div>
   </footer>
 
-  <script src="/assets/js/activate.js?v=20261215-v4rebuild" defer></script>
-<script src="/site-shell.js?v=20261215-v4rebuild" defer></script>
+  <script src="/assets/js/activate.js?v=20261225-p0" defer></script>
+<script src="/site-shell.js?v=20261225-p0" defer></script>
 </body>
 </html>

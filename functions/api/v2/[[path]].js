@@ -100,7 +100,9 @@ export async function onRequest(context) {
 
   const responseHeaders = new Headers(upstreamRes.headers);
   responseHeaders.set("X-Content-Type-Options", "nosniff");
-  responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  if (!responseHeaders.has("Strict-Transport-Security")) {
+    responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
 
   return new Response(upstreamRes.body, {
     status: upstreamRes.status,

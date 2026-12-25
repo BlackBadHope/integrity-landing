@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="shell-html" lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
-  <link rel="stylesheet" href="/site-shell.css?v=20261215-v4rebuild" />
+  <link rel="stylesheet" href="/styles.css?v=20261225-p0" />
   <style>
     :root {
       --blue: #3b82f6;
@@ -202,7 +202,7 @@
     footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--text-dim); font-size: 13px; }
   </style>
 </head>
-<body>
+<body class="shell-page">
   <header class="site-header">
     <div class="site-container site-nav-bar">
       <a class="site-brand" href="/">
@@ -357,7 +357,7 @@ node control-plane/cli/integrity-verify.mjs \
             <span class="badge green" style="margin-bottom: 10px;">IGOT+jwt · 30–900s TTL</span>
             <h3>Single-Use JIT GO-Tokens</h3>
             <p>
-              High-risk operations (<code>ssh</code>, <code>deploy</code>, <code>terraform</code>, <code>db_write</code>) require an Ed25519-signed compact JWS (<code>typ: "IGOT+jwt"</code>) minted on demand via <code>POST /api/v2/go/issue</code> or the Dashboard modal.
+              High-risk operations (<code>ssh</code>, <code>deploy</code>, <code>terraform</code>, <code>db_write</code>) require an Ed25519-signed compact JWS (<code>typ: "IGOT+jwt"</code>) minted on demand via <code>POST /api/v2/go/issue</code>.
             </p>
             <ul class="check-list">
               <li><span class="mark">+</span><span><strong>Optional Command SHA-256 Binding:</strong> Lock approval to one exact trimmed command hash computed locally.</span></li>
@@ -406,8 +406,8 @@ node control-plane/cli/integrity-verify.mjs \
             <thead>
               <tr>
                 <th>Capability</th>
-                <th>Live v1.3 Cloud (KV + Python CLI)</th>
-                <th>Platform 2.0 (SQLite DO + Go Daemon)</th>
+                <th>Live v1.3 Cloud (KV HMAC + Python CLI)</th>
+                <th>Platform 2.0 Labs (SQLite DO Ed25519)</th>
                 <th>Enterprise Roadmap</th>
               </tr>
             </thead>
@@ -422,11 +422,11 @@ node control-plane/cli/integrity-verify.mjs \
                 <td><strong>Witness Cryptography</strong></td>
                 <td>Symmetric HMAC-SHA256 pin-chain (server-side signing secret).</td>
                 <td><strong>Asymmetric Ed25519 (EdDSA) + public <code>/.well-known/jwks.json</code></strong> + offline <code>integrity-verify</code> CLI (zero shared secret).</td>
-                <td>Customer-managed HSM / AWS KMS &amp; GCP KMS signing keys (BYOK) + R2 WORM Object Lock.</td>
+                <td>Customer-managed HSM / AWS KMS &amp; GCP KMS signing keys (BYOK) + R2 <code>WORM_ARCHIVE</code> Object Lock (roadmap).</td>
               </tr>
               <tr>
                 <td><strong>Local Enforcement Engine</strong></td>
-                <td>Pure Python 3.10+ stdlib CLI (<code>integrity-killswitch</code>, <code>integrity-evidence-gate</code>, <code>agent-token-forensics</code>; ~67 ms startup).</td>
+                <td>Zero-dep pure Python stdlib CLIs: <code>integrity-harness==1.0.2</code> (Apache-2.0, PyPI &amp; GitHub), <code>integrity-killswitch==0.3.4</code> (MIT, PyPI only), and pinned <code>integrity_cloud_cli.py</code>.</td>
                 <td><strong>Static Go daemon (<code>integrityd</code>) + &lt;2 ms IPC shim (<code>integrity</code>)</strong>, unified hooks (Claude, Cursor, Codex, Gemini, Antigravity), offline lease watchdog.</td>
                 <td>Signed OS packages (Homebrew, Winget, DEB/RPM) + optional Linux eBPF / macOS Endpoint Security telemetry.</td>
               </tr>
@@ -444,9 +444,9 @@ node control-plane/cli/integrity-verify.mjs \
               </tr>
               <tr>
                 <td><strong>SIEM &amp; Compliance Exports</strong></td>
-                <td>Browser JSON &amp; CSV audit export + Telegram / Slack webhooks.</td>
+                <td>CLI JSON / CSV audit export + Telegram / Slack webhooks. <em>Note:</em> legacy <code>OWNER_ADMIN_SECRET</code> diagnostic header on <code>/api/v1/health</code> is scheduled for Phase P1 sunset (<code>payload.bindings</code> disclosure removed).</td>
                 <td><strong>Streaming OCSF v1.3 NDJSON</strong> (<code>GET /api/v2/audit/export</code>) ready for Splunk, Datadog, Sentinel, and Chronicle.</td>
-                <td>Direct S3 / GCS push sinks, SAML 2.0 / SCIM provisioning, and independent SOC 2 Type II attestation.</td>
+                <td>Direct S3 / GCS push sinks, R2 <code>WORM_ARCHIVE</code> retention lock, SAML 2.0 / SCIM provisioning, and independent SOC 2 Type II attestation.</td>
               </tr>
             </tbody>
           </table>
@@ -508,7 +508,7 @@ node control-plane/cli/integrity-verify.mjs \
             <ul class="check-list">
               <li><span class="mark">+</span><span><strong>Purpose Limitation:</strong> Operational metadata and hashes are processed solely to deliver killswitch enforcement, Witness notarization, and audit exports — never used to train AI models or sold to third parties.</span></li>
               <li><span class="mark">+</span><span><strong>Tenant Isolation:</strong> Platform 2.0 isolates each tenant into a dedicated SQLite Durable Object namespace keyed by explicit <code>X-Integrity-Tenant</code>, preventing cross-tenant queries by construction.</span></li>
-              <li><span class="mark">+</span><span><strong>Data Deletion &amp; Export SLA:</strong> Export your complete OCSF v1.3 NDJSON audit trail and Witness JSON anytime from the Dashboard; request full tenant metadata deletion within <strong>14 calendar days</strong> via <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</span></li>
+              <li><span class="mark">+</span><span><strong>Data Deletion &amp; Export SLA:</strong> Export your complete OCSF v1.3 NDJSON audit trail and Witness JSON anytime via the CLI / Control Plane API (see <a href="/activate#quickstart">/activate#quickstart</a>); request full tenant metadata deletion within <strong>14 calendar days</strong> via <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</span></li>
               <li><span class="mark">+</span><span><strong>Security Incident Notification:</strong> Material control-plane security incidents affecting tenant metadata are communicated within <strong>72 hours</strong> of confirmation.</span></li>
             </ul>
           </div>
@@ -570,11 +570,11 @@ v1.3 Control Plane API:   https://integrityharness.dev/api/v1/health</div>
         </div>
       </div>
       <div class="site-footer-bottom">
-        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
+        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (Ilia Pikalov) (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
         <span>Zero source code upload &middot; MIT Local Data Plane</span>
       </div>
     </div>
   </footer>
-  <script src="/site-shell.js?v=20261215-v4rebuild" defer></script>
+  <script src="/site-shell.js?v=20261225-p0" defer></script>
 </body>
 </html>

@@ -108,6 +108,7 @@ test("GET /api/v1/health hides bindings publicly and reports them with owner adm
   assert.equal(pubData.ok, true);
   assert.equal(pubData.version, "1.3.0");
   assert.ok(pubData.endpoints.includes("POST /api/v1/license/claim"));
+  assert.equal(pubData.endpoints.includes("GET /api/v1/bot-radar"), false, "/api/v1/health must not advertise missing bot-radar route");
   assert.equal(pubData.bindings, undefined, "public /api/v1/health must not expose backend bindings");
 
   const authRes = await healthGet({
@@ -209,6 +210,7 @@ test("POST /api/v1/license/claim verifies order + normalized email and fails clo
   assert.equal(okData.license_key, key);
   assert.equal(okData.status, "active");
   assert.equal(okData.order_id, "ord_claim_1");
+  assert.equal(okData.dashboard_url, "/activate#quickstart");
   assert.equal(okData.product_id, "prod_team_49");
 
   // After refund revocation -> 403
@@ -1721,4 +1723,20 @@ test("[RT-W1..W4 SECURITY] strict CSP+COOP+CORP (with cross-origin public overri
   assert.equal(jwksFail.status, 502);
   assert.equal(jwksFail.headers.get("x-content-type-options"), "nosniff");
   assert.ok((jwksFail.headers.get("strict-transport-security") || "").includes("max-age="));
+
+  const hstsUpstream = "max-age=63072000; includeSubDomains; preload";
+  const hstsRes = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/health", { method: "GET" }),
+    env: {
+      V2_CONTROL_PLANE: {
+        fetch: async () =>
+          new Response(JSON.stringify({ ok: true }), {
+            status: 200,
+            headers: { "Strict-Transport-Security": hstsUpstream },
+          }),
+      },
+    },
+  });
+  assert.equal(hstsRes.status, 200);
+  assert.equal(hstsRes.headers.get("strict-transport-security"), hstsUpstream, "v2 proxy must preserve upstream HSTS preload header");
 });

@@ -29,7 +29,6 @@ export async function onRequestGet(context) {
       "POST|DELETE /api/v1/hosts/heartbeat",
       "GET|POST|DELETE /api/v1/keys/manage",
       "GET|POST /api/v1/alerts/config",
-      "GET /api/v1/bot-radar",
       "GET /.well-known/jwks.json",
       "GET|POST|PUT|DELETE /api/v2/*",
     ],
