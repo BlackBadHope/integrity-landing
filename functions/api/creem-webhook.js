@@ -28,12 +28,49 @@ function sanitizeTenantId(raw) {
  * `V2_CONTROL_PLANE_URL` (or `V2_CONTROL_PLANE` Service Binding) + `V2_BILLING_BRIDGE_SECRET`
  * are configured. Pure no-op when unconfigured (zero v1.3 regression).
  */
-async function syncV2BillingPlan(env, { tenantId, planTier, maxHosts, subscriptionId, reason }) {
+const WEBHOOK_RPC_DEADLINE_MS = 8000;
+
+async function readBoundedBytes(request, maxBytes) {
+  const declaredLen = Number.parseInt(request.headers.get("content-length") || "", 10);
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    return { tooLarge: true, bytes: null };
+  }
+  if (!request.body) {
+    return { tooLarge: false, bytes: new Uint8Array(0) };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+    total += chunk.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { tooLarge: true, bytes: null };
+    }
+    chunks.push(chunk);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { tooLarge: false, bytes: out };
+}
+
+async function syncV2BillingPlan(env, { tenantId, planTier, maxHosts, subscriptionId, reason, deadlineMs }) {
   const bridgeSecret = String(env?.V2_BILLING_BRIDGE_SECRET || "").trim();
   const baseUrl = String(env?.V2_CONTROL_PLANE_URL || "").trim().replace(/\/+$/, "");
   const hasBinding = Boolean(env?.V2_CONTROL_PLANE && typeof env.V2_CONTROL_PLANE.fetch === "function");
   if (!bridgeSecret || (!baseUrl && !hasBinding)) {
     return { synced: false, skipped: true };
+  }
+  const remainingMs = typeof deadlineMs === "number" ? Math.max(0, deadlineMs - Date.now()) : 4000;
+  if (remainingMs < 250) {
+    return { synced: false, status: 504, reason: "rpc_deadline_exhausted" };
   }
 
   const targetUrl = hasBinding
@@ -44,10 +81,10 @@ async function syncV2BillingPlan(env, { tenantId, planTier, maxHosts, subscripti
     headers: {
       "Content-Type": "application/json",
       "X-Integrity-Tenant": sanitizeTenantId(tenantId),
-      "X-Bootstrap-Secret": bridgeSecret,
+      "X-Billing-Bridge-Secret": bridgeSecret,
     },
     redirect: "error",
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(Math.min(4000, remainingMs)),
     body: JSON.stringify({
       plan_tier: planTier,
       max_hosts: maxHosts,
@@ -91,12 +128,14 @@ async function recordSubKeyHash(kv, subId, keyHash) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  const webhookDeadlineMs = Date.now() + WEBHOOK_RPC_DEADLINE_MS;
 
-  // CRITICAL: read raw body BEFORE JSON.parse (Creem signs exact raw text)
-  const rawBody = await request.text();
-  if (new TextEncoder().encode(rawBody).length > MAX_WEBHOOK_BYTES) {
+  // CRITICAL: bounded streaming read of raw bytes BEFORE JSON.parse (Creem signs exact raw text)
+  const rawRead = await readBoundedBytes(request, MAX_WEBHOOK_BYTES);
+  if (rawRead.tooLarge) {
     return jsonResponse({ ok: false, error: "Payload too large" }, 413);
   }
+  const rawBody = new TextDecoder().decode(rawRead.bytes);
 
   const headerSig = request.headers.get("creem-signature") || "";
   const valid = await verifyCreemSignature(
@@ -296,6 +335,7 @@ export async function onRequestPost(context) {
         maxHosts: Number.isInteger(planLimits.max_hosts) ? planLimits.max_hosts : 3,
         subscriptionId: resolvedSubId,
         reason: `creem:${eventType}`,
+        deadlineMs: webhookDeadlineMs,
       });
     }
   } else if (REVOCATION_EVENTS.has(eventType)) {
@@ -407,6 +447,7 @@ export async function onRequestPost(context) {
           maxHosts: 0,
           subscriptionId: targetSubId || null,
           reason: `creem:${eventType}`,
+          deadlineMs: webhookDeadlineMs,
         });
       }
     }

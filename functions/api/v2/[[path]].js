@@ -14,11 +14,43 @@ const FORWARDED_HEADERS = [
   "accept",
   "x-integrity-tenant",
   "x-bootstrap-secret",
+  "x-billing-bridge-secret",
   "origin",
   "cf-connecting-ip",
 ];
 
 const MAX_PROXY_BODY_BYTES = 2 * 1024 * 1024; // 2 MiB hard cap on forwarded request body
+
+async function readBoundedBytes(request, maxBytes) {
+  const declaredLen = Number.parseInt(request.headers.get("content-length") || "", 10);
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    return { tooLarge: true, bytes: null };
+  }
+  if (!request.body) {
+    return { tooLarge: false, bytes: new Uint8Array(0) };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+    total += chunk.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { tooLarge: true, bytes: null };
+    }
+    chunks.push(chunk);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { tooLarge: false, bytes: out };
+}
 
 function jsonError(status, error, message, extraHeaders = {}) {
   return new Response(JSON.stringify({ error, message }), {
@@ -70,16 +102,12 @@ export async function onRequest(context) {
 
   let body;
   if (method !== "GET" && method !== "OPTIONS") {
-    const declaredLen = Number.parseInt(request.headers.get("content-length") || "", 10);
-    if (Number.isFinite(declaredLen) && declaredLen > MAX_PROXY_BODY_BYTES) {
+    const read = await readBoundedBytes(request, MAX_PROXY_BODY_BYTES);
+    if (read.tooLarge) {
       return jsonError(413, "PAYLOAD_TOO_LARGE", `Request body exceeds ${MAX_PROXY_BODY_BYTES} bytes limit.`);
     }
-    const buf = await request.arrayBuffer();
-    if (buf.byteLength > MAX_PROXY_BODY_BYTES) {
-      return jsonError(413, "PAYLOAD_TOO_LARGE", `Request body exceeds ${MAX_PROXY_BODY_BYTES} bytes limit.`);
-    }
-    if (buf.byteLength > 0) {
-      body = buf;
+    if (read.bytes.byteLength > 0) {
+      body = read.bytes;
     }
   }
 

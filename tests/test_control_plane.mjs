@@ -1389,7 +1389,7 @@ test("[STRANGLER v2] Creem webhook syncs plan provisioning and suspension to Pla
         captured.push({
           url: req.url,
           tenant: req.headers.get("X-Integrity-Tenant"),
-          secret: req.headers.get("X-Bootstrap-Secret"),
+          secret: req.headers.get("X-Billing-Bridge-Secret"),
           body,
         });
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
@@ -1739,4 +1739,64 @@ test("[RT-W1..W4 SECURITY] strict CSP+COOP+CORP (with cross-origin public overri
   });
   assert.equal(hstsRes.status, 200);
   assert.equal(hstsRes.headers.get("strict-transport-security"), hstsUpstream, "v2 proxy must preserve upstream HSTS preload header");
+
+  // [P1-W1] [[path]].js forwards x-billing-bridge-secret and enforces <=2 MiB streaming cap without Content-Length
+  let fwdBridge = null;
+  const fwdRes = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/billing/provision", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Integrity-Tenant": "tenant-acme",
+        "X-Billing-Bridge-Secret": "bridge_fwd_test_123",
+      },
+      body: JSON.stringify({ plan_tier: "pro", max_hosts: 3 }),
+    }),
+    env: {
+      V2_CONTROL_PLANE: {
+        fetch: async (req) => {
+          fwdBridge = req.headers.get("x-billing-bridge-secret");
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        },
+      },
+    },
+  });
+  assert.equal(fwdRes.status, 200);
+  assert.equal(fwdBridge, "bridge_fwd_test_123");
+
+  const chunkedOver2M = new ReadableStream({
+    start(controller) {
+      const chunk = new Uint8Array(65536).fill(65);
+      for (let i = 0; i < 33; i++) controller.enqueue(chunk); // 2,162,688 B > 2 MiB
+      controller.close();
+    },
+  });
+  const stream413 = await v2ApiProxy({
+    request: new Request("https://integrityharness.dev/api/v2/witness/notarize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: chunkedOver2M,
+      duplex: "half",
+    }),
+    env: { V2_CONTROL_PLANE: { fetch: async () => new Response("{}", { status: 200 }) } },
+  });
+  assert.equal(stream413.status, 413);
+
+  // [P1-W1] creem-webhook.js enforces <=32 KiB streaming cap without Content-Length
+  const chunkedOver32K = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(40 * 1024).fill(65));
+      controller.close();
+    },
+  });
+  const wh413 = await creemWebhook({
+    request: new Request("https://integrityharness.dev/api/creem-webhook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: chunkedOver32K,
+      duplex: "half",
+    }),
+    env: makeEnv(),
+  });
+  assert.equal(wh413.status, 413);
 });
