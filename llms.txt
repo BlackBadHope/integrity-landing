@@ -1,10 +1,11 @@
 # Integrity Harness — External Anti-Theater Control Plane for Coding Agents
 
-> Stop coding agents from lying "All tests pass." External <3s verification, Ed25519-signed ShiftCardV1 receipts, and 300-PR AI-slop forensics. 100% local-first + BYOK.
-> Built by Ilia Pikalov (GitHub: https://github.com/BlackBadHope).
+> Stop coding agents from lying "All tests pass." External <3s verification, Ed25519-signed ShiftCardV1 receipts, and 800-PR AI-slop forensics. 100% local-first + BYOK, zero telemetry.
+> Built by Ilia Pikalov (GitHub: https://github.com/BlackBadHope · X: https://x.com/BadBlackHope).
 
 ## Canonical Pages & Machine Specs
 - Home & Pricing: https://integrityharness.dev/
+- Live 800-PR AI-Slop X-Ray (Zero Login): https://prburn.pages.dev/
 - Interactive Decision Cockpit: https://integrityharness.dev/sandbox/decision-cockpit.html
 - License Activation: https://integrityharness.dev/activate
 - Security & Threat Model: https://integrityharness.dev/security
@@ -13,9 +14,14 @@
 - Machine-Readable Spec JSON: https://integrityharness.dev/.well-known/agent-spec.json
 - Live Ed25519 JWKS: https://integrityharness.dev/.well-known/jwks.json
 
-## Public Open-Source Wedges (2 Repos)
+## Public Open-Source Repositories (Zero Runtime Dependencies)
+- https://github.com/BlackBadHope/integrity-suite (Local execution guardrails, append-only SQLite WAL triggers, Path Jail, `fcntl`/`msvcrt` write locks, AST Goodhart detector, Zero-Echo OPSEC & `<2s` offline `integrity demo`, Apache-2.0)
 - https://github.com/BlackBadHope/integrity-harness (`uvx --from integrity-harness waveproof --replay --k 10`, Apache-2.0)
-- https://github.com/BlackBadHope/causal-damper (Zero-dep Node CLI for 60s AI-agent PR churn & abandonment forensics, MIT)
+- https://github.com/BlackBadHope/prburn (Live 800-PR AI-slop & 48h hunk-thrash X-Ray at https://prburn.pages.dev/, MIT)
+- https://github.com/BlackBadHope/causal-damper (Zero-dep Node CLI for read-only GitHub PR churn & abandonment forensics, MIT)
+- https://github.com/BlackBadHope/zml1 (172-line pure Python 3.12+ stdlib ONNX-DAG runtime, 0 MiB VRAM, MIT)
+- https://github.com/BlackBadHope/agentops-10d (10-day production multi-agent swarm telemetry dataset, 30,918 rows, LEAKS=0, CC-BY-4.0 / Apache-2.0)
+- https://github.com/BlackBadHope/open-mcp-bucket (Self-hosted Streamable HTTP MCP gateway & SQLite WAL worker pool, Apache-2.0)
 
 ## Commercial Plans (Creem.io Merchant of Record)
 - Integrity Pro: $49/mo — https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3
