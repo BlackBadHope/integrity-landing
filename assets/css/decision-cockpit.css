@@ -14,7 +14,7 @@ body.cockpit-page {
 
 .cockpit-main {
   flex: 1;
-  padding: 20px 0 48px;
+  padding: 14px 0 44px;
 }
 
 .cockpit-shell {
@@ -70,7 +70,7 @@ body.cockpit-page {
   border-top-color: #5b6070;
   border-bottom-color: #0b0c0f;
   border-radius: 7px;
-  padding: 20px 24px;
+  padding: 16px 22px;
   min-width: 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -139,14 +139,41 @@ body.cockpit-page {
   text-wrap: balance;
 }
 
-.gate-title code {
-  font-family: var(--font-mono);
-  font-size: 0.84em;
+.gate-ver {
   color: var(--nixie-core);
-  background: #090a0d;
-  border: 1px solid #3c404d;
-  padding: 1px 7px;
-  text-transform: none;
+  text-shadow: 0 0 12px rgba(255, 114, 24, 0.45);
+}
+.gate-svc {
+  color: var(--muted);
+  font-weight: 600;
+}
+.pill-prefix {
+  position: relative;
+  z-index: 1;
+  font-size: 0.64rem;
+  color: var(--dim);
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+.decision-command-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #2d313d;
+}
+.decision-command-bar .decision-btn-primary {
+  width: auto;
+  flex: 1 1 280px;
+  min-height: 44px;
+}
+.decision-command-bar .decision-btn-warn,
+.decision-command-bar .decision-btn-fault {
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 8px 18px;
 }
 
 .gate-subtitle {

@@ -67,5 +67,15 @@
     "claim_409_rate_pct": "100 * claim_409_conflicts / (claim_409_conflicts + claim_dispatch_ok) on dispatch claim attempts since balancer restart.",
     "projection_completeness": "Fraction of the 7 target observability signals present and numerically matching fixture ground truth with LEAKS=0.",
     "non_gen_wait_frac": "(elapsed_s - gen_s) / elapsed_s computed strictly on matched rows where gen_s is recorded (non-null)."
+  },
+  "fanout_4x_benchmark": {
+    "subtasks_completed": "32/32 across 8 packed PM turns (4 subagents/pack)",
+    "total_output_tokens_est": 37137,
+    "wave_wall_seconds": 170.27,
+    "sustained_wall_tok_s": 218.1,
+    "baseline_direct_8task_wall_tok_s": 182.8,
+    "sustained_wall_gain_pct": 19.3,
+    "peak_instantaneous_tok_s": 504.1,
+    "peak_note": "5 concurrent PM packs (20 active subagents) during overlapping generation window; sustained wall-clock throughput is 218.1 tok/s."
   }
 }

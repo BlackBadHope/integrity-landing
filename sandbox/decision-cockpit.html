@@ -16,8 +16,8 @@
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/styles.css?v=20270101-nixie3">
-  <link rel="stylesheet" href="/assets/css/decision-cockpit.css?v=20270101-nixie3">
+  <link rel="stylesheet" href="/styles.css?v=20270101-nixie4">
+  <link rel="stylesheet" href="/assets/css/decision-cockpit.css?v=20270101-nixie4">
   <script src="/assets/js/decision-cockpit.js?v=20261215-w3" defer></script>
 </head>
 <body class="cockpit-page">
@@ -73,13 +73,24 @@
           </div>
           <span id="gate-status-pill" class="cockpit-pill" data-state="awaiting" role="status" aria-live="polite">
             <span class="cockpit-pill-dot" aria-hidden="true"></span>
-            <span id="gate-status-text">AWAITING OWNER GO</span>
+            <span class="pill-prefix">STATUS</span><span id="gate-status-text">AWAITING OWNER GO</span>
           </span>
         </div>
-        <h1 id="cockpit-h1" class="gate-title">Autonomous Production Deploy Gate &mdash; Release <code>v2.4.1</code> (<code>checkout-worker</code>)</h1>
+        <h1 id="cockpit-h1" class="gate-title">Autonomous Production Deploy Gate &mdash; Release <span class="gate-ver">v2.4.1</span> <span class="gate-svc">/ checkout-worker</span></h1>
         <p class="gate-subtitle">
           Inspect deterministic pre-checks and issue a cryptographically signed <code>go_receipt.v1</code> directly in your browser using an ephemeral WebCrypto <code>Ed25519</code> keypair. Zero data leaves this tab.
         </p>
+        <div class="decision-command-bar" role="group" aria-label="Owner Gate Decision Controls">
+          <button type="button" id="btn-approve-sign" class="decision-btn-primary">
+            Approve &amp; Sign Ed25519 GO-Receipt
+          </button>
+          <button type="button" id="btn-dry-run" class="decision-btn-warn">
+            Dry-Run (RO)
+          </button>
+          <button type="button" id="btn-reject-preserve" class="decision-btn-fault">
+            Reject &amp; Preserve State
+          </button>
+        </div>
       </section>
 
       <!-- 4-CELL EXECUTIVE KPI STRIP -->
@@ -163,19 +174,7 @@
             </div>
           </div>
 
-          <div class="decision-actions">
-            <button type="button" id="btn-approve-sign" class="decision-btn-primary">
-              Approve &amp; Sign Ed25519 GO-Receipt
-            </button>
-            <div class="decision-secondary-row">
-              <button type="button" id="btn-dry-run" class="decision-btn-warn">
-                Dry-Run (RO)
-              </button>
-              <button type="button" id="btn-reject-preserve" class="decision-btn-fault">
-                Reject &amp; Preserve State
-              </button>
-            </div>
-          </div>
+
         </section>
 
         <!-- RIGHT COLUMN: LIVE SIGNED RECEIPT & TAMPER VERIFIER -->

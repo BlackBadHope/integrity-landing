@@ -697,9 +697,15 @@ section[id], div[id] { scroll-margin-top: 70px; }
     0 0 18px #ff5e00,
     0 0 34px rgba(255, 80, 0, 0.78);
 }
-/* Compact tube sizing for multi-digit unit tubes on /telemetry and /evolution */
-.telemetry-rail-compact .telemetry-val { min-height: 78px; font-size: 0.92rem; }
-.telemetry-rail-compact .telemetry-val em { font-size: 2.05rem; }
+/* Enforce hardware order across all Nixie tube banks: glass tube top, riveted silver plate below */
+.telemetry-cell .telemetry-val { order: 1; }
+.telemetry-cell .telemetry-label { order: 2; }
+.telemetry-cell .telemetry-note { order: 3; }
+
+/* Compact tube sizing for 4-6 digit Nixie readouts on /telemetry and /evolution */
+.telemetry-rail-compact .telemetry-val { min-height: 82px; font-size: 0.92rem; }
+.telemetry-rail-compact .telemetry-val em { font-size: 2.35rem; }
+.telemetry-rail-compact .telemetry-val::after { font-size: 2.35rem; }
 
 /* Bolted Engraved Brushed-Steel Nameplate with Dual Rivets */
 .telemetry-label {

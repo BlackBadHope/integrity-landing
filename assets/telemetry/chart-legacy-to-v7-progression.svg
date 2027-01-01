@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" role="img" aria-labelledby="c3-title c3-desc">
   <title id="c3-title">Four-Era Architecture Progression Scorecard (Legacy v2 to v7)</title>
-  <desc id="c3-desc">Four-era engineering rack scorecard in Nixie laboratory chassis style: Legacy v2-v3 browser tabs (43.7% matched non-gen wait), v4-v5 initial MCP bus (77.6%-80.1% non-gen wait on Dec 14-17, 4.85% 409 peak), v6 fair-share stagger (0.08% 409 floor, 81,484 calls/day), and v7 (504.1 tok/s peak, real live-DB replay verified, 7/7 projection contract).</desc>
+  <desc id="c3-desc">Four-era engineering rack scorecard in Nixie laboratory chassis style: Legacy v2-v3 browser tabs (43.7% matched non-gen wait), v4-v5 initial MCP bus (77.6%-80.1% non-gen wait on Dec 14-17, 4.85% 409 peak), v6 fair-share stagger (0.08% 409 floor, 81,484 calls/day), and v7 (218.1 tok/s sustained wall / 504.1 tok/s peak 4x fan-out, real live-DB replay verified, 7/7 projection contract).</desc>
   <rect width="960" height="370" rx="6" fill="#0e0e10" stroke="#32343e" stroke-width="1.5"/>
   <text x="28" y="34" fill="#eceae4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="800">ARCHITECTURE PROGRESSION — LEGACY v2 TO LIVE v7 (NIXIE RACK AUDIT)</text>
   <text x="28" y="54" fill="#8f8c84" font-family="ui-monospace, monospace" font-size="11">Snapshot 2027-01-01T07:26:04Z · Verified against agentops-10d (Split 01) and live WAL ledgers</text>
@@ -69,14 +69,15 @@
   <text x="732" y="128" fill="#eceae4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">4× Fan-Out &amp; Honest Load</text>
   <text x="732" y="144" fill="#a19e96" font-family="ui-monospace, monospace" font-size="10">Dec 31, 2026 – Jan 1, 2027</text>
   <line x1="732" y1="156" x2="924" y2="156" stroke="#3a281c" stroke-width="1"/>
-  <text x="732" y="176" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Peak 4× Fan-Out TPS</text>
-  <text x="924" y="176" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">504.1 tok/s</text>
-  <text x="732" y="204" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak Dispatches</text>
-  <text x="924" y="204" text-anchor="end" fill="#eceae4" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4,533/day</text>
-  <text x="732" y="232" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Live Replay</text>
-  <text x="924" y="232" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10" font-weight="700">0 → 12 queued</text>
-  <text x="732" y="260" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Projection Contract</text>
-  <text x="924" y="260" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10" font-weight="700">7/7 · LEAKS=0</text>
+  <text x="732" y="176" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">4× Fan-Out Wall TPS</text>
+  <text x="924" y="176" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">218.1 tok/s</text>
+  <text x="732" y="190" fill="#79766f" font-family="ui-monospace, monospace" font-size="8.5">(504.1 tok/s peak burst; +19.3%)</text>
+  <text x="732" y="214" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak Dispatches</text>
+  <text x="924" y="214" text-anchor="end" fill="#eceae4" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4,533/day</text>
+  <text x="732" y="240" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Live Replay</text>
+  <text x="924" y="240" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10" font-weight="700">0 → 12 queued</text>
+  <text x="732" y="266" fill="#a19e96" font-family="ui-monospace, monospace" font-size="9.5">Projection Contract</text>
+  <text x="924" y="266" text-anchor="end" fill="#ffe0a3" font-family="ui-monospace, monospace" font-size="10" font-weight="700">7/7 · LEAKS=0</text>
   <text x="732" y="306" fill="#ffd28a" font-family="system-ui, sans-serif" font-size="10">Verified on 226 MB live DB replay</text>
   <text x="732" y="322" fill="#ffd28a" font-family="system-ui, sans-serif" font-size="10">&amp; 43 XYZ campaigns (8,327 runs).</text>
 </svg>
