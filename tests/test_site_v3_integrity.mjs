@@ -194,7 +194,7 @@ test("Phase P0 invariants: agent-spec 1.0.2, security disclosure, merged CSS & d
   assert.equal(fs.existsSync(path.join(ROOT, "site-shell.css")), false, "site-shell.css must be merged into styles.css");
   for (const page of LIVE_HTML_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-    assert.ok(html.includes('/styles.css?v=20261225-p0'), `${page} must load merged /styles.css?v=20261225-p0`);
+    assert.ok(html.includes('/styles.css?v=20270101-nixie'), `${page} must load merged /styles.css?v=20270101-nixie`);
     assert.doesNotMatch(html, /site-shell\.css/i, `${page} must not reference site-shell.css`);
   }
 
