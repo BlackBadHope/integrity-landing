@@ -7,6 +7,7 @@
 - Home & Open Source: https://integrityharness.dev/
 - Live 800-PR AI-Slop X-Ray (Zero Login): https://prburn.pages.dev/
 - Interactive Decision Cockpit: https://integrityharness.dev/sandbox/decision-cockpit.html
+- Evolution & Legacy Versions (v0 -> v7, Multi-Week Charts, 840k MCP Calls): https://integrityharness.dev/evolution
 - Honest Multi-Layer Telemetry & XYZ Matrix Proof (LEAKS=0): https://integrityharness.dev/telemetry
 - Security & Threat Model: https://integrityharness.dev/security
 - Privacy Policy: https://integrityharness.dev/privacy

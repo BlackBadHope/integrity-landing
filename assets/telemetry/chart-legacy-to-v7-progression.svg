@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="c3-title c3-desc">
+  <title id="c3-title">Integrity Harness Architecture Evolution Scorecard from Legacy v1 to v7</title>
+  <desc id="c3-desc">Four-era comparison showing progression from 80.1% browser queue wall to 504.1 tok/s peak 4x fan-out, 0.08% conflict floor, and 100% zero-leak telemetry recall.</desc>
+  <rect x="0" y="0" width="960" height="360" rx="12" fill="#080f1d" stroke="#1e2d45" stroke-width="1"/>
+  <text x="24" y="30" fill="#e6edf7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Generation-by-Generation Engineering Progression (Legacy v1 → v7)</text>
+  <text x="24" y="49" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="11.5">Measured outcomes across four retired &amp; current runtime architectures (Oct 2026 – Jan 2027)</text>
+  <rect x="24" y="70" width="216" height="262" rx="10" fill="#0d1628" stroke="#1e2d45" stroke-width="1"/>
+  <text x="38" y="94" fill="#f87171" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">ERA 1 · LEGACY v1–v3</text>
+  <text x="38" y="110" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Oct – Dec 11, 2026</text>
+  <text x="38" y="129" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">Browser Tabs + Static Queue</text>
+  <line x1="38" y1="140" x2="226" y2="140" stroke="#1e2d45" stroke-width="1"/>
+  <text x="38" y="162" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Queue Wall Share</text>
+  <text x="226" y="162" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">77.6–80.1%</text>
+  <rect x="38" y="169" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="38" y="169" width="41.4" height="6" rx="3" fill="#f87171"/>
+  <text x="38" y="204" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak Daily Dispatches</text>
+  <text x="226" y="204" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">~450 / day</text>
+  <rect x="38" y="211" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="38" y="211" width="18.8" height="6" rx="3" fill="#f87171"/>
+  <text x="38" y="246" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Load Telemetry Recall</text>
+  <text x="226" y="246" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.0% (blind)</text>
+  <rect x="38" y="253" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="38" y="253" width="7.5" height="6" rx="3" fill="#f87171"/>
+  <text x="38" y="288" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Browser Fragility</text>
+  <text x="226" y="288" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Playwright ON</text>
+  <rect x="38" y="295" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="38" y="295" width="28.2" height="6" rx="3" fill="#f87171"/>
+  <rect x="256" y="70" width="216" height="262" rx="10" fill="#0d1628" stroke="#1e2d45" stroke-width="1"/>
+  <text x="270" y="94" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">ERA 2 · v4.0–v5.0</text>
+  <text x="270" y="110" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 12 – Dec 27, 2026</text>
+  <text x="270" y="129" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">MCP Bus + Arbiter + Guards</text>
+  <line x1="270" y1="140" x2="458" y2="140" stroke="#1e2d45" stroke-width="1"/>
+  <text x="270" y="162" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak Daily Dispatches</text>
+  <text x="458" y="162" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">3,641 / day</text>
+  <rect x="270" y="169" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="270" y="169" width="146.6" height="6" rx="3" fill="#f59e0b"/>
+  <text x="270" y="204" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak 409 Contention</text>
+  <text x="458" y="204" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4.85% (cliff)</text>
+  <rect x="270" y="211" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="270" y="211" width="65.8" height="6" rx="3" fill="#f59e0b"/>
+  <text x="270" y="246" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Shift Reliability</text>
+  <text x="458" y="246" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0 task errs</text>
+  <rect x="270" y="253" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="270" y="253" width="173.0" height="6" rx="3" fill="#f59e0b"/>
+  <text x="270" y="288" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Playwright Runtime</text>
+  <text x="458" y="288" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0% (retired)</text>
+  <rect x="270" y="295" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="270" y="295" width="188.0" height="6" rx="3" fill="#f59e0b"/>
+  <rect x="488" y="70" width="216" height="262" rx="10" fill="#0d1628" stroke="#1e2d45" stroke-width="1"/>
+  <text x="502" y="94" fill="#3b82f6" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">ERA 3 · v6.0</text>
+  <text x="502" y="110" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 28 – Dec 30, 2026</text>
+  <text x="502" y="129" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">Fair-Share Stagger + 33 Slots</text>
+  <line x1="502" y1="140" x2="690" y2="140" stroke="#1e2d45" stroke-width="1"/>
+  <text x="502" y="162" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak Gateway Calls</text>
+  <text x="690" y="162" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">81,484 / day</text>
+  <rect x="502" y="169" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="502" y="169" width="178.6" height="6" rx="3" fill="#3b82f6"/>
+  <text x="502" y="204" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">409 Conflict Floor</text>
+  <text x="690" y="204" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.08% (-94%)</text>
+  <rect x="502" y="211" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="502" y="211" width="180.5" height="6" rx="3" fill="#3b82f6"/>
+  <text x="502" y="246" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Active Worker Slots</text>
+  <text x="690" y="246" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">33 unique</text>
+  <rect x="502" y="253" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="502" y="253" width="173.0" height="6" rx="3" fill="#3b82f6"/>
+  <text x="502" y="288" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">PoR Verification</text>
+  <text x="690" y="288" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">99.44% pass</text>
+  <rect x="502" y="295" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="502" y="295" width="186.1" height="6" rx="3" fill="#3b82f6"/>
+  <rect x="720" y="70" width="216" height="262" rx="10" fill="#0d1628" stroke="#10b981" stroke-width="1.6"/>
+  <text x="734" y="94" fill="#10b981" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">ERA 4 · v7.0 (LIVE)</text>
+  <text x="734" y="110" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 31 – Jan 1, 2027</text>
+  <text x="734" y="129" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">4x Fan-Out + Zero-Copy + XYZ</text>
+  <line x1="734" y1="140" x2="922" y2="140" stroke="#1e2d45" stroke-width="1"/>
+  <text x="734" y="162" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak Dispatches / TPS</text>
+  <text x="922" y="162" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4,533 · 504/s</text>
+  <rect x="734" y="169" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="734" y="169" width="188.0" height="6" rx="3" fill="#10b981"/>
+  <text x="734" y="204" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Zero-Copy Stitching</text>
+  <text x="922" y="204" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">14.6–29.1x</text>
+  <rect x="734" y="211" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="734" y="211" width="184.2" height="6" rx="3" fill="#10b981"/>
+  <text x="734" y="246" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Telemetry Recall</text>
+  <text x="922" y="246" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">100% (15.6ms)</text>
+  <rect x="734" y="253" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="734" y="253" width="188.0" height="6" rx="3" fill="#10b981"/>
+  <text x="734" y="288" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">OPSEC Gate</text>
+  <text x="922" y="288" text-anchor="end" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">LEAKS = 0</text>
+  <rect x="734" y="295" width="188" height="6" rx="3" fill="#162338"/>
+  <rect x="734" y="295" width="188.0" height="6" rx="3" fill="#10b981"/>
+</svg>
