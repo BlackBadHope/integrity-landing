@@ -1,0 +1,71 @@
+{
+  "schema": "integrityharness.evolution_snapshot.v1",
+  "snapshot_utc": "2027-01-01T07:26:04Z",
+  "multiweek_totals": {
+    "mcp_gateway_window": "2026-12-06..2027-01-01 UTC (Jan 1 partial UTC day)",
+    "mcp_gateway_calls": 840297,
+    "mcp_gateway_peak_day": {
+      "day_utc": "2026-12-29",
+      "calls": 81484
+    },
+    "mcp_gateway_dec25_409": {
+      "c409": 2606,
+      "calls": 53700,
+      "rate_pct": 4.85
+    },
+    "mcp_gateway_dec30_409": {
+      "c409": 52,
+      "calls": 63635,
+      "rate_pct": 0.08
+    },
+    "persistent_bus_dispatches": 35114,
+    "persistent_bus_ledger_events": 105999,
+    "persistent_bus_peak_day": {
+      "day_utc": "2026-12-31",
+      "dispatches": 4533
+    },
+    "worker_shifts": 4675,
+    "worker_shift_replies": 32511,
+    "worker_shift_task_errors": 0,
+    "por_pass": 3938,
+    "por_total": 3960,
+    "por_pass_rate_pct": 99.44,
+    "arbiter_decisions": 29577
+  },
+  "agentops_10d_split01_non_gen_wait_by_backend": {
+    "source_dataset": "BlackBadHope/agentops-10d (Split 01, 5,506 rows, Zenodo Concept DOI 10.5281/zenodo.25316448)",
+    "web_playwright_legacy_all": {
+      "rows": 3410,
+      "rows_with_gen_s": 2113,
+      "matched_non_gen_wait_pct": 43.67,
+      "upper_bound_pct": 61.82,
+      "pre_dec14_matched_pct": 43.34
+    },
+    "medor_bus_dec14_to_dec17": {
+      "rows": 2079,
+      "rows_with_gen_s": 1791,
+      "matched_non_gen_wait_pct": 77.56,
+      "upper_bound_pct": 80.12
+    },
+    "api_direct": {
+      "rows": 8,
+      "rows_with_gen_s": 8,
+      "matched_non_gen_wait_pct": 4.41
+    },
+    "attribution_note": "The 77.6% matched (80.1% upper-bound) non-generation wait was measured on the initial Dec 14-17 Medor MCP bus (pacer/queue/singleflight overhead), NOT on legacy Playwright browser sessions (43.7% matched wait across 2,113 gen_s rows; 43.3% pre-Dec 14)."
+  },
+  "xyz_matrix_synchronized_total": {
+    "snapshot_utc": "2027-01-01T07:26:04Z",
+    "campaigns": 43,
+    "total_evals": 8327,
+    "live_direct_evals": 8069,
+    "live_direct_pct": 96.9
+  },
+  "definitions_and_formulas": {
+    "PoR": "Proof-of-Reasoning lease pass rate = por_pass / (por_pass + por_fail) across worker shift records.",
+    "mcp_gateway_http_409_rate_pct": "100 * http_409_responses / total_mcp_gateway_http_calls over the stated UTC window.",
+    "claim_409_rate_pct": "100 * claim_409_conflicts / (claim_409_conflicts + claim_dispatch_ok) on dispatch claim attempts since balancer restart.",
+    "projection_completeness": "Fraction of the 7 target observability signals present and numerically matching fixture ground truth with LEAKS=0.",
+    "non_gen_wait_frac": "(elapsed_s - gen_s) / elapsed_s computed strictly on matched rows where gen_s is recorded (non-null)."
+  }
+}

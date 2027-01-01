@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://integrityharness.dev/evolution">
   <meta property="og:title" content="Evolution &amp; Legacy Versions (v0 &rarr; v7) — Integrity Harness">
-  <meta property="og:description" content="From 80.1% browser queue walls in legacy v1–v3 to 840,297 MCP calls, 4,533 daily dispatches, 0.08% conflict floor, and 100% honest telemetry in v7.">
+  <meta property="og:description" content="Multi-week architecture trail (2027-01-01T07:26:04Z): from brittle browser sessions (43.7% wait) and early MCP bus queue walls (77.6%–80.1%, Dec 14–17) to 840,297 MCP calls, 0.08% 409 floor, and real live-DB replay verified telemetry.">
   <meta property="og:image" content="https://integrityharness.dev/og-home.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -47,14 +47,15 @@
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <span class="band-meta">MULTI-MONTH PRODUCTION LOG · OCT 2026 &ndash; JAN 2027 · ZERO USER TRACKING · LEAKS=0</span>
+            <span class="band-meta">SNAPSHOT 2027-01-01T07:26:04Z · OCT 2026 &ndash; JAN 2027 · ZERO USER TRACKING · LEAKS=0</span>
             <h1 class="hero-h1">How We Got Here: Legacy Versions &amp; Multi-Week Telemetry.</h1>
             <p class="hero-abstract">
-              A 24-hour snapshot hides how architectures actually fail and evolve. Below is the complete, unvarnished engineering trail from retired browser-tab queues (<strong>80.1% queue wall</strong>) through <strong>840,297 MCP gateway calls</strong>, <strong>35,114 dispatches</strong>, and <strong>4,675 worker shifts</strong> &mdash; including every legacy design we retired after production logs proved it broke.
+              A 24-hour snapshot hides how architectures actually fail and evolve. Below is the complete, unvarnished engineering trail from retired browser-tab automation (<strong>43.7% non-gen wait</strong>, brittle sessions) and the initial MCP bus queue/pacer wall (<strong>77.6%&ndash;80.1%</strong> on Dec 14&ndash;17) through <strong>840,297 MCP gateway calls</strong>, <strong>35,114 dispatches</strong>, and <strong>4,675 worker shifts</strong> &mdash; including every legacy design we retired after production logs proved it broke.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#charts">Inspect Multi-Week Charts</a>
               <a class="btn" href="/telemetry">Latest 24h &amp; XYZ Proof &rarr;</a>
+              <a class="btn" href="/assets/telemetry/evolution-snapshot.json">Download Snapshot JSON &rarr;</a>
               <a class="btn" href="https://github.com/BlackBadHope/agentops-10d" target="_blank" rel="noopener noreferrer">AgentOps-10D Dataset &nearr;</a>
             </div>
           </div>
@@ -78,8 +79,8 @@
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">Arbiter &amp; XYZ Matrix</span>
-            <span class="telemetry-val"><em>29,577</em> + <em>7,940</em></span>
-            <span class="telemetry-note">Arbiter decisions · 40 XYZ campaigns</span>
+            <span class="telemetry-val"><em>29,577</em> + <em>8,327</em></span>
+            <span class="telemetry-note">Arbiter decisions · 43 XYZ campaigns</span>
           </div>
         </div>
       </div>
@@ -111,7 +112,7 @@
           </figure>
 
           <figure class="chart-figure">
-            <img class="chart-img" src="/assets/telemetry/chart-legacy-to-v7-progression.svg" alt="Four-era engineering scorecard comparing Legacy v1-v3, v4-v5, v6, and v7 across queue wall, conflict floor, throughput, and telemetry recall." width="960" height="360">
+            <img class="chart-img" src="/assets/telemetry/chart-legacy-to-v7-progression.svg" alt="Four-era engineering scorecard comparing Legacy v2-v3 browser tabs (43.7% wait), v4-v5 initial MCP bus (77.6-80.1% queue wall), v6 fair-share stagger (0.08% 409 floor), and v7 live replay verified telemetry." width="960" height="370">
             <figcaption class="chart-caption">
               <strong>Chart 3 &mdash; Architecture Progression (Legacy v1 &rarr; v7):</strong> Every major jump came from deleting brittle layers (browser tabs, prompt-only trust, legacy dead queues, redundant thread pools) and replacing them with small deterministic primitives verified by factorial sweeps.
             </figcaption>
@@ -141,7 +142,7 @@
           <article class="era-card">
             <span class="era-meta">LEGACY v2.x &ndash; v3.x · NOV &ndash; DEC 11, 2026 · RETIRED</span>
             <h3 class="bento-title">Headless Browser Tabs &amp; Static Priority Queue</h3>
-            <p class="bento-desc">Multi-worker orchestration ran over automated browser sessions backed by a static priority queue (2,091 swarms, 6,643 tasks, 2,655 leases). Empirical telemetry (published as <code>agentops-10d</code>, 30,918 rows, Zenodo DOI <code>10.5281/zenodo.25316448</code>) exposed a <strong>77.6%&ndash;80.1% queue-wall bottleneck</strong> and tab fragility.</p>
+            <p class="bento-desc">Multi-worker orchestration ran over automated browser sessions backed by a static priority queue (2,091 swarms, 6,643 tasks, 2,655 leases). Empirical telemetry (published as <code>agentops-10d</code>, 30,918 rows, Zenodo DOI <code>10.5281/zenodo.25316448</code>) showed <strong>43.7% matched non-generation wait</strong> across browser rows (<code>43.3%</code> pre-Dec 14; <code>n=2,113</code>) alongside severe browser-session and CAPTCHA fragility.</p>
             <p class="era-retired"><strong>Retired:</strong> Playwright browser automation (<code>playwright_allowed=false</code>) and legacy queue DB. <strong>Replaced by:</strong> native MCP-only persistent worker sessions.</p>
           </article>
 
@@ -149,7 +150,7 @@
             <span class="era-meta">v4.0 · DEC 12 &ndash; DEC 17, 2026 · SUPERSEDED</span>
             <h3 class="bento-title">MCP-Only Persistent Fleet &amp; Shift Hygiene</h3>
             <p class="bento-desc">Switched 100% of worker transport to a local Streamable HTTP MCP gateway with hash-chained event ledgers and Proof-of-Reasoning leases. Dispatches jumped from 7/day (Dec 13) to 2,069/day (Dec 17), median shift uptime grew from 5.1 min to 98.0 min, and CAPTCHAs dropped to zero.</p>
-            <p class="era-retired"><strong>What broke:</strong> naive simultaneous dispatch across workers caused claim races once concurrency crossed 1,500+ dispatches/day.</p>
+            <p class="era-retired"><strong>What broke:</strong> on the initial Dec 14&ndash;17 bus (<code>agentops-10d</code> Split 01, <code>n=1,791</code> matched rows), pacer/queue/singleflight overhead produced a <strong>77.6% matched (80.1% upper-bound) non-generation wait wall</strong>, and naive simultaneous dispatch triggered claim races once volume crossed 1,500+ dispatches/day.</p>
           </article>
 
           <article class="era-card">
@@ -169,7 +170,7 @@
           <article class="era-card era-card-live">
             <span class="era-meta">v7.0 · DEC 31, 2026 &ndash; JAN 1, 2027 · CURRENT LIVE</span>
             <h3 class="bento-title">4&times; Subagent Fan-Out, Zero-Copy, XYZ Matrix &amp; Honest Telemetry</h3>
-            <p class="bento-desc">40 factorial XYZ Matrix campaigns (7,940 runs, 96.9% <code>LIVE_DIRECT</code>) verified adaptive over-cap 4&times; fan-out (218.1 wall / 504.1 peak tok/s), single-threaded zero-copy SHA-256 stitching (14.6&times;&ndash;29.1&times; compression in 2.7&ndash;20.8 ms), task-first truncation immunity, AIMD <code>beta=0.85</code> (+55.6% recovery), and 100%-recall zero-leak telemetry.</p>
+            <p class="bento-desc">43 factorial XYZ Matrix campaigns (8,327 runs, 96.9% <code>LIVE_DIRECT</code>, snapshot <code>2027-01-01T07:26:04Z</code>) verified adaptive over-cap 4&times; fan-out (218.1 wall / 504.1 peak tok/s), single-threaded zero-copy SHA-256 stitching (14.6&times;&ndash;29.1&times; compression in 2.7&ndash;20.8 ms), task-first truncation immunity, AIMD <code>beta=0.85</code> (+55.6% recovery), and honest telemetry proved by both a 144-run projection contract check (7/7 signals, <code>LEAKS=0</code>) and a real old-vs-new replay on an unmodified 226 MB production DB (<code>queued_ahead: 0 &rarr; 12</code>).</p>
             <p class="era-retired"><strong>Still open (honest limit):</strong> remote turn-admission memory prewarm remains 27&ndash;30 s p50 (vs 0.42 s turn close), and synchronous client-side CPU loops still batch work instead of streaming node-by-node.</p>
           </article>
         </div>

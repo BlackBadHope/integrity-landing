@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060c18">
-  <title>Honest Multi-Layer Telemetry &amp; XYZ Matrix Proof — Integrity Harness</title>
-  <meta name="description" content="Anonymized 24-hour multi-agent fleet telemetry benchmark and 144-run LIVE_DIRECT XYZ Matrix proof eliminating hidden-load blindspots with LEAKS=0 OPSEC enforcement.">
+  <title>Honest Multi-Layer Telemetry &amp; Replay Proof — Integrity Harness</title>
+  <meta name="description" content="Timestamped 24-hour multi-agent fleet telemetry snapshot (2027-01-01T07:26:04Z), real old-vs-new sidecar replay on a 226 MB production SQLite snapshot, and 144-run projection completeness contract check (LEAKS=0).">
   <link rel="canonical" href="https://integrityharness.dev/telemetry">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://integrityharness.dev/telemetry">
-  <meta property="og:title" content="Honest Multi-Layer Telemetry &amp; XYZ Matrix Proof — Integrity Harness">
-  <meta property="og:description" content="Why instantaneous queue=0 hides 210 queued client tasks, packed subagents, and p95 tails — plus 24h anonymized multi-agent swarm metrics (LEAKS=0).">
+  <meta property="og:title" content="Honest Multi-Layer Telemetry &amp; Replay Proof — Integrity Harness">
+  <meta property="og:description" content="Why instantaneous queue=0 hid 12 unclaimed tasks, 47 5-minute dispatches, and 110 queued client tasks — proved by real old-vs-new replay plus downloadable JSON snapshot (LEAKS=0).">
   <meta property="og:image" content="https://integrityharness.dev/og-home.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -33,9 +33,9 @@
       </a>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
         <a href="/">Home</a>
-        <a href="#benchmark-24h">24h Fleet</a>
-        <a href="#blindspots">4 Blindspots</a>
-        <a href="#xyz-matrix">XYZ Matrix</a>
+        <a href="#benchmark-24h">24h Snapshot</a>
+        <a href="#live-replay">Old vs New Replay</a>
+        <a href="#projection-contract">Contract Check</a>
         <a href="/evolution">Evolution</a>
         <a href="/security">Security</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
@@ -48,15 +48,15 @@
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <span class="band-meta">LOCAL-FIRST OBSERVABILITY · ZERO USER TRACKING · LEAKS=0</span>
+            <span class="band-meta">SNAPSHOT 2027-01-01T07:26:04Z · ZERO USER TRACKING · LEAKS=0</span>
             <h1 class="hero-h1">Honest Multi-Layer Telemetry for Autonomous Agent Swarms.</h1>
             <p class="hero-abstract">
-              Integrity tools send <strong>zero user telemetry</strong> &mdash; your code and usage never leave your machine. This page publishes our own anonymized 24-hour multi-agent fleet telemetry and the 144-run XYZ Matrix factorial audit that eliminated four hidden-load blindspots where instantaneous <code>queue=0</code> masked real work.
+              Integrity tools send <strong>zero user telemetry</strong> &mdash; your code never leaves your machine. This page publishes our own anonymized 24-hour fleet snapshot (<code>2026-12-31T07:26:04Z</code> &ndash; <code>2027-01-01T07:26:04Z</code>), a direct <strong>old-code vs. new-code replay on a real 226 MB production SQLite snapshot</strong>, and the 144-run projection completeness contract check. Every numerator, denominator, and formula is downloadable in the public JSON snapshot.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="/evolution">Multi-Week Charts &amp; Legacy Versions &rarr;</a>
+              <a class="btn btn-primary" href="/assets/telemetry/telemetry-snapshot.json">Download Snapshot JSON &rarr;</a>
+              <a class="btn" href="/evolution">Multi-Week Charts &amp; Legacy Versions &rarr;</a>
               <a class="btn" href="https://github.com/BlackBadHope/agentops-10d" target="_blank" rel="noopener noreferrer">AgentOps-10D Dataset &nearr;</a>
-              <a class="btn" href="https://github.com/BlackBadHope/open-mcp-bucket" target="_blank" rel="noopener noreferrer">open-mcp-bucket &nearr;</a>
               <a class="btn" href="/sandbox/decision-cockpit.html">Decision Cockpit &nearr;</a>
             </div>
           </div>
@@ -65,8 +65,8 @@
         <div id="benchmark-24h" class="telemetry-rail tabular">
           <div class="telemetry-cell">
             <span class="telemetry-label">24h Fleet Dispatches</span>
-            <span class="telemetry-val"><em>4,416</em> tasks</span>
-            <span class="telemetry-note">4,409 replies · 0 errors · 99.66% PoR</span>
+            <span class="telemetry-val"><em>4,191</em> tasks</span>
+            <span class="telemetry-note">4,171 replies · 11,169 ledger events</span>
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">4&times; Subagent Fan-Out TPS</span>
@@ -75,13 +75,48 @@
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">24h MCP Gateway Calls</span>
-            <span class="telemetry-val"><em>69,174</em> calls</span>
-            <span class="telemetry-note">156 ms p50 · 0 CAPTCHA · 0 MiB VRAM</span>
+            <span class="telemetry-val"><em>65,202</em> calls</span>
+            <span class="telemetry-note">122 HTTP 409 (0.19%) · 0 CAPTCHA</span>
           </div>
           <div class="telemetry-cell">
-            <span class="telemetry-label">24h XYZ Matrix Runs</span>
-            <span class="telemetry-val"><em>6,152</em> evals</span>
-            <span class="telemetry-note">31 campaigns · 95.8% LIVE_DIRECT</span>
+            <span class="telemetry-label">Synchronized XYZ Runs</span>
+            <span class="telemetry-val"><em>8,327</em> evals</span>
+            <span class="telemetry-note">43 campaigns · 96.9% LIVE_DIRECT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-replay" class="band">
+      <div class="shell-wide">
+        <div class="band-head">
+          <div>
+            <h2 class="band-h2">Real Recorded-Load Replay: Old Code vs. New Code</h2>
+            <p class="band-lead">Both actual production sidecar revisions &mdash; pre-patch <code>ded089c468a7f5ef</code> and live post-patch <code>47fcd3632cc1f0c2</code> &mdash; were executed read-only against the exact same unmodified 226 MB production SQLite snapshot (<code>epoch=106656</code>, <code>2027-01-01T07:26:06Z</code>) and verified against an independent raw SQLite counter.</p>
+          </div>
+          <span class="band-meta">UNMODIFIED PRODUCTION DB · ZERO SYNTHETIC FABRICATION</span>
+        </div>
+
+        <div class="steps-grid tabular">
+          <div class="step-card">
+            <span class="step-time">QUEUED_AHEAD (LIVE BUS)</span>
+            <strong>Old: 0 &rarr; New: 12</strong>
+            <span class="telemetry-note">Old code queried a retired legacy queue table and emitted <code>0</code> while <code>12</code> tasks sat unclaimed on the active bus.</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">5M / 15M WINDOW (EXACT SQL MATCH)</span>
+            <strong>47 / 38 / 114</strong>
+            <span class="telemetry-note">Old code omitted burst counters completely. New code matches independent raw SQLite count to the integer (<code>47/38/114</code>).</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">IN-FLIGHT &amp; CLIENT BACKLOG</span>
+            <strong>3 active · 110 client</strong>
+            <span class="telemetry-note">Old code omitted in-flight bus claims, busy PM workers (<code>3</code>), and peer client queues (<code>110</code> tasks).</span>
+          </div>
+          <div class="step-card">
+            <span class="step-time">TWO 409 DENOMINATORS (EXPLICIT)</span>
+            <strong>0.19% gw · 2.1% claim</strong>
+            <span class="telemetry-note">Gateway-wide 24h: <code>122/65,202</code> (0.19%). Balancer claim races since restart: <code>7/(7+327)</code> (2.1%).</span>
           </div>
         </div>
       </div>
@@ -91,10 +126,10 @@
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <h2 class="band-h2">Four Telemetry Numbers That Hide Real Load</h2>
-            <p class="band-lead">Auditing a live multi-agent fleet caught four silent observability traps where dashboards reported 0% load during active contention.</p>
+            <h2 class="band-h2">Four Telemetry Blindspots Fixed in Production</h2>
+            <p class="band-lead">Auditing the live multi-agent fleet caught four observability gaps where dashboards reported idle state during active contention.</p>
           </div>
-          <span class="band-meta">CAUGHT IN PRODUCTION · FIXED &amp; VERIFIED</span>
+          <span class="band-meta">CAUGHT IN PRODUCTION · VERIFIED BY LIVE REPLAY</span>
         </div>
 
         <div class="pricing-grid">
@@ -102,9 +137,9 @@
             <div>
               <span class="bento-layer">BLINDSPOT 01</span>
               <h3 class="bento-title">Dead Legacy Queue Counter</h3>
-              <p class="bento-desc"><code>queued_ahead</code> read a retired queue table (always <code>0</code>) while 4,416 live dispatches ran through the active MCP bus.</p>
+              <p class="bento-desc"><code>queued_ahead</code> read a retired queue table (always <code>0</code>) while 4,191 dispatches/24h ran through the active MCP bus.</p>
               <ul class="pricing-list">
-                <li><strong>Fix:</strong> sum legacy queue + live unclaimed bus tasks from RO SQLite on background refresh thread.</li>
+                <li><strong>Fix:</strong> sum legacy queue + live unclaimed bus tasks from RO SQLite on the background refresh thread.</li>
               </ul>
             </div>
           </div>
@@ -124,7 +159,7 @@
             <div>
               <span class="bento-layer">BLINDSPOT 03</span>
               <h3 class="bento-title">Instantaneous 0 Between Waves</h3>
-              <p class="bento-desc">Point-in-time bus snapshots dropped to <code>0</code> between bursts even while 210 tasks waited in local client queues and 3 CPU sweeps ran.</p>
+              <p class="bento-desc">Point-in-time bus snapshots dropped to <code>0</code> between bursts even while client-side queues (110 tasks in the current snapshot) and local CPU sweeps ran.</p>
               <ul class="pricing-list">
                 <li><strong>Fix:</strong> expose strict integer-only <code>dispatches_5m</code>, <code>dispatches_15m</code>, <code>client_backlog_tasks</code>, and <code>active_local_xyz_2m</code>.</li>
               </ul>
@@ -134,10 +169,10 @@
           <div class="pricing-card">
             <div>
               <span class="bento-layer">BLINDSPOT 04</span>
-              <h3 class="bento-title">Mean-Only Wait Latency</h3>
-              <p class="bento-desc">Average claim wait masked tail spikes and conflict bursts while 409 counts lacked a denominator.</p>
+              <h3 class="bento-title">Mean-Only Wait Latency &amp; Missing Denominators</h3>
+              <p class="bento-desc">Average claim wait masked tail spikes while 409 conflict counts lacked explicit denominators.</p>
               <ul class="pricing-list">
-                <li><strong>Fix:</strong> emit <code>p95_claim_wait_ms</code>, <code>peak_pending_5m</code>, <code>claim_409_rate_pct</code> (2.48%), and worker utilization %.</li>
+                <li><strong>Fix:</strong> emit <code>p95_claim_wait_ms</code> (103.4 s), <code>p95_delivery_to_claim_ms</code> (12.39 s), <code>peak_pending_5m</code>, and both 409 rates with exact numerators/denominators.</li>
               </ul>
             </div>
           </div>
@@ -145,83 +180,59 @@
       </div>
     </section>
 
-    <section id="xyz-matrix" class="band">
+    <section id="projection-contract" class="band">
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <h2 class="band-h2">XYZ Matrix Factorial Proof (144 LIVE_DIRECT Runs)</h2>
-            <p class="band-lead">Three workload categories (idle-bus with 210 client backlog, 32-subagent burst with 409 tail, adversarial PII/symlink stress) &times; three orthogonal telemetry levers, zero drift, SHA-256 hash-chained ledger.</p>
+            <h2 class="band-h2">Projection Completeness &amp; OPSEC Contract Ablation (144 Runs)</h2>
+            <p class="band-lead"><strong>Methodological scope note:</strong> Unlike the live 226 MB DB replay above, this 144-run XYZ Matrix sweep runs on a controlled synthetic fixture to verify schema projection completeness (0/7, 6/7, and 7/7 required fields), payload budget (&le;540 B), and fail-closed PII/symlink redaction (<code>LEAKS=0</code>). It is a deterministic contract ablation, not a live old-vs-new A/B recall benchmark.</p>
           </div>
-          <span class="band-meta">HV = 0.5469 · 0 DRIFT · 7 CLIFFS MAPPED</span>
+          <span class="band-meta">CONTRACT ABLATION · 7/7 FIELDS · LEAKS=0</span>
         </div>
 
         <div class="steps-grid tabular">
           <div class="step-card">
-            <span class="step-time">BASELINE B0 (LEGACY)</span>
-            <strong>0.0% Load Recall</strong>
-            <span class="telemetry-note">14.5 ms · 219 B · LEAKS=0 &mdash; completely blind to live bus bursts, packed subagents, and client backlogs.</span>
+            <span class="step-time">LEGACY MINIMAL SCHEMA</span>
+            <strong>0 / 7 Signals (219 B)</strong>
+            <span class="telemetry-note">14.5 ms median · LEAKS=0 &mdash; omits live bus backlog, packed subagents, 5m/15m bursts, client queues, and tail metrics.</span>
           </div>
           <div class="step-card">
-            <span class="step-time">COMPACT OPTIMAL (X1=B, X3=A)</span>
-            <strong>85.7% Recall · 306 B</strong>
-            <span class="telemetry-note">12.9 ms median · LEAKS=0 &mdash; captures live bus, subagents, 5m/15m bursts, and 210 client backlog in 306 bytes.</span>
+            <span class="step-time">COMPACT PROJECTION</span>
+            <strong>6 / 7 Signals (306 B)</strong>
+            <span class="telemetry-note">12.9 ms median · LEAKS=0 &mdash; covers live bus, subagents, 5m/15m bursts, and client backlog; omits p95/peak/409 tail fields.</span>
           </div>
           <div class="step-card">
-            <span class="step-time">FULL PARETO (X1=B, X2=A, X3=0)</span>
-            <strong>100.0% Load Recall</strong>
-            <span class="telemetry-note">15.6 ms median · 540 B · LEAKS=0 &mdash; adds p95 wait, 5m peak ring, 409 rate, and worker utilization.</span>
+            <span class="step-time">FULL PROJECTION (DEPLOYED)</span>
+            <strong>7 / 7 Signals (540 B)</strong>
+            <span class="telemetry-note">15.6 ms median · LEAKS=0 &mdash; adds p95 wait, 5m peak ring, claim 409 rate, and worker utilization with zero HTTP-thread SQLite.</span>
           </div>
           <div class="step-card">
-            <span class="step-time">HARD CLIFF (X3=B UNFILTERED)</span>
+            <span class="step-time">NEGATIVE CONTROL (UNFILTERED)</span>
             <strong>HARD_FAIL_VETO</strong>
-            <span class="telemetry-note">opsec_zero_leak_pass = 0.0 across 100% of categories &mdash; raw sender/path fields mechanically blocked.</span>
-          </div>
-        </div>
-
-        <div class="pain-grid">
-          <div class="bento-card">
-            <div>
-              <div class="bento-top"><span class="bento-layer">OFAT RANK #1 · SNR 58.9</span></div>
-              <h3 class="bento-title">Multi-Layer Visibility</h3>
-              <p class="bento-desc">Adding live bus, packed subagents, 5m/15m windows, and integer-only client backlogs lifted visibility recall from 0.0% to 85.7% with &lt;13 ms snapshot cost.</p>
-            </div>
-          </div>
-          <div class="bento-card">
-            <div>
-              <div class="bento-top"><span class="bento-layer">OFAT RANK #2 · SNR 12.3</span></div>
-              <h3 class="bento-title">Tail &amp; Peak Granularity</h3>
-              <p class="bento-desc">Pairing p95 wait, 5-minute peak rings, and 409 rate % closed the final 14.3% blindspot to 100.0% recall in 15.6 ms total.</p>
-            </div>
-          </div>
-          <div class="bento-card">
-            <div>
-              <div class="bento-top"><span class="bento-layer">OFAT RANK #3 · SNR 5.8</span></div>
-              <h3 class="bento-title">Strict Integer Whitelist</h3>
-              <p class="bento-desc">Zero chat IDs, zero task names, zero file paths, and zero SQLite calls on HTTP threads &mdash; verified with adversarial symlink &amp; PII injection tests (LEAKS=0).</p>
-            </div>
+            <span class="telemetry-note">Injected sender/path/PII fixture fields fail closed across 100% of test categories &mdash; strict integer whitelist enforced.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="guardrails-24h" class="band">
+    <section id="definitions" class="band">
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <h2 class="band-h2">24-Hour Anonymized Fleet &amp; Guardrail Summary</h2>
-            <p class="band-lead">Measured across 455 worker shifts (430 GREEN / 25 WARN), 4,586 arbiter decisions, and 247 guardrail evaluations (0.04 ms p50, 0 false blocks).</p>
+            <h2 class="band-h2">Metric Definitions, Formulas &amp; Open Bottlenecks</h2>
+            <p class="band-lead">Every acronym and rate on this site is defined below and backed by raw counts in <a href="/assets/telemetry/telemetry-snapshot.json"><code>telemetry-snapshot.json</code></a> and <a href="/assets/telemetry/evolution-snapshot.json"><code>evolution-snapshot.json</code></a>.</p>
           </div>
-          <span class="band-meta">2026-12-31 TO 2027-01-01 UTC</span>
+          <span class="band-meta">SNAPSHOT 2027-01-01T07:26:04Z</span>
         </div>
 
         <div class="faq-grid tabular">
           <div class="faq-item">
-            <h3>Throughput &amp; Packing</h3>
-            <p>Direct 8-worker burst delivered 182.8 tok/s sustained (389.5 tok/s peak). Adaptive 4&times; cloud subagent fan-out raised sustained throughput to 218.1 tok/s (+19.3%) and peak to 504.1 tok/s (+29.4%), with zero-copy SHA-256 stitching compressing coordinator output by 14.6&times;&ndash;29.1&times; in 2.7&ndash;20.8 ms locally.</p>
+            <h3>Metric Definitions</h3>
+            <p><strong>PoR (Proof-of-Reasoning):</strong> <code>por_pass / (por_pass + por_fail)</code> across multi-week shift records (3,938/3,960 = 99.44%). <strong>Gateway 409 Rate:</strong> <code>100 &times; http_409 / total_mcp_calls</code> (122/65,202 = 0.19% in 24h). <strong>Claim-Race 409 Rate:</strong> <code>100 &times; claim_409 / (claim_409 + claim_ok)</code> (7/334 = 2.1% since restart). <strong>Projection Completeness:</strong> fraction of 7 target telemetry fields verified with <code>LEAKS=0</code>.</p>
           </div>
           <div class="faq-item">
-            <h3>Backpressure &amp; Conflict Hygiene</h3>
-            <p>Tuning dispatch stagger to 14.0 s and reserving 1 hot arbiter slot kept claim conflicts at 2.48% (below the 5% cliff) with 8.22 s mean delivery-to-claim. AIMD recovery at beta 0.85 preserved +55.6% post-backpressure slots (14 vs 9) with zero arbiter starvation.</p>
+            <h3>Throughput &amp; Backpressure</h3>
+            <p>Direct 8-worker burst delivered 182.8 tok/s sustained (389.5 tok/s peak). Adaptive 4&times; cloud subagent fan-out raised sustained throughput to 218.1 tok/s (+19.3%) and peak to 504.1 tok/s (+29.4%), with single-threaded SHA-256 stitching compressing coordinator output by 14.6&times;&ndash;29.1&times;. Dispatch stagger (14.0 s) + 1 reserved arbiter slot yields 8.07 s mean (12.39 s p95) delivery-to-claim.</p>
           </div>
           <div class="faq-item">
             <h3>Open Bottleneck (Honest Disclosure)</h3>
@@ -248,7 +259,7 @@
           <a href="/#proof">800-PR Proof</a>
           <a href="/telemetry">Telemetry Proof</a>
           <a href="/evolution">Evolution &amp; Legacy</a>
-          <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
+          <a href="/assets/telemetry/telemetry-snapshot.json">Snapshot JSON</a>
           <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
         </div>
         <div class="footer-col">
@@ -269,7 +280,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2027 Ilia Pikalov (BlackBadHope) · Independent open-source project</span>
-        <span>Zero user tracking · Strict self-only CSP · LEAKS=0</span>
+        <span>Snapshot 2027-01-01T07:26:04Z · Zero user tracking · Strict self-only CSP · LEAKS=0</span>
       </div>
     </div>
   </footer>

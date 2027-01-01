@@ -1,0 +1,115 @@
+{
+  "schema": "integrityharness.telemetry_snapshot.v1",
+  "snapshot_utc": "2027-01-01T07:26:04Z",
+  "window_24h": {
+    "start_utc": "2026-12-31T07:26:04Z",
+    "end_utc": "2027-01-01T07:26:04Z",
+    "fleet_dispatches": 4191,
+    "fleet_replies": 4171,
+    "ledger_events": 11169,
+    "mcp_gateway_calls": 65202,
+    "mcp_gateway_http_409": 122,
+    "mcp_gateway_http_409_rate_pct": 0.19,
+    "mcp_gateway_captcha_events": 0
+  },
+  "balancer_since_restart": {
+    "claim_409_conflicts": 7,
+    "claim_dispatch_ok": 327,
+    "claim_attempts_total": 334,
+    "claim_409_rate_pct": 2.1,
+    "avg_delivery_to_claim_s": 8.07,
+    "p95_delivery_to_claim_s": 12.39,
+    "p95_claim_wait_s": 103.4,
+    "dispatch_stagger_s": 14.0,
+    "reserved_lane_slots": 1
+  },
+  "xyz_matrix_synchronized_total": {
+    "snapshot_utc": "2027-01-01T07:26:04Z",
+    "campaigns": 43,
+    "total_evals": 8327,
+    "live_direct_evals": 8069,
+    "live_direct_pct": 96.9
+  },
+  "real_recorded_load_replay": {
+    "description": "Both actual production sidecar revisions (pre-patch .last_good and live post-patch) executed read-only against the exact same unmodified 226 MB production SQLite snapshot (epoch=106656) and compared against an independent raw SQLite counter.",
+    "snapshot_utc": "2027-01-01T07:26:06Z",
+    "ledger_epoch": 106656,
+    "old_code_sha16": "ded089c468a7f5ef",
+    "new_code_sha16": "47fcd3632cc1f0c2",
+    "comparison": {
+      "queued_ahead": {
+        "old_code": 0,
+        "new_code": 12,
+        "note": "Old code queried retired legacy queue table (always 0); new code sums legacy + live unclaimed bus tasks."
+      },
+      "medor_pending_unclaimed": {
+        "old_code": null,
+        "new_code": 12,
+        "independent_raw_sql_note": "12 unclaimed + 3 in-flight active claims on live bus."
+      },
+      "medor_in_flight": {
+        "old_code": null,
+        "new_code": 3
+      },
+      "busy_pm_workers": {
+        "old_code": null,
+        "new_code": 3
+      },
+      "dispatches_5m": {
+        "old_code": null,
+        "new_code": 47,
+        "independent_raw_sql": 47
+      },
+      "replies_5m": {
+        "old_code": null,
+        "new_code": 38,
+        "independent_raw_sql": 38
+      },
+      "dispatches_15m": {
+        "old_code": null,
+        "new_code": 114,
+        "independent_raw_sql": 114
+      },
+      "client_backlog_tasks": {
+        "old_code": null,
+        "new_code": 110
+      }
+    }
+  },
+  "projection_completeness_contract_ablation": {
+    "scope_disclosure": "144-run synthetic-fixture contract ablation verifying that the new projection exposes all 7 required load signals (<=540 B, <=16 ms) and mechanically blocks raw PII/path fields (LEAKS=0). This is a deterministic schema/projection completeness test, NOT a live old-vs-new A/B recall benchmark.",
+    "runs": 144,
+    "modes": {
+      "legacy_minimal_schema": {
+        "fields_covered": "0/7 (0.0%)",
+        "payload_bytes": 219,
+        "median_ms": 14.5,
+        "opsec_pass": true
+      },
+      "compact_multi_layer": {
+        "fields_covered": "6/7 (85.7%, omits p95/peak/409)",
+        "payload_bytes": 306,
+        "median_ms": 12.9,
+        "opsec_pass": true
+      },
+      "full_projection": {
+        "fields_covered": "7/7 (100.0%)",
+        "payload_bytes": 540,
+        "median_ms": 15.6,
+        "opsec_pass": true
+      },
+      "unfiltered_negative_control": {
+        "fields_covered": "vetoed",
+        "opsec_pass": false,
+        "verdict": "HARD_FAIL_VETO"
+      }
+    }
+  },
+  "definitions_and_formulas": {
+    "PoR": "Proof-of-Reasoning lease pass rate = por_pass / (por_pass + por_fail) across worker shift records.",
+    "mcp_gateway_http_409_rate_pct": "100 * http_409_responses / total_mcp_gateway_http_calls over the stated UTC window.",
+    "claim_409_rate_pct": "100 * claim_409_conflicts / (claim_409_conflicts + claim_dispatch_ok) on dispatch claim attempts since balancer restart.",
+    "projection_completeness": "Fraction of the 7 target observability signals present and numerically matching fixture ground truth with LEAKS=0.",
+    "non_gen_wait_frac": "(elapsed_s - gen_s) / elapsed_s computed strictly on matched rows where gen_s is recorded (non-null)."
+  }
+}
