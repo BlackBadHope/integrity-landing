@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0e0e10">
+  <meta name="theme-color" content="#131519">
   <title>Honest Multi-Layer Telemetry &amp; Replay Proof — Integrity Harness</title>
   <meta name="description" content="Timestamped 24-hour multi-agent fleet telemetry snapshot (2027-01-01T07:26:04Z), real old-vs-new sidecar replay on a 226 MB production SQLite snapshot, and 144-run projection completeness contract check (LEAKS=0).">
   <link rel="canonical" href="https://integrityharness.dev/telemetry">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/styles.css?v=20270101-nixie2">
+  <link rel="stylesheet" href="/styles.css?v=20270101-nixie3">
   <link rel="alternate" type="text/markdown" href="/llms.txt">
   <link rel="describedby" type="application/json" href="/.well-known/agent-spec.json">
   <script src="/app.js?v=20261215-v4rebuild" defer></script>
@@ -24,19 +24,20 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
           <path d="M4 4h6v16H4"/>
           <path d="M20 4h-6v16h6"/>
           <path d="M9 15L15 9"/>
         </svg>
         <span>Integrity Harness</span>
-        <span class="brand-tag">Telemetry Proof · LEAKS=0</span>
+        <span class="brand-tag">Model IH-800 · Telemetry Bench</span>
       </a>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
-        <a href="/">Home</a>
+        <a href="/#proof">800-PR Proof</a>
         <a href="/telemetry" aria-current="page">Telemetry</a>
         <a href="/evolution">Evolution</a>
+        <a href="/sandbox/decision-cockpit.html">Cockpit</a>
         <a href="/security">Security</a>
         <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
@@ -47,7 +48,12 @@
   <main>
     <section id="s1-telemetry-hero" class="hero-band">
       <div class="shell-wide">
-        <div class="band-head">
+        <div class="rack-unit rack-unit-sub">
+          <span class="rack-screw tl" aria-hidden="true"></span>
+          <span class="rack-screw tr" aria-hidden="true"></span>
+          <span class="rack-screw bl" aria-hidden="true"></span>
+          <span class="rack-screw br" aria-hidden="true"></span>
+<div class="band-head">
           <div>
             <h1 class="hero-h1">Honest Multi-Layer Telemetry for Autonomous Agent Swarms.</h1>
             <div class="meta-strip"><span>Snapshot <strong>2027-01-01T07:26:04Z</strong></span> · <span>Zero user tracking</span> · <span>Strict self-only CSP</span> · <span><strong>LEAKS=0</strong></span></div>
@@ -62,26 +68,27 @@
             </div>
           </div>
         </div>
+        </div>
 
         <div id="benchmark-24h" class="telemetry-rail telemetry-rail-compact tabular">
           <div class="telemetry-cell">
             <span class="telemetry-label">24h Fleet Dispatches</span>
-            <span class="telemetry-val"><em>4,191</em> tasks</span>
+            <span class="telemetry-val" data-ghost="8888"><em>4,191</em> tasks</span>
             <span class="telemetry-note">4,171 replies · 11,169 ledger events</span>
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">4&times; Subagent Fan-Out TPS</span>
-            <span class="telemetry-val"><em>504.1</em> tok/s</span>
+            <span class="telemetry-val" data-ghost="8888"><em>504.1</em> tok/s</span>
             <span class="telemetry-note">Peak 4&times; fan-out · 218.1 wall (+19.3%)</span>
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">24h MCP Gateway Calls</span>
-            <span class="telemetry-val"><em>65,202</em> calls</span>
+            <span class="telemetry-val" data-ghost="8888"><em>65,202</em> calls</span>
             <span class="telemetry-note">122 HTTP 409 (0.19%) · 0 CAPTCHA</span>
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">Synchronized XYZ Runs</span>
-            <span class="telemetry-val"><em>8,327</em> evals</span>
+            <span class="telemetry-val" data-ghost="8888"><em>8,327</em> evals</span>
             <span class="telemetry-note">43 campaigns · 96.9% LIVE_DIRECT</span>
           </div>
         </div>
@@ -291,32 +298,30 @@
           <p class="footer-desc">Free open-source Anti-Theater guardrails &amp; Ed25519 receipts for coding agents. Open to remote AI infra &amp; consulting: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a></p>
         </div>
         <div class="footer-col">
-          <h4>Product</h4>
+          <h4>Instrument Bays</h4>
           <a href="/#proof">800-PR Proof</a>
-          <a href="/telemetry">Telemetry Proof</a>
-          <a href="/evolution">Evolution &amp; Legacy</a>
-          <a href="/assets/telemetry/telemetry-snapshot.json">Snapshot JSON</a>
+          <a href="/telemetry">Telemetry &amp; Replay</a>
+          <a href="/evolution">Evolution v0&ndash;v7</a>
           <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
         </div>
         <div class="footer-col">
           <h4>Open Source</h4>
-          <a href="https://github.com/BlackBadHope/integrity-suite" target="_blank" rel="noopener noreferrer">integrity-suite</a>
-          <a href="https://github.com/BlackBadHope/agentops-10d" target="_blank" rel="noopener noreferrer">agentops-10d</a>
-          <a href="https://github.com/BlackBadHope/open-mcp-bucket" target="_blank" rel="noopener noreferrer">open-mcp-bucket</a>
+          <a href="/#s3-contracts-packages">OSS Packages</a>
+          <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
+          <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="/llms.txt">/llms.txt</a>
-          <a href="/.well-known/agent-spec.json">agent-spec.json</a>
         </div>
         <div class="footer-col">
-          <h4>Trust</h4>
-          <a href="/security">Security</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="mailto:support@integrityharness.dev">Contact</a>
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Use</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2027 Ilia Pikalov (BlackBadHope) · Independent open-source project</span>
-        <span>Snapshot 2027-01-01T07:26:04Z · Zero user tracking · Strict self-only CSP · LEAKS=0</span>
+        <span>&copy; 2027 Ilia Pikalov (BlackBadHope) &middot; Apache-2.0 &amp; MIT Open Source</span>
+        <span>Model IH-800 &middot; Zero Telemetry &middot; Strict Self-Only CSP</span>
       </div>
     </div>
   </footer>

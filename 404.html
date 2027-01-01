@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html class="shell-html" lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#060c18" />
+  <meta name="theme-color" content="#131519">
   <title>404 — Route Not Found | Integrity Harness</title>
   <meta name="description" content="The requested route does not exist on integrityharness.dev. Return to Overview, Live Proof, Wire &amp; SDKs, or Security." />
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
@@ -11,153 +11,94 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
-  <link rel="stylesheet" href="/styles.css?v=20270101-nixie2" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .err-main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 64px 24px;
-    }
-    .err-card {
-      max-width: 620px;
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 36px 32px;
-      text-align: left;
-    }
-    .err-code {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 4px;
-      background: var(--red-bg);
-      border: 1px solid var(--red-border);
-      color: #fca5a5;
-      margin-bottom: 14px;
-    }
-    h1 {
-      font-size: clamp(24px, 3.5vw, 32px);
-      letter-spacing: -0.025em;
-      margin-bottom: 10px;
-    }
-    .err-card p {
-      color: var(--text-muted);
-      font-size: 15px;
-      margin-bottom: 24px;
-    }
-    .err-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-  </style>
+  <link rel="stylesheet" href="/styles.css?v=20270101-nixie3" />
+  <script src="/app.js?v=20261215-v4rebuild" defer></script>
 </head>
-<body class="shell-page">
+<body>
   <header class="site-header">
-    <div class="site-container site-nav-bar">
-      <a class="site-brand" href="/">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="color:var(--green);flex-shrink:0;">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
           <path d="M4 4h6v16H4"/>
           <path d="M20 4h-6v16h6"/>
           <path d="M9 15L15 9"/>
         </svg>
         <span>Integrity Harness</span>
+        <span class="brand-tag">Model IH-800 · Fail-Closed Route</span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
-      <a href="/">Overview</a>
-      <a href="/#proof">Architecture</a>
-      <a href="/#s3-contracts-packages">Open Source</a>
-      <a href="/security">Security &amp; DPA</a>
-    </nav>
-      <div class="site-cta">
-        <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
-        <button type="button" class="site-menu-btn" id="site-menu-toggle" aria-expanded="false" aria-controls="site-mobile-nav" aria-label="Open navigation menu">&#9776;</button>
-      </div>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" class="nav-links" aria-label="Primary">
+        <a href="/#proof">800-PR Proof</a>
+        <a href="/telemetry">Telemetry</a>
+        <a href="/evolution">Evolution</a>
+        <a href="/sandbox/decision-cockpit.html">Cockpit</a>
+        <a href="/security">Security</a>
+        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
+      </nav>
     </div>
-    <nav class="site-mobile-nav" id="site-mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Overview</a>
-    <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
-    <a href="/security">Security</a>
-    <div class="site-mobile-cta">
-      <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
-    </div>
-  </nav>
   </header>
 
-  <main class="err-main">
-    <section class="err-card">
-      <span class="err-code">HTTP 404 · FAIL-CLOSED ROUTE</span>
-      <h1>Page not found.</h1>
-      <p>
-        The route you requested does not exist on <code>integrityharness.dev</code>.
-        Return to the verifiable specification, live Ed25519 verifier, or open-source packages below.
-      </p>
-      <div class="err-actions">
-        <a class="site-btn site-btn-green" href="/">Back to Overview</a>
-        <a class="site-btn" href="/#s2-proof-surface">Live Ed25519 Proof</a>
-        <a class="site-btn" href="/#s3-contracts-packages">Wire &amp; SDKs</a>
-        <a class="site-btn" href="/security">Security &amp; DPA</a>
-      </div>
-    </section>
+  <main class="legal-band">
+    <div class="shell-wide">
+      <section class="rack-unit rack-unit-sub err-chassis">
+          <span class="rack-screw tl" aria-hidden="true"></span>
+          <span class="rack-screw tr" aria-hidden="true"></span>
+          <span class="rack-screw bl" aria-hidden="true"></span>
+          <span class="rack-screw br" aria-hidden="true"></span>
+        <div class="err-tube-wrap">
+          <div class="err-tube-val" aria-hidden="true">404</div>
+          <span class="telemetry-label">HTTP 404 · Fail-Closed Route</span>
+        </div>
+        <h1 class="hero-h1">Page Not Found.</h1>
+        <p class="hero-abstract">
+          The route you requested does not exist on <code>integrityharness.dev</code>.
+          Return to the verifiable specification, live Ed25519 verifier, Decision Cockpit, or open-source packages below.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/">Back to Verification Rack</a>
+          <a class="btn" href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
+          <a class="btn" href="/telemetry">Telemetry &amp; Replay</a>
+          <a class="btn" href="/security">Security &amp; DPA</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <div class="site-container">
-      <div class="site-footer-grid">
-        <div class="site-footer-brand">
-          <a class="site-brand" href="/">
-            <span class="site-brand-dot" aria-hidden="true"></span>
-            <span>Integrity Harness</span>
-          </a>
-          <p class="site-footer-desc">
-            Local-first firewall, killswitch, and cryptographic witness for autonomous coding agents.
-          </p>
-          <p class="site-footer-support">
-            Support: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>
-          </p>
+    <div class="shell-wide">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/"><span>Integrity Harness</span></a>
+          <p class="footer-desc">Free open-source Anti-Theater guardrails &amp; Ed25519 receipts for coding agents. Open to remote AI infra &amp; consulting: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a></p>
         </div>
-        <div class="site-footer-col">
-          <h4>Product</h4>
-          <a href="/">Overview</a>
-          <a href="/#s3-contracts-packages">Wire &amp; SDKs</a>
-          </div>
-        <div class="site-footer-col">
-        <h4>Tools</h4>
-        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
-        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
-      </div>
-        <div class="site-footer-col">
+        <div class="footer-col">
+          <h4>Instrument Bays</h4>
+          <a href="/#proof">800-PR Proof</a>
+          <a href="/telemetry">Telemetry &amp; Replay</a>
+          <a href="/evolution">Evolution v0&ndash;v7</a>
+          <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
+        </div>
+        <div class="footer-col">
+          <h4>Open Source</h4>
+          <a href="/#s3-contracts-packages">OSS Packages</a>
+          <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
+          <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/llms.txt">/llms.txt</a>
+        </div>
+        <div class="footer-col">
           <h4>Trust &amp; Legal</h4>
           <a href="/security">Security &amp; DPA</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Use</a>
           <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
-          <a href="/api/v1/health">API Health</a>
         </div>
       </div>
-      <div class="site-footer-bottom">
-        <span>&copy; 2027 Integrity Harness &middot; Independent open-source project by Ilia Pikalov (BlackBadHope)</span>
-        <span>Zero source code upload &middot; Apache-2.0 &amp; MIT Open Source</span>
+      <div class="footer-bottom">
+        <span>&copy; 2027 Ilia Pikalov (BlackBadHope) &middot; Apache-2.0 &amp; MIT Open Source</span>
+        <span>Model IH-800 &middot; Zero Telemetry &middot; Strict Self-Only CSP</span>
       </div>
     </div>
   </footer>
-  <script src="/site-shell.js?v=20261225-p0" defer></script>
 </body>
 </html>

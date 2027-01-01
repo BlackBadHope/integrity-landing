@@ -194,10 +194,28 @@ test("Phase P0 invariants: agent-spec 1.0.2, security disclosure, merged CSS & d
   assert.equal(fs.existsSync(path.join(ROOT, "site-shell.css")), false, "site-shell.css must be merged into styles.css");
   for (const page of LIVE_HTML_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-    assert.ok(html.includes('/styles.css?v=20270101-nixie2'), `${page} must load merged /styles.css?v=20270101-nixie2`);
+    assert.ok(html.includes('/styles.css?v=20270101-nixie3'), `${page} must load merged /styles.css?v=20270101-nixie3`);
     assert.doesNotMatch(html, /site-shell\.css/i, `${page} must not reference site-shell.css`);
   }
 
   const appJs = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
   assert.doesNotMatch(appJs, /kpn-status-badge|var SCENARIOS =/, "dead KPN/Biba reducer must be removed from app.js");
+});
+
+test("Site-wide Concept B Nixie Rack UI parity across all 10 routes (zero legacy Obsidian/shell-page drift)", () => {
+  const stylesCss = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  const cockpitCss = fs.readFileSync(path.join(ROOT, "assets/css/decision-cockpit.css"), "utf8");
+  assert.doesNotMatch(stylesCss, /body\.shell-page/, "styles.css must not contain legacy shell-page CSS");
+  assert.doesNotMatch(cockpitCss, /#060c18|#71f4d0|#6bc2ff|Canonical Obsidian/i, "decision-cockpit.css must not contain legacy Obsidian cyan tokens");
+
+  for (const page of LIVE_HTML_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.doesNotMatch(html, /class="shell-(?:html|page)"/, `${page} must not use legacy shell-html/shell-page`);
+    assert.doesNotMatch(html, /<style\b/i, `${page} must not embed legacy inline <style> blocks`);
+    assert.doesNotMatch(html, /#060c18|#71f4d0|#6bc2ff|#3b82f6/i, `${page} must not contain legacy Obsidian/blue hex overrides`);
+    assert.ok(html.includes('href="/sandbox/decision-cockpit.html"'), `${page} missing Cockpit link in unified nav`);
+    assert.ok(html.includes('href="/telemetry"') && html.includes('href="/evolution"') && html.includes('href="/security"'), `${page} missing unified primary nav routes`);
+    assert.ok(html.includes('class="footer-grid"'), `${page} missing unified hardware footer`);
+    assert.ok(html.includes('class="rack-screw tl"'), `${page} missing hardware rack corner screws`);
+  }
 });

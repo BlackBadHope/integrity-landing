@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html class="shell-html" lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#060c18" />
+  <meta name="theme-color" content="#131519">
   <title>Open-Source Edition — Integrity Harness</title>
   <meta name="description" content="Integrity Harness is 100% free, local-first open source under Apache-2.0 and MIT. No account or license key required." />
   <link rel="canonical" href="https://integrityharness.dev/" />
@@ -12,30 +12,88 @@
   <meta property="og:image" content="https://integrityharness.dev/og-home.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://integrityharness.dev/og-home.png" />
-  <link rel="stylesheet" href="/styles.css?v=20270101-nixie2" />
+  <link rel="stylesheet" href="/styles.css?v=20270101-nixie3" />
+  <script src="/app.js?v=20261215-v4rebuild" defer></script>
 </head>
-<body class="shell-page">
+<body>
   <header class="site-header">
-    <div class="site-container site-nav-bar">
-      <a class="site-brand" href="/"><span>Integrity Harness</span></a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/">Overview</a>
-        <a href="/#s3-contracts-packages">Open Source</a>
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 4h6v16H4"/>
+          <path d="M20 4h-6v16h6"/>
+          <path d="M9 15L15 9"/>
+        </svg>
+        <span>Integrity Harness</span>
+        <span class="brand-tag">Model IH-800 · Open Source</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" class="nav-links" aria-label="Primary">
+        <a href="/#proof">800-PR Proof</a>
+        <a href="/telemetry">Telemetry</a>
+        <a href="/evolution">Evolution</a>
+        <a href="/sandbox/decision-cockpit.html">Cockpit</a>
         <a href="/security">Security</a>
+        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn</a>
+        <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
       </nav>
     </div>
   </header>
-  <main style="padding:56px 24px;max-width:760px;margin:0 auto;">
+  <main class="legal-band">
+    <div class="shell-wide">
+      <section class="rack-unit rack-unit-sub legal-chassis">
+          <span class="rack-screw tl" aria-hidden="true"></span>
+          <span class="rack-screw tr" aria-hidden="true"></span>
+          <span class="rack-screw bl" aria-hidden="true"></span>
+          <span class="rack-screw br" aria-hidden="true"></span>
+
     <h1>No Activation Required</h1>
-    <p style="margin:14px 0 22px;color:var(--text-muted);">
+    <p>
       Integrity Harness is distributed as 100% free, local-first open-source software (Apache-2.0 / MIT).
       Install directly from GitHub or PyPI with zero accounts and zero license keys.
     </p>
-    <p style="margin:0 0 24px;color:var(--text-muted);">
+    <p>
       Open to remote AI infrastructure engineering &amp; consulting: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.
     </p>
-    <a class="site-btn site-btn-green" href="/#s3-contracts-packages">Explore Open-Source Tools &rarr;</a>
+    <a class="btn btn-primary" href="/#s3-contracts-packages">Explore Open-Source Tools &rarr;</a>
+  
+      </section>
+    </div>
   </main>
-  <script src="/site-shell.js?v=20261225-p0" defer></script>
+  <footer class="site-footer">
+    <div class="shell-wide">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/"><span>Integrity Harness</span></a>
+          <p class="footer-desc">Free open-source Anti-Theater guardrails &amp; Ed25519 receipts for coding agents. Open to remote AI infra &amp; consulting: <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Instrument Bays</h4>
+          <a href="/#proof">800-PR Proof</a>
+          <a href="/telemetry">Telemetry &amp; Replay</a>
+          <a href="/evolution">Evolution v0&ndash;v7</a>
+          <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
+        </div>
+        <div class="footer-col">
+          <h4>Open Source</h4>
+          <a href="/#s3-contracts-packages">OSS Packages</a>
+          <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
+          <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/llms.txt">/llms.txt</a>
+        </div>
+        <div class="footer-col">
+          <h4>Trust &amp; Legal</h4>
+          <a href="/security">Security &amp; DPA</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Use</a>
+          <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2027 Ilia Pikalov (BlackBadHope) &middot; Apache-2.0 &amp; MIT Open Source</span>
+        <span>Model IH-800 &middot; Zero Telemetry &middot; Strict Self-Only CSP</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
