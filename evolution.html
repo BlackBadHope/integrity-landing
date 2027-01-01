@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060c18">
+  <meta name="theme-color" content="#0e0e10">
   <title>Evolution &amp; Legacy Versions (v0 &rarr; v7) — Integrity Harness</title>
   <meta name="description" content="Multi-month architecture history and verified telemetry charts: 840,297 MCP calls, 35,114 dispatches, 4,675 worker shifts (0 task errors), the Dec 28 18x conflict collapse, and what broke in every legacy version.">
   <link rel="canonical" href="https://integrityharness.dev/evolution">
@@ -50,7 +50,7 @@
         <div class="band-head">
           <div>
             <h1 class="hero-h1">How We Got Here: Legacy Versions &amp; Multi-Week Telemetry.</h1>
-            <div class="meta-strip"><span>Snapshot <strong>2027-01-01T07:26:04Z</strong></span><span>Oct 2026 &ndash; Jan 2027</span><span>Zero user tracking</span><span><strong>LEAKS=0</strong></span></div>
+            <div class="meta-strip"><span>Snapshot <strong>2027-01-01T07:26:04Z</strong></span> · <span>Oct 2026 &ndash; Jan 2027</span> · <span>Zero user tracking</span> · <span><strong>LEAKS=0</strong></span></div>
             <p class="hero-abstract">
               A 24-hour snapshot hides how architectures actually fail and evolve. Below is the complete, unvarnished engineering trail from retired browser-tab automation (<strong>43.7% non-gen wait</strong>, brittle sessions) and the initial MCP bus queue/pacer wall (<strong>77.6%&ndash;80.1%</strong> on Dec 14&ndash;17) through <strong>840,297 MCP gateway calls</strong>, <strong>35,114 dispatches</strong>, and <strong>4,675 worker shifts</strong> &mdash; including every legacy design we retired after production logs proved it broke.
             </p>
@@ -100,21 +100,21 @@
 
         <div class="chart-stack">
           <figure class="chart-figure">
-            <img class="chart-img" src="/assets/telemetry/chart-dispatches-evolution.svg?v=20270101-r3" alt="Bar chart of daily persistent fleet dispatches growing from 7 per day on Dec 13 to 4,533 per day peak on Dec 31, with active worker slots scaling from 11 to 33." width="960" height="420">
+            <img class="chart-img" src="/assets/telemetry/chart-dispatches-evolution.svg?v=20270101-nixie" alt="Bar chart of daily persistent fleet dispatches growing from 7 per day on Dec 13 to 4,533 per day peak on Dec 31, with active worker slots scaling from 11 to 33." width="960" height="420">
             <figcaption class="chart-caption">
               <strong>Chart 1 &mdash; Fleet Scale-Up (Dec 12 &ndash; Jan 1):</strong> After retiring browser automation in v4.0, daily dispatches grew 647&times; from 7/day (Dec 13) to 4,533/day (Dec 31) across 4,675 shifts with zero shift task errors and 99.44% Proof-of-Reasoning pass rate (3,938/3,960). Active unique worker slots scaled from 11 to 33 on Dec 29&ndash;30.
             </figcaption>
           </figure>
 
           <figure class="chart-figure">
-            <img class="chart-img" src="/assets/telemetry/chart-409-cliff-collapse.svg" alt="Dual chart showing daily MCP gateway calls peaking at 81,484 while HTTP 409 claim contention collapses 18x overnight from 4.85% on Dec 25 to 0.08% on Dec 30." width="960" height="420">
+            <img class="chart-img" src="/assets/telemetry/chart-409-cliff-collapse.svg?v=20270101-nixie" alt="Dual chart showing daily MCP gateway calls peaking at 81,484 while HTTP 409 claim contention collapses 18x overnight from 4.85% on Dec 25 to 0.08% on Dec 30." width="960" height="420">
             <figcaption class="chart-caption">
               <strong>Chart 2 &mdash; The Dec 28 Conflict Cliff Collapse:</strong> In v5.0 (Dec 24&ndash;27), parallel waves triggered 1,890&ndash;2,606 HTTP 409 claim collisions per day (up to 4.85% of all traffic). Deploying v6.0 Fair-Share Balancer and Dispatch Stagger on Dec 28 cut conflicts 18&times; overnight to 0.08%&ndash;0.27% even as daily gateway volume hit its all-time peak of 81,484 calls/day.
             </figcaption>
           </figure>
 
           <figure class="chart-figure">
-            <img class="chart-img" src="/assets/telemetry/chart-legacy-to-v7-progression.svg?v=20270101-r3" alt="Four-era engineering scorecard comparing Legacy v2-v3 browser tabs (43.7% wait), v4-v5 initial MCP bus (77.6-80.1% queue wall), v6 fair-share stagger (0.08% 409 floor), and v7 live replay verified telemetry." width="960" height="370">
+            <img class="chart-img" src="/assets/telemetry/chart-legacy-to-v7-progression.svg?v=20270101-nixie" alt="Four-era engineering scorecard comparing Legacy v2-v3 browser tabs (43.7% wait), v4-v5 initial MCP bus (77.6-80.1% queue wall), v6 fair-share stagger (0.08% 409 floor), and v7 live replay verified telemetry." width="960" height="370">
             <figcaption class="chart-caption">
               <strong>Chart 3 &mdash; Architecture Progression (Legacy v1 &rarr; v7):</strong> Every major jump came from deleting brittle layers (browser tabs, prompt-only trust, legacy dead queues, redundant thread pools) and replacing them with small deterministic primitives verified by factorial sweeps.
             </figcaption>

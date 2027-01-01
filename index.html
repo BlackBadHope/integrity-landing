@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060c18">
+  <meta name="theme-color" content="#0e0e10">
   <title>Integrity Harness — Stop Coding Agents From Lying "All Tests Pass."</title>
   <meta name="description" content="External &lt;3s Anti-Theater verification and Ed25519-signed ShiftCardV1 receipts for Claude Code, Cursor, and Codex. 100% free, open-source, and local-first.">
   <link rel="canonical" href="https://integrityharness.dev/">
@@ -24,13 +24,13 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#s1-control-plane">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
           <path d="M4 4h6v16H4"/>
           <path d="M20 4h-6v16h6"/>
           <path d="M9 15L15 9"/>
         </svg>
         <span>Integrity Harness</span>
-        <span class="brand-tag">Local-First · Open Source</span>
+        <span class="brand-tag">Model IH-800 · Local Gate</span>
       </a>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
@@ -46,45 +46,46 @@
   </header>
 
   <main>
-    <!-- 1. HERO -->
+    <!-- 1. UPPER HARDWARE RACK BAY + ED25519 VERIFICATION BAY -->
     <section id="s1-control-plane" class="hero-band">
       <div class="shell-wide">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <h1 class="hero-h1">Stop Coding Agents From Lying &ldquo;All Tests Pass.&rdquo;</h1>
-            <p class="hero-abstract">
-              External &lt;3s Anti-Theater gate for Claude Code, Cursor, and Codex. Catches weakened assertions before commit and issues Ed25519-signed <code>ShiftCardV1</code> receipts. 100% free, open-source, and local-first.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="https://github.com/BlackBadHope/integrity-suite" target="_blank" rel="noopener noreferrer">Explore Open Source &nearr;</a>
-              <a class="btn" href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">Try PRBurn X-Ray &nearr;</a>
-              <a class="btn" href="/sandbox/decision-cockpit.html">Live Replay &nearr;</a>
+        <div class="rack-unit">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <h1 class="hero-h1">Stop Coding Agents From Lying &ldquo;All Tests Pass.&rdquo;</h1>
+              <p class="hero-abstract">
+                External &lt;3s Anti-Theater gate for Claude Code, Cursor, and Codex. Catches weakened assertions before commit and issues Ed25519-signed <code>ShiftCardV1</code> receipts. 100% free, open-source, and local-first.
+              </p>
+              <div class="cli-install-bar">
+                <code id="hero-cli-cmd" class="cli-cmd">uvx --from integrity-harness waveproof --replay --k 10</code>
+                <button type="button" class="btn btn-sm" data-copy-target="hero-cli-cmd">Copy</button>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="https://github.com/BlackBadHope/integrity-suite" target="_blank" rel="noopener noreferrer">Explore Open Source &nearr;</a>
+                <a class="btn" href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">Try PRBurn X-Ray &nearr;</a>
+                <a class="btn" href="/sandbox/decision-cockpit.html">Live Replay &nearr;</a>
+              </div>
+              <div class="hero-meta-links">
+                <a href="https://github.com/BlackBadHope/integrity-suite" target="_blank" rel="noopener noreferrer">integrity-suite &nearr;</a>
+                <a href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer">integrity-harness &nearr;</a>
+                <a href="https://github.com/BlackBadHope/causal-damper" target="_blank" rel="noopener noreferrer">causal-damper &nearr;</a>
+                <a href="/telemetry">226 MB Live Replay &rarr;</a>
+              </div>
             </div>
-            <div class="cli-install-bar">
-              <code id="hero-cli-cmd" class="cli-cmd">uvx --from integrity-harness waveproof --replay --k 10</code>
-              <button type="button" class="btn btn-sm" data-copy-target="hero-cli-cmd">Copy</button>
-            </div>
-            <div class="hero-meta-links">
-              <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray (800 PRs) &nearr;</a>
-              <a href="https://github.com/BlackBadHope/integrity-suite" target="_blank" rel="noopener noreferrer">integrity-suite (Apache-2.0) &nearr;</a>
-              <a href="https://github.com/BlackBadHope/integrity-harness" target="_blank" rel="noopener noreferrer">integrity-harness (Apache-2.0) &nearr;</a>
-              <a href="https://github.com/BlackBadHope/causal-damper" target="_blank" rel="noopener noreferrer">causal-damper (MIT) &nearr;</a>
-            </div>
-          </div>
 
-          <div id="s2-proof-surface" class="instrument" aria-label="Live WebCrypto Ed25519 Receipt Verifier">
-            <div class="instrument-head">
-              <span class="instrument-title">Live WebCrypto Ed25519 Verifier · drift_receipt.v1</span>
-              <span id="verify-badge" class="status-badge status-pass">PASS · ED25519 VERIFIED</span>
-            </div>
-            <div class="fault-bar">
-              <button type="button" id="btn-tamper-byte" class="btn btn-sm btn-danger">Tamper 1 byte</button>
-              <button type="button" id="btn-reset-receipt" class="btn btn-sm">Reset signed receipt</button>
-              <button type="button" class="btn btn-sm" data-copy-target="receipt-editor">Copy JSON</button>
-              <a class="btn btn-sm" href="/sandbox/decision-cockpit.html">Decision Cockpit &nearr;</a>
-            </div>
-            <label for="receipt-editor" class="sr-only">Editable drift_receipt.v1 JSON</label>
-            <textarea id="receipt-editor" class="editor-area" spellcheck="false">{
+            <div id="s2-proof-surface" class="instrument" aria-label="Live WebCrypto Ed25519 Receipt Verifier">
+              <div class="instrument-head">
+                <span class="instrument-title">ED25519 CRYPTOGRAPHIC VERIFICATION BAY · DRIFT_RECEIPT.V1</span>
+                <span id="verify-badge" class="status-badge status-pass">PASS · ED25519 VERIFIED</span>
+              </div>
+              <div class="fault-bar">
+                <button type="button" id="btn-tamper-byte" class="btn btn-sm btn-danger">Tamper 1 byte</button>
+                <button type="button" id="btn-reset-receipt" class="btn btn-sm">Reset signed receipt</button>
+                <button type="button" id="btn-copy-receipt" class="btn btn-sm" data-copy-target="receipt-editor">Copy JSON</button>
+                <a class="btn btn-sm" href="/sandbox/decision-cockpit.html">Cockpit &nearr;</a>
+              </div>
+              <label for="receipt-editor" class="sr-only">Editable drift_receipt.v1 JSON</label>
+              <textarea id="receipt-editor" class="editor-area" spellcheck="false">{
   "payload": {
     "schema": "drift_receipt.v1",
     "core_version": "7.0.1",
@@ -105,66 +106,61 @@
   "public_key_b64": "Xc1RBp1rfYbFc6vcpU0tNeNqxeS/QY9p/M+9qR0dv1c=",
   "signature_b64": "ub1b+MDh400bDCLRiEkqqJnZhEo1yxplDt11ExbWObc4cG2y2LhXY+E5mw3vSMVJstDqDOO32T2wAA3fIWUOAA=="
 }</textarea>
-            <div class="verifier-meta tabular">
-              <div class="verifier-row">
-                <span class="k">Computed SHA-256</span>
-                <span id="verify-computed-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+              <div class="verifier-meta tabular">
+                <div class="verifier-row">
+                  <span class="k">Computed SHA-256</span>
+                  <span id="verify-computed-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+                </div>
+                <div class="verifier-row">
+                  <span class="k">Expected SHA-256</span>
+                  <span id="verify-expected-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
+                </div>
+                <div class="verifier-row">
+                  <span class="k">Ed25519 Status</span>
+                  <span id="verify-sig-status" class="v">Verified via native browser WebCrypto API</span>
+                </div>
+                <div id="verify-diff-note" class="verifier-note">Trip the guarded red &ldquo;Tamper 1 byte&rdquo; switch to watch forged agent PASS receipts fail locally in browser.</div>
               </div>
-              <div class="verifier-row">
-                <span class="k">Expected SHA-256</span>
-                <span id="verify-expected-sha" class="v-hash">ca3f7275d2f2ac2fb16ea20b76bf21002ca30a5a24131e3e7244b2062cb62ceb</span>
-              </div>
-              <div class="verifier-row">
-                <span class="k">Ed25519 Status</span>
-                <span id="verify-sig-status" class="v">Verified via native browser WebCrypto API</span>
-              </div>
-              <div id="verify-diff-note" class="verifier-note">Click &ldquo;Tamper 1 byte&rdquo; to see forged agent PASS receipts fail instantly in browser.</div>
             </div>
           </div>
         </div>
 
-        <!-- 2. LIVE 800-PR BENCHMARK & PAIN -> INTERCEPT -->
+        <!-- 2. FOUR-TUBE NIXIE TELEMETRY BANK -->
         <div id="proof" class="telemetry-rail tabular">
           <div class="telemetry-cell">
-            <span class="telemetry-label">anomalyco/opencode</span>
-            <span class="telemetry-val"><em>24</em> thrash pairs</span>
-            <span class="telemetry-note">Slop 51/100 (D) · 25/25 unreviewed</span>
+            <span class="telemetry-val"><em>24</em></span>
+            <span class="telemetry-label">opencode · Thrash Pairs</span>
+            <span class="telemetry-note">anomalyco/opencode · Slop 51/100 (D)</span>
           </div>
           <div class="telemetry-cell">
-            <span class="telemetry-label">OpenHands/OpenHands</span>
-            <span class="telemetry-val"><em>12</em> thrash pairs</span>
+            <span class="telemetry-val"><em>12</em></span>
+            <span class="telemetry-label">OpenHands · Thrash Pairs</span>
             <span class="telemetry-note">72% unreviewed · $1,568/mo est.</span>
           </div>
           <div class="telemetry-cell">
-            <span class="telemetry-label">anthropics/claude-code</span>
-            <span class="telemetry-val"><em>0/25</em> unreviewed</span>
-            <span class="telemetry-note">0 thrash pairs · Slop 21/100 (B)</span>
+            <span class="telemetry-val"><em>00</em></span>
+            <span class="telemetry-label">claude-code · Unreviewed</span>
+            <span class="telemetry-note">0/25 unreviewed · Slop 21/100 (B)</span>
           </div>
           <div class="telemetry-cell">
-            <span class="telemetry-label"><a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn 800-PR Live &nearr;</a></span>
-            <span class="telemetry-val"><em>$6,868</em> /mo bounded</span>
+            <span class="telemetry-val"><em>$6,868</em></span>
+            <span class="telemetry-label"><a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn 800-PR Bounded/Mo &nearr;</a></span>
             <span class="telemetry-note">Dec 27 · 658 scored · 142 excl.</span>
           </div>
         </div>
 
         <div class="pain-grid">
           <div class="bento-card">
-            <div>
-              <h3 class="bento-title">Agent Weakens Assertions</h3>
-              <p class="bento-desc">External SHA-256 test-guard detects modified tests and blocks commit in &lt;3s (Exit 2) with a real traceback.</p>
-            </div>
+            <h3 class="bento-title">Agent Weakens Assertions</h3>
+            <p class="bento-desc">External SHA-256 test-guard detects modified tests and blocks commit in &lt;3s (Exit 2) with a real traceback.</p>
           </div>
           <div class="bento-card">
-            <div>
-              <h3 class="bento-title">Long Sessions Corrupt Git</h3>
-              <p class="bento-desc">Fresh-context handoff and single-writer fencing prevent stale edits with 1-click rollback.</p>
-            </div>
+            <h3 class="bento-title">Long Sessions Corrupt Git</h3>
+            <p class="bento-desc">Fresh-context handoff and single-writer fencing prevent stale edits with 1-click rollback.</p>
           </div>
           <div class="bento-card">
-            <div>
-              <h3 class="bento-title">Tokens Burned on Slop PRs</h3>
-              <p class="bento-desc">Run free live <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer"><code>PRBurn</code></a> X-Ray on any GitHub repo to catch hunk thrash before review.</p>
-            </div>
+            <h3 class="bento-title">Tokens Burned on Slop PRs</h3>
+            <p class="bento-desc">Run free live <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer"><code>PRBurn</code></a> X-Ray on any GitHub repo to catch hunk thrash before review.</p>
           </div>
         </div>
       </div>
@@ -261,7 +257,7 @@
               </ul>
             </div>
             <div class="pricing-cta">
-              <a class="btn" href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">All Public Repos &nearr;</a>
+              <a class="btn" href="https://github.com/BlackBadHope/agentops-10d" target="_blank" rel="noopener noreferrer">AgentOps-10D v1.2.0 &nearr;</a>
             </div>
           </div>
 
