@@ -1627,19 +1627,19 @@ test("[RT-W1..W4 SECURITY] strict CSP+COOP+CORP (with cross-origin public overri
   const headersTxt = fs.readFileSync(path.join(rootDir, "_headers"), "utf8");
   assert.match(
     headersTxt,
-    /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/,
-    "_headers must enforce exact script-src 'self' https://static.cloudflareinsights.com; without unsafe-inline, unsafe-eval, or arbitrary CDNs"
+    /script-src 'self';/,
+    "_headers must enforce exact self-only script-src 'self'; without unsafe-inline, unsafe-eval, or third-party beacons"
   );
   assert.match(
     headersTxt,
-    /connect-src 'self' https:\/\/cloudflareinsights\.com;/,
-    "_headers must enforce exact connect-src 'self' https://cloudflareinsights.com;"
+    /connect-src 'self';/,
+    "_headers must enforce exact self-only connect-src 'self';"
   );
   const scriptSrcDirective = headersTxt.match(/script-src [^;\r\n]+/)?.[0] || "";
   assert.doesNotMatch(
     scriptSrcDirective,
-    /'unsafe-inline'|'unsafe-eval'|https:\/\/(?!static\.cloudflareinsights\.com\b)/,
-    "script-src must forbid unsafe-inline, unsafe-eval, and arbitrary CDNs"
+    /'unsafe-inline'|'unsafe-eval'|https?:\/\//,
+    "script-src must forbid unsafe-inline, unsafe-eval, and external CDNs/beacons"
   );
   assert.match(headersTxt, /object-src 'none'/, "_headers must enforce object-src 'none'");
   assert.match(headersTxt, /Cross-Origin-Opener-Policy:\s*same-origin/, "_headers must enforce COOP same-origin");

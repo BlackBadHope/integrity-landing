@@ -97,14 +97,26 @@ test("Public docs & specs never suggest third-party unscoped PyPI installs and s
     assert.ok(spec.packages.some((p) => p.name === slug), `agent-spec.json missing ${slug}`);
   }
 
-  // Direct Creem Checkout CTAs must be present (no passive mailto-only regression)
-  for (const creemId of [
-    "prod_5bmtq9jfGJRYYdafSPO0N3",
-    "prod_4Wxomxb6RNjMzwblxKPkNe",
-    "prod_22iLsWuuHUdHmTNwYABzs5",
-  ]) {
-    assert.ok(indexHtml.includes(creemId), `index.html missing live Creem checkout ${creemId}`);
+  // Zero subscription / Creem / Agensi / paid-tier regressions across all public surfaces
+  const publicSurfaces = [
+    "index.html",
+    "terms.html",
+    "privacy.html",
+    "security.html",
+    "activate.html",
+    "thank-you.html",
+    "404.html",
+    "sandbox/decision-cockpit.html",
+    "llms.txt",
+    ".well-known/agent-spec.json",
+  ];
+  for (const rel of publicSurfaces) {
+    const body = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.doesNotMatch(body, /creem\.io|agensi\.io|my-orders\/login/i, `${rel} must not contain retired Creem or Agensi links`);
+    assert.doesNotMatch(body, /prod_5bmtq9jfGJRYYdafSPO0N3|prod_4Wxomxb6RNjMzwblxKPkNe|prod_22iLsWuuHUdHmTNwYABzs5/, `${rel} must not contain Creem product IDs`);
+    assert.doesNotMatch(body, /\bsubscription\b|\bsubscribing\b|\bBuy Pro\b|\bGet Pro\b|\bManage Billing\b/i, `${rel} must not contain subscription or paid-billing wording`);
   }
+  assert.equal(spec.plans, undefined, "agent-spec.json must not advertise paid plans");
 
   // Visible word budget (<650 words) on rebuilt cash-first landing page
   const visibleText = indexHtml
@@ -155,7 +167,7 @@ test("Security headers, redirects, sitemap, robots, and JS assets satisfy CSP A+
   }
 });
 
-test("Phase P0 invariants: /activate, 3-CLI hash matrix, agent-spec 1.0.2, security disclosure, merged CSS & dead reducer removal", () => {
+test("Phase P0 invariants: agent-spec 1.0.2, security disclosure, merged CSS & dead reducer removal", () => {
   const spec = JSON.parse(fs.readFileSync(path.join(ROOT, ".well-known/agent-spec.json"), "utf8"));
   const ihPkg = spec.packages.find((p) => p.name === "integrity-harness");
   const ikPkg = spec.packages.find((p) => p.name === "integrity-killswitch");
@@ -164,26 +176,6 @@ test("Phase P0 invariants: /activate, 3-CLI hash matrix, agent-spec 1.0.2, secur
   assert.equal(ikPkg?.version, "0.3.4");
   assert.equal(ikPkg?.url, "https://pypi.org/project/integrity-killswitch/0.3.4/");
   assert.equal(cliPkg?.sha256, "391a6d279dfb35ffc7023a5887a5bc0160fd1d60ee5c1ddc75acb20230eccc7d");
-
-  const activateHtml = fs.readFileSync(path.join(ROOT, "activate.html"), "utf8");
-  const activateJs = fs.readFileSync(path.join(ROOT, "assets/js/activate.js"), "utf8");
-  for (const [label, text] of [["activate.html", activateHtml], ["activate.js", activateJs]]) {
-    assert.doesNotMatch(text, /sessionStorage|ih_lic|ih_own|\/dashboard\.html|github\.com\/BlackBadHope\/integrity-killswitch/i, `${label} contains forbidden legacy reference`);
-  }
-  assert.ok(activateHtml.includes('id="quickstart"'), "activate.html missing #quickstart");
-  assert.ok(activateHtml.includes('id="recover"'), "activate.html missing #recover");
-  assert.ok(activateHtml.includes('id="save-ack-checkbox"'), "activate.html missing save-ack checkbox");
-  assert.ok(activateHtml.includes('id="download-env-btn"'), "activate.html missing one-time .env download");
-  assert.ok(activateHtml.includes('id="download-codes-btn"'), "activate.html missing one-time recovery codes download");
-  assert.ok(activateJs.includes("--require-hashes -r"), "activate.js missing --require-hashes -r");
-  assert.ok(activateJs.includes("27ed6debe4c3d36bd49745b700add6efba9ac1ba96c3d06e8cd703605fbc8a40"));
-  assert.ok(activateJs.includes("b2925dd7c807e6c7b6d92724b665520c6b86d4dd60de356464bf4fa4af1f3067"));
-  assert.ok(activateJs.includes("ee3d2684a7ac52288455f376f021c0bec4284641879bcab350c354a89016afe8"));
-  assert.ok(activateJs.includes("5e677501ae020081a951f99e3eaad325867ac1423c522a0fda8615b899046b11"));
-  assert.ok(activateJs.includes("2460349b1eccbb3fe2db60b4ff83aa7464d6983c/clients/integrity_cloud_cli.py"));
-  assert.ok(activateJs.includes("391a6d279dfb35ffc7023a5887a5bc0160fd1d60ee5c1ddc75acb20230eccc7d"));
-  assert.ok(activateJs.includes("pagehide"), "activate.js missing pagehide clear");
-  assert.ok(activateJs.includes("res.status === 410") && activateJs.includes("res.status === 409"));
 
   const headers = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
   assert.match(headers, /\/activate[\s\S]*?Referrer-Policy:\s*no-referrer[\s\S]*?Cache-Control:\s*no-store/);

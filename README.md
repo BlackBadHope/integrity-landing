@@ -8,7 +8,7 @@ Production web specification, live client-side Ed25519 receipt verifier, and Clo
 - `/security` — Enterprise Security Architecture, Zero-Code-Egress model, Ed25519 JWKS Witness, and Standard DPA.
 - `/llms.txt` & `/.well-known/agent-spec.json` — Agent-readable specification and package manifest.
 - `/.well-known/jwks.json`, `/api/v1/health`, `/api/v2/health` — Live Cloudflare Pages Control Plane & Witness discovery endpoints.
-- `/privacy`, `/terms`, `/activate`, `/thank-you` — Legal disclosures and license activation flows.
+- `/privacy`, `/terms` — Privacy and terms disclosures for this static open-source showcase.
 
 ## Security & CSP Posture
 

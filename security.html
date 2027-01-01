@@ -216,9 +216,8 @@
       <nav class="site-nav" aria-label="Primary">
       <a href="/">Overview</a>
       <a href="/#proof">Architecture</a>
-      <a href="/#s3-contracts-packages">Quickstart &amp; SDKs</a>
+      <a href="/#s3-contracts-packages">Open Source</a>
       <a href="/security" class="is-active" aria-current="page">Security &amp; DPA</a>
-      <a href="/activate">Activate</a>
     </nav>
       <div class="site-cta">
         <a class="site-btn site-btn-green" href="/#s2-proof-surface">Live Proof</a>
@@ -460,7 +459,7 @@ node control-plane/cli/integrity-verify.mjs \
         <div class="section-tag">05 // Privacy, Compliance &amp; Data Processing</div>
         <h2>Standard DPA &amp; Subprocessor Disclosure</h2>
         <p class="section-desc">
-          Integrity Harness minimizes processed personal data by design. Because zero source code or repository content ever leaves your infrastructure, our Cloud Control Plane acts strictly as a processor of minimal operational metadata, SHA-256 hashes, and subscription billing identifiers.
+          Integrity Harness minimizes processed personal data by design. Because zero source code or repository content ever leaves your infrastructure, our architecture handles only minimal operational metadata and SHA-256 hashes when self-hosted or invoked via local CLI.
         </p>
 
         <div class="table-wrap" style="margin-bottom: 20px;">
@@ -476,27 +475,15 @@ node control-plane/cli/integrity-verify.mjs \
             <tbody>
               <tr>
                 <td><strong>Cloudflare, Inc.</strong></td>
-                <td>Edge compute, web hosting, cookieless Cloudflare Web Analytics (Cloudflare Pages), KV (v1.3), and per-tenant SQLite Durable Objects (v2.0).</td>
-                <td>SHA-256 Witness digests, host IDs, killswitch state, OCSF audit events, hashed API tokens, write-only alert webhook configuration, and aggregated cookieless page-view telemetry (no cookies or cross-site identifiers).</td>
-                <td>TLS 1.3 in transit, HSTS (<code>max-age=31536000</code> / <code>63072000</code>), strict CSP, encryption at rest, isolated per-tenant Durable Object storage.</td>
-              </tr>
-              <tr>
-                <td><strong>Creem.io</strong></td>
-                <td>Merchant of Record (checkout, card processing, VAT/sales tax collection, PDF invoices).</td>
-                <td>Billing email, order/subscription ID, invoice/tax details (Integrity Harness never touches or stores payment card numbers).</td>
-                <td>HMAC-SHA256 signed billing webhooks; instant key revocation on subscription cancellation or refund.</td>
-              </tr>
-              <tr>
-                <td><strong>Telegram (Bot API)</strong></td>
-                <td>Operator operational alerts (waitlist signups &amp; Creem.io subscription fulfillment events) plus optional customer-configured fleet alert webhooks.</td>
-                <td>Plan tier, event type, and masked order/waitlist reference (never source code, passwords, or license secrets).</td>
-                <td>TLS 1.3 in transit; customer bot tokens stored write-only in Cloudflare KV (never echoed by read APIs).</td>
+                <td>Edge compute, static web hosting (Cloudflare Pages), KV (v1.3), and per-tenant SQLite Durable Objects (v2.0).</td>
+                <td>SHA-256 Witness digests, host IDs, killswitch state, OCSF audit events, hashed API tokens, and standard edge transport metadata (zero cookies, zero analytics beacons).</td>
+                <td>TLS 1.3 in transit, HSTS (<code>max-age=31536000</code>), strict self-only CSP, encryption at rest, isolated per-tenant Durable Object storage.</td>
               </tr>
               <tr>
                 <td><strong>Analytics / Ad Trackers</strong></td>
-                <td><span class="badge green">COOKIELESS ONLY — ZERO AD TRACKING</span></td>
-                <td><strong>Zero advertising pixels, zero cross-site trackers, and zero tracking cookies.</strong> Only cookieless Cloudflare Web Analytics (first-party Cloudflare Pages beacon, aggregated page-view counts only).</td>
-                <td>Enforced at HTTP layer via strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>; <code>script-src 'self' https://static.cloudflareinsights.com</code>; <code>connect-src 'self' https://cloudflareinsights.com</code>; <code>frame-ancestors 'none'</code>).</td>
+                <td><span class="badge green">ZERO TELEMETRY — ZERO AD TRACKING</span></td>
+                <td><strong>Zero advertising pixels, zero cross-site trackers, zero analytics beacons, and zero tracking cookies.</strong></td>
+                <td>Enforced at HTTP layer via strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>; <code>script-src 'self'</code>; <code>connect-src 'self'</code>; <code>frame-ancestors 'none'</code>).</td>
               </tr>
             </tbody>
           </table>
@@ -508,15 +495,15 @@ node control-plane/cli/integrity-verify.mjs \
             <ul class="check-list">
               <li><span class="mark">+</span><span><strong>Purpose Limitation:</strong> Operational metadata and hashes are processed solely to deliver killswitch enforcement, Witness notarization, and audit exports — never used to train AI models or sold to third parties.</span></li>
               <li><span class="mark">+</span><span><strong>Tenant Isolation:</strong> Platform 2.0 isolates each tenant into a dedicated SQLite Durable Object namespace keyed by explicit <code>X-Integrity-Tenant</code>, preventing cross-tenant queries by construction.</span></li>
-              <li><span class="mark">+</span><span><strong>Data Deletion &amp; Export SLA:</strong> Export your complete OCSF v1.3 NDJSON audit trail and Witness JSON anytime via the CLI / Control Plane API (see <a href="/activate#quickstart">/activate#quickstart</a>); request full tenant metadata deletion within <strong>14 calendar days</strong> via <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</span></li>
-              <li><span class="mark">+</span><span><strong>Security Incident Notification:</strong> Material control-plane security incidents affecting tenant metadata are communicated within <strong>72 hours</strong> of confirmation.</span></li>
+              <li><span class="mark">+</span><span><strong>Data Deletion &amp; Export SLA:</strong> Export your complete OCSF v1.3 NDJSON audit trail and Witness JSON anytime via the open-source CLI; request full metadata deletion within <strong>14 calendar days</strong> via <a href="mailto:support@integrityharness.dev">support@integrityharness.dev</a>.</span></li>
+              <li><span class="mark">+</span><span><strong>Security Incident Notification:</strong> Material control-plane security incidents affecting metadata are communicated within <strong>72 hours</strong> of confirmation.</span></li>
             </ul>
           </div>
 
           <div class="card highlight">
-            <h3>Need a Countersigned Enterprise DPA or Security Pilot?</h3>
+            <h3>Security Review, Architecture &amp; Remote Consulting</h3>
             <p style="margin-bottom: 14px;">
-              For Design Partner and Enterprise deployments, we execute our Standard DPA (incorporating EU SCCs where applicable), provide architecture review sessions with the core engineer, and support invoice billing.
+              All core tools are free and open source under Apache-2.0 / MIT. For security disclosures, architecture reviews, or remote AI infrastructure engineering inquiries, contact the author directly by email.
             </p>
             <div class="code-box" style="margin-bottom: 14px;">Security &amp; DPA Contact:  security@integrityharness.dev · support@integrityharness.dev
 Live Public Ed25519 JWKS: https://integrityharness.dev/.well-known/jwks.json
@@ -555,23 +542,22 @@ v1.3 Control Plane API:   https://integrityharness.dev/api/v1/health</div>
           </div>
         <div class="site-footer-col">
         <h4>Tools</h4>
-        <a href="/clients/integrity_cloud_cli.py">Cloud CLI (Python)</a>
+        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn X-Ray</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.agensi.io/r/BLACKHOPE" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
+        <a href="/sandbox/decision-cockpit.html">Decision Cockpit</a>
       </div>
         <div class="site-footer-col">
           <h4>Trust &amp; Legal</h4>
           <a href="/security">Security &amp; DPA</a>
           <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms of Service</a>
+          <a href="/terms">Terms of Use</a>
           <a href="/.well-known/jwks.json">Ed25519 JWKS</a>
           <a href="/api/v1/health">API Health</a>
-          <a href="https://www.creem.io/my-orders/login" target="_blank" rel="noopener noreferrer">Manage Billing</a>
         </div>
       </div>
       <div class="site-footer-bottom">
-        <span>&copy; 2026 Integrity Harness &middot; Independent open-source project by BlackBadHope (Ilia Pikalov) (not affiliated with Google, Anthropic, OpenAI, Cloudflare, or Cursor)</span>
-        <span>Zero source code upload &middot; MIT Local Data Plane</span>
+        <span>&copy; 2027 Integrity Harness &middot; Independent open-source project by Ilia Pikalov (BlackBadHope)</span>
+        <span>Zero source code upload &middot; Apache-2.0 &amp; MIT Open Source</span>
       </div>
     </div>
   </footer>

@@ -38,10 +38,18 @@ export async function onRequest(context) {
     });
   }
 
-  if (
-    (method === "GET" || method === "HEAD") &&
-    (url.pathname === "/pricing" || url.pathname === "/pricing/")
-  ) {
+  const retiredRoutes = new Set([
+    "/pricing",
+    "/pricing/",
+    "/activate",
+    "/activate/",
+    "/activate.html",
+    "/thank-you",
+    "/thank-you/",
+    "/thank-you.html",
+  ]);
+
+  if ((method === "GET" || method === "HEAD") && retiredRoutes.has(url.pathname)) {
     return new Response(null, {
       status: 301,
       headers: {

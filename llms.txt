@@ -1,13 +1,12 @@
-# Integrity Harness — External Anti-Theater Control Plane for Coding Agents
+# Integrity Harness — Free Open-Source Anti-Theater Guardrails for Coding Agents
 
-> Stop coding agents from lying "All tests pass." External <3s verification, Ed25519-signed ShiftCardV1 receipts, and 800-PR AI-slop forensics. 100% local-first + BYOK, zero telemetry.
+> Stop coding agents from lying "All tests pass." External <3s verification, Ed25519-signed ShiftCardV1 receipts, and 800-PR AI-slop forensics. 100% free, open-source, local-first, zero telemetry.
 > Built by Ilia Pikalov (GitHub: https://github.com/BlackBadHope · X: https://x.com/BadBlackHope).
 
 ## Canonical Pages & Machine Specs
-- Home & Pricing: https://integrityharness.dev/
+- Home & Open Source: https://integrityharness.dev/
 - Live 800-PR AI-Slop X-Ray (Zero Login): https://prburn.pages.dev/
 - Interactive Decision Cockpit: https://integrityharness.dev/sandbox/decision-cockpit.html
-- License Activation: https://integrityharness.dev/activate
 - Security & Threat Model: https://integrityharness.dev/security
 - Privacy Policy: https://integrityharness.dev/privacy
 - Terms of Service: https://integrityharness.dev/terms
@@ -23,7 +22,6 @@
 - https://github.com/BlackBadHope/agentops-10d (10-day production multi-agent swarm telemetry dataset, 30,918 rows, LEAKS=0, CC-BY-4.0 / Apache-2.0)
 - https://github.com/BlackBadHope/open-mcp-bucket (Self-hosted Streamable HTTP MCP gateway & SQLite WAL worker pool, Apache-2.0)
 
-## Commercial Plans (Creem.io Merchant of Record)
-- Integrity Pro: $49/mo — https://www.creem.io/product/prod_5bmtq9jfGJRYYdafSPO0N3
-- Integrity Team: $249/mo — https://www.creem.io/product/prod_4Wxomxb6RNjMzwblxKPkNe
-- 5-Day AI Slop Audit ($1,500 fixed, 100% refund guarantee + 30d Team) / 2-Week Rollout ($3,500) — https://www.creem.io/product/prod_22iLsWuuHUdHmTNwYABzs5
+## Distribution & Contact
+- All published repositories, CLI tools, browser sandboxes, and datasets are 100% free and open source (Apache-2.0 / MIT / CC-BY-4.0) with no paid tiers or accounts required.
+- Open to remote AI infrastructure engineering and consulting inquiries: support@integrityharness.dev
