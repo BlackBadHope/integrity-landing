@@ -31,7 +31,7 @@
   <text x="270" y="122" fill="#e6edf7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">Initial MCP Bus &amp; Arbiters</text>
   <text x="270" y="138" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">Dec 14 – Dec 27, 2026</text>
   <line x1="270" y1="150" x2="458" y2="150" stroke="#24324a" stroke-width="1"/>
-  <text x="270" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Medor Bus Non-Gen Wait</text>
+  <text x="270" y="170" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">MCP Bus Wait</text>
   <text x="458" y="170" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">77.6–80.1%</text>
   <text x="270" y="185" fill="#64748b" font-family="ui-monospace, monospace" font-size="8.5">(Dec 14–17; n=1,791 matched)</text>
   <text x="270" y="210" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Peak 409 Contention</text>
@@ -72,7 +72,7 @@
   <text x="922" y="170" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">504.1 tok/s</text>
   <text x="734" y="198" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Daily Peak Dispatches</text>
   <text x="922" y="198" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">4,533/day</text>
-  <text x="734" y="226" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Live Replay (Old → New)</text>
+  <text x="734" y="226" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Live Replay</text>
   <text x="922" y="226" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">0 → 12 queued</text>
   <text x="734" y="254" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="9.5">Projection Contract</text>
   <text x="922" y="254" text-anchor="end" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">7/7 · LEAKS=0</text>
