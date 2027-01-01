@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/styles.css?v=20261225-p0">
   <link rel="alternate" type="text/markdown" href="/llms.txt">
   <link rel="describedby" type="application/json" href="/.well-known/agent-spec.json">
+  <script src="/app.js?v=20261215-v4rebuild" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,12 +32,13 @@
         <span>Integrity Harness</span>
         <span class="brand-tag">Legacy &amp; Evolution · v0 &rarr; v7</span>
       </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
         <a href="/">Home</a>
-        <a href="/telemetry">24h Telemetry</a>
-        <a href="#charts">Charts</a>
-        <a href="#legacy-versions">Legacy v0&ndash;v7</a>
+        <a href="/telemetry">Telemetry</a>
+        <a href="/evolution" aria-current="page">Evolution</a>
         <a href="/security">Security</a>
+        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
       </nav>
     </div>
@@ -47,8 +49,8 @@
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <span class="band-meta">SNAPSHOT 2027-01-01T07:26:04Z · OCT 2026 &ndash; JAN 2027 · ZERO USER TRACKING · LEAKS=0</span>
             <h1 class="hero-h1">How We Got Here: Legacy Versions &amp; Multi-Week Telemetry.</h1>
+            <div class="meta-strip"><span>Snapshot <strong>2027-01-01T07:26:04Z</strong></span><span>Oct 2026 &ndash; Jan 2027</span><span>Zero user tracking</span><span><strong>LEAKS=0</strong></span></div>
             <p class="hero-abstract">
               A 24-hour snapshot hides how architectures actually fail and evolve. Below is the complete, unvarnished engineering trail from retired browser-tab automation (<strong>43.7% non-gen wait</strong>, brittle sessions) and the initial MCP bus queue/pacer wall (<strong>77.6%&ndash;80.1%</strong> on Dec 14&ndash;17) through <strong>840,297 MCP gateway calls</strong>, <strong>35,114 dispatches</strong>, and <strong>4,675 worker shifts</strong> &mdash; including every legacy design we retired after production logs proved it broke.
             </p>
@@ -98,7 +100,7 @@
 
         <div class="chart-stack">
           <figure class="chart-figure">
-            <img class="chart-img" src="/assets/telemetry/chart-dispatches-evolution.svg" alt="Bar chart of daily persistent fleet dispatches growing from 7 per day on Dec 13 to 4,533 per day peak on Dec 31, with active worker slots scaling from 11 to 33." width="960" height="420">
+            <img class="chart-img" src="/assets/telemetry/chart-dispatches-evolution.svg?v=20270101-r3" alt="Bar chart of daily persistent fleet dispatches growing from 7 per day on Dec 13 to 4,533 per day peak on Dec 31, with active worker slots scaling from 11 to 33." width="960" height="420">
             <figcaption class="chart-caption">
               <strong>Chart 1 &mdash; Fleet Scale-Up (Dec 12 &ndash; Jan 1):</strong> After retiring browser automation in v4.0, daily dispatches grew 647&times; from 7/day (Dec 13) to 4,533/day (Dec 31) across 4,675 shifts with zero shift task errors and 99.44% Proof-of-Reasoning pass rate (3,938/3,960). Active unique worker slots scaled from 11 to 33 on Dec 29&ndash;30.
             </figcaption>

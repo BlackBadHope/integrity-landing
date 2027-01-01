@@ -75,7 +75,7 @@
   <rect x="792.1" y="234.4" width="24.7" height="119.6" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
   <text x="804.5" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">12-30</text>
   <rect x="831.9" y="103.8" width="24.7" height="250.2" rx="3" fill="url(#gBar)" stroke="none" stroke-width="1"/>
-  <text x="844.3" y="97.8" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">4,533</text>
+  <text x="844.3" y="81.5" text-anchor="middle" fill="#e6edf7" font-family="ui-monospace, monospace" font-size="10" font-weight="700">4,533</text>
   <rect x="871.8" y="317.0" width="24.7" height="37.0" rx="3" fill="url(#hatch)" stroke="#10b981" stroke-width="1"/>
   <text x="884.1" y="372" text-anchor="middle" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10">01-01*</text>
   <polyline fill="none" stroke="#f59e0b" stroke-width="2.2" points="207.3,251.5 247.1,251.5 287.0,251.5 326.8,251.5 366.6,267.3 406.4,267.3 446.2,267.3 486.0,267.3 525.8,267.3 565.6,267.3 605.4,267.3 645.2,267.3 685.0,267.3 724.9,267.3 764.7,141.1 804.5,93.8 844.3,93.8"/>
@@ -95,7 +95,7 @@
   <circle cx="724.9" cy="267.3" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
   <circle cx="764.7" cy="141.1" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
   <circle cx="804.5" cy="93.8" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
-  <text x="804.5" y="84.8" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10" font-weight="700">33 slots</text>
+  <text x="786.0" y="84.8" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10" font-weight="700">33 slots</text>
   <circle cx="844.3" cy="93.8" r="3.2" fill="#080f1d" stroke="#f59e0b" stroke-width="2"/>
   <text x="68" y="406" fill="#8ba0be" font-family="ui-monospace, monospace" font-size="10.5">Source: append-only hash-chained fleet ledger (105,999 events) &amp; 4,675 completed worker shifts · PoR pass rate 99.44% (3,938/3,960)</text>
 </svg>

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/styles.css?v=20261225-p0">
   <link rel="alternate" type="text/markdown" href="/llms.txt">
   <link rel="describedby" type="application/json" href="/.well-known/agent-spec.json">
+  <script src="/app.js?v=20261215-v4rebuild" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,13 +32,13 @@
         <span>Integrity Harness</span>
         <span class="brand-tag">Telemetry Proof · LEAKS=0</span>
       </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <nav id="nav-links" class="nav-links" aria-label="Primary">
         <a href="/">Home</a>
-        <a href="#benchmark-24h">24h Snapshot</a>
-        <a href="#live-replay">Old vs New Replay</a>
-        <a href="#projection-contract">Contract Check</a>
+        <a href="/telemetry" aria-current="page">Telemetry</a>
         <a href="/evolution">Evolution</a>
         <a href="/security">Security</a>
+        <a href="https://prburn.pages.dev" target="_blank" rel="noopener noreferrer">PRBurn</a>
         <a href="https://github.com/BlackBadHope" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub &nearr;</a>
       </nav>
     </div>
@@ -48,8 +49,8 @@
       <div class="shell-wide">
         <div class="band-head">
           <div>
-            <span class="band-meta">SNAPSHOT 2027-01-01T07:26:04Z · ZERO USER TRACKING · LEAKS=0</span>
             <h1 class="hero-h1">Honest Multi-Layer Telemetry for Autonomous Agent Swarms.</h1>
+            <div class="meta-strip"><span>Snapshot <strong>2027-01-01T07:26:04Z</strong></span><span>Zero user tracking</span><span>Strict self-only CSP</span><span><strong>LEAKS=0</strong></span></div>
             <p class="hero-abstract">
               Integrity tools send <strong>zero user telemetry</strong> &mdash; your code never leaves your machine. This page publishes our own anonymized 24-hour fleet snapshot (<code>2026-12-31T07:26:04Z</code> &ndash; <code>2027-01-01T07:26:04Z</code>), a direct <strong>old-code vs. new-code replay on a real 226 MB production SQLite snapshot</strong>, and the 144-run projection completeness contract check. Every numerator, denominator, and formula is downloadable in the public JSON snapshot.
             </p>
@@ -97,26 +98,65 @@
           <span class="band-meta">UNMODIFIED PRODUCTION DB · ZERO SYNTHETIC FABRICATION</span>
         </div>
 
-        <div class="steps-grid tabular">
-          <div class="step-card">
-            <span class="step-time">QUEUED_AHEAD (LIVE BUS)</span>
-            <strong>Old: 0 &rarr; New: 12</strong>
-            <span class="telemetry-note">Old code queried a retired legacy queue table and emitted <code>0</code> while <code>12</code> tasks sat unclaimed on the active bus.</span>
+        <div class="replay-table-wrap tabular">
+          <table class="replay-table">
+            <thead>
+              <tr>
+                <th>Telemetry Signal</th>
+                <th>Old Code (ded089c468a7f5ef)</th>
+                <th>New Code (47fcd3632cc1f0c2)</th>
+                <th>Independent Raw SQLite Counter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>queued_ahead</code></td>
+                <td class="cell-blind">0 (retired legacy table)</td>
+                <td class="cell-fixed">12</td>
+                <td class="cell-match">12 unclaimed + 3 active bus claims</td>
+              </tr>
+              <tr>
+                <td><code>medor_in_flight</code> / <code>busy_pm_workers</code></td>
+                <td class="cell-blind">omitted</td>
+                <td class="cell-fixed">3 / 3</td>
+                <td class="cell-match">active claimed bus slots verified</td>
+              </tr>
+              <tr>
+                <td><code>dispatches_5m</code></td>
+                <td class="cell-blind">omitted</td>
+                <td class="cell-fixed">47</td>
+                <td class="cell-match">47 (exact integer match)</td>
+              </tr>
+              <tr>
+                <td><code>replies_5m</code></td>
+                <td class="cell-blind">omitted</td>
+                <td class="cell-fixed">38</td>
+                <td class="cell-match">38 (exact integer match)</td>
+              </tr>
+              <tr>
+                <td><code>dispatches_15m</code></td>
+                <td class="cell-blind">omitted</td>
+                <td class="cell-fixed">114</td>
+                <td class="cell-match">114 (exact integer match)</td>
+              </tr>
+              <tr>
+                <td><code>client_backlog_tasks</code></td>
+                <td class="cell-blind">omitted</td>
+                <td class="cell-fixed">110</td>
+                <td class="cell-match">peer scratch queue on local disk</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dual-409-bar tabular">
+          <div class="dual-409-card">
+            <strong>0.19% Gateway HTTP 409 Rate (24h)</strong>
+            <span>Exact fraction: <code>122 / 65,202</code> total MCP gateway HTTP calls.</span>
           </div>
-          <div class="step-card">
-            <span class="step-time">5M / 15M WINDOW (EXACT SQL MATCH)</span>
-            <strong>47 / 38 / 114</strong>
-            <span class="telemetry-note">Old code omitted burst counters completely. New code matches independent raw SQLite count to the integer (<code>47/38/114</code>).</span>
-          </div>
-          <div class="step-card">
-            <span class="step-time">IN-FLIGHT &amp; CLIENT BACKLOG</span>
-            <strong>3 active · 110 client</strong>
-            <span class="telemetry-note">Old code omitted in-flight bus claims, busy PM workers (<code>3</code>), and peer client queues (<code>110</code> tasks).</span>
-          </div>
-          <div class="step-card">
-            <span class="step-time">TWO 409 DENOMINATORS (EXPLICIT)</span>
-            <strong>0.19% gw · 2.1% claim</strong>
-            <span class="telemetry-note">Gateway-wide 24h: <code>122/65,202</code> (0.19%). Balancer claim races since restart: <code>7/(7+327)</code> (2.1%).</span>
+          <div class="dual-409-card">
+            <strong>2.1% Balancer Claim-Race 409 Rate (since restart)</strong>
+            <span>Exact fraction: <code>7 / (7 + 327)</code> dispatch claim attempts.</span>
           </div>
         </div>
       </div>
@@ -135,7 +175,6 @@
         <div class="pricing-grid">
           <div class="pricing-card">
             <div>
-              <span class="bento-layer">BLINDSPOT 01</span>
               <h3 class="bento-title">Dead Legacy Queue Counter</h3>
               <p class="bento-desc"><code>queued_ahead</code> read a retired queue table (always <code>0</code>) while 4,191 dispatches/24h ran through the active MCP bus.</p>
               <ul class="pricing-list">
@@ -146,7 +185,6 @@
 
           <div class="pricing-card">
             <div>
-              <span class="bento-layer">BLINDSPOT 02</span>
               <h3 class="bento-title">Invisible Cloud Subagents</h3>
               <p class="bento-desc"><code>live_subagents</code> stayed at <code>0</code> because 4&times; packed cloud subagents run inside PM worker turns without registering separate presence rows.</p>
               <ul class="pricing-list">
@@ -157,7 +195,6 @@
 
           <div class="pricing-card">
             <div>
-              <span class="bento-layer">BLINDSPOT 03</span>
               <h3 class="bento-title">Instantaneous 0 Between Waves</h3>
               <p class="bento-desc">Point-in-time bus snapshots dropped to <code>0</code> between bursts even while client-side queues (110 tasks in the current snapshot) and local CPU sweeps ran.</p>
               <ul class="pricing-list">
@@ -168,7 +205,6 @@
 
           <div class="pricing-card">
             <div>
-              <span class="bento-layer">BLINDSPOT 04</span>
               <h3 class="bento-title">Mean-Only Wait Latency &amp; Missing Denominators</h3>
               <p class="bento-desc">Average claim wait masked tail spikes while 409 conflict counts lacked explicit denominators.</p>
               <ul class="pricing-list">
