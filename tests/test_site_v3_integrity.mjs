@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 const LIVE_HTML_PAGES = [
   "index.html",
+  "telemetry.html",
   "security.html",
   "privacy.html",
   "terms.html",
@@ -100,6 +101,7 @@ test("Public docs & specs never suggest third-party unscoped PyPI installs and s
   // Zero subscription / Creem / Agensi / paid-tier regressions across all public surfaces
   const publicSurfaces = [
     "index.html",
+    "telemetry.html",
     "terms.html",
     "privacy.html",
     "security.html",
